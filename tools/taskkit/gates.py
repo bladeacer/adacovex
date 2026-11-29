@@ -45,6 +45,9 @@ def task_test_count() -> int:
 def task_diagnostics_coverage_check() -> int:
     return py("tools/check-diagnostic-coverage.py")
 
+def task_config_parity_check() -> int:
+    return py("tools/check-config-parity.py")
+
 def task_test_layout_check() -> int:
     return py("tools/check-test-layout.py")
 

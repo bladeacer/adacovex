@@ -123,6 +123,10 @@ coverage-gate:
 link-check:
     @python3 tools/tasks.py link-check
 
+# Fail when the config keys, the CLI flags, and the configuration page drift.
+config-parity-check:
+    @python3 tools/tasks.py config-parity-check
+
 # Fail when the GitHub Action drifts from the base CLI option set.
 action-parity-check:
     @python3 tools/tasks.py action-parity-check

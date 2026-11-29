@@ -331,6 +331,70 @@ class DiagnosticCoverageTests(unittest.TestCase):
                          "the matrix and the worked-example page list"
                          " different cases")
 
+class ConfigParityTests(unittest.TestCase):
+    """The configuration keys, the CLI flags, and the docs agree."""
+
+    def test_keys_flags_and_docs_parse(self) -> None:
+        keys = config_parity.parser_keys()
+        docs = config_parity.docs_keys()
+        flags = config_parity.cli_flags()
+        self.assertEqual(set(keys), set(docs),
+                         "the docs key table and the parsers disagree")
+        self.assertIn(("prove", "coverage"), keys)
+        self.assertIn(("prove", "gnatprove-version"), keys)
+        self.assertIn(("init", "scaffold"), keys)
+        self.assertIn("target", flags)
+        self.assertIn("coverage", flags)
+
+    def test_every_flag_is_mapped_or_explained(self) -> None:
+        flags = config_parity.cli_flags()
+        for flag in flags:
+            listed = (flag in config_parity.FLAG_TO_KEY
+                      or flag in config_parity.FLAG_ONLY
+                      or flag in config_parity.ALIAS_OF)
+            self.assertTrue(listed, f"flag `--{flag}` is unclassified")
+        for alias, target in config_parity.ALIAS_OF.items():
+            self.assertIn(alias, flags)
+            self.assertIn(target, flags)
+            self.assertNotIn(target, config_parity.ALIAS_OF)
+
+    def test_docs_rows_name_the_mirror_flag(self) -> None:
+        docs = config_parity.docs_keys()
+        for flag, key in config_parity.FLAG_TO_KEY.items():
+            self.assertIn(flag, docs[key]["flags"],
+                          f"{key} omits `--{flag}`")
+        for key in config_parity.KEY_ONLY:
+            self.assertEqual(docs[key]["flags"], set(),
+                             f"{key} is key-only but names a flag")
+
+    def test_samples_name_every_project_key(self) -> None:
+        project = {key for key, row in config_parity.docs_keys().items()
+                   if row["scope"] == "both"}
+        self.assertEqual(config_parity.sample_keys(), project)
+        self.assertEqual(config_parity.init_keys(), project)
+
+    def test_check_passes_on_the_tree(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(config_parity.check(), 0)
+
+    def test_check_rejects_an_unmapped_flag(self) -> None:
+        flags = config_parity.cli_flags() | {"brand-new"}
+        with mock.patch.object(config_parity, "cli_flags",
+                               lambda root=config_parity.ROOT: flags), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(config_parity.check(), 1)
+        self.assertIn("--brand-new", out.getvalue())
+
+    def test_check_rejects_an_undocumented_key(self) -> None:
+        keys = dict(config_parity.parser_keys())
+        keys[("prove", "mystery")] = "Adacovex.Config"
+        with mock.patch.object(config_parity, "parser_keys",
+                               lambda root=config_parity.ROOT: keys), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(config_parity.check(), 1)
+        self.assertIn("mystery", out.getvalue())
+
+
 class TestLayoutTests(unittest.TestCase):
     """The layout and portability gates keep their documented shape."""
 
@@ -401,7 +465,7 @@ class TaskkitLayoutTests(unittest.TestCase):
         from taskkit import checks
         self.assertEqual(tasks.TASKS["check"], checks.task_check)
         self.assertIs(tasks.CHECK_GATES, checks.CHECK_GATES)
-        self.assertEqual(len(tasks.CHECK_GATES), 34)
+        self.assertEqual(len(tasks.CHECK_GATES), 35)
 
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"

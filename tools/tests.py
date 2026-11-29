@@ -32,10 +32,11 @@ from test_docs_gates import (CssSpacingTests, DocsTreeTests, ParaSplitTests,
                              TestCheckSurfaceParity, TestCountScopeTests)
 from test_tasks import (BenchCloneTests, CheckGateOrderTests,
                         CheckParallelPhaseTests, CheckReuseTests,
-                        CliShardTests, DiagnosticCoverageTests,
-                        LiveFilePruneTests, PerfReportTests,
-                        ProofStatusSyncTests, TaskkitLayoutTests,
-                        TestCoverageGate, TestLayoutTests)
+                        CliShardTests, ConfigParityTests,
+                        DiagnosticCoverageTests, LiveFilePruneTests,
+                        PerfReportTests, ProofStatusSyncTests,
+                        TaskkitLayoutTests, TestCoverageGate,
+                        TestLayoutTests)
 from test_misc import (DevSiblingsTests, SparkOffCheckTests, TestAsciiCheck,
                        TestDevCmd, TestGNATprovePin, TestRun)
 

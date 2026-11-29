@@ -64,6 +64,7 @@ jobs:
             spark-off-check \
             changelog-check \
             action-parity-check \
+            config-parity-check \
             docs-coverage-check \
             diagnostics-coverage-check \
             test-layout-check \
