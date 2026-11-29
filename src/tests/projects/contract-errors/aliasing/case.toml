@@ -1,3 +1,6 @@
 # Expected diagnostics for this contract-error fixture.
+# kind is the check the block must name; empty when no block appears.
 kind = ""
 compile_error = true
+# A flow error stops the run before the proof, like a compile error does.
+shape = "flow error"

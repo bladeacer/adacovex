@@ -90,8 +90,11 @@ package body Adacovex.Prove_Output is
          return
            "move the fact into the loop invariant, where the loop preserves"
            & " it";
-      elsif Index (Kind, "termination") > 0 then
-         return "add a Loop_Variant that decreases on every iteration";
+      elsif Index (Kind, "termination") > 0 or else Index (Kind, "variant") > 0
+      then
+         return
+           "add a Loop_Variant that moves towards the loop exit on every"
+           & " iteration";
       elsif Index (Kind, "initializ") > 0 then
          return
            "initialise the object before its first read, and declare its"
@@ -155,7 +158,8 @@ package body Adacovex.Prove_Output is
       elsif Index (Kind, "assert") > 0 or else Index (Kind, "invariant") > 0
       then
          return "Assertions";
-      elsif Index (Kind, "termination") > 0 then
+      elsif Index (Kind, "termination") > 0 or else Index (Kind, "variant") > 0
+      then
          return "Termination";
       elsif Index (Kind, "initializ") > 0 then
          return "Initialization";

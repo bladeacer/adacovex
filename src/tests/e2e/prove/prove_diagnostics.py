@@ -23,6 +23,7 @@ The cases cover the mistakes that dominate contract writing:
 * `invariant` -- a loop without the invariant its postcondition needs;
 * `invariant_entry` -- a loop invariant the body keeps but the first
   iteration does not hold yet;
+* `termination` -- a loop variant that moves away from the loop exit;
 * `flow` -- an object read before it is written;
 * `typo_attribute` -- a misspelled attribute in a postcondition;
 * `typo_identifier` -- a misspelled name in a precondition.
@@ -31,11 +32,17 @@ The last two are compile errors, so the check pins the opposite behaviour: the
 replay keeps the error with its location, the run fails loudly, and no
 diagnostics block appears.  A finding is not an error.
 
+Each case is also compared with its worked example on
+`docs/usage/prove-diagnostics.md`, so the page a reader sees is the output the
+fixtures produce.  `--write-examples` rewrites that section from a real run.
+
   python3 src/tests/e2e/prove/prove_diagnostics.py
   python3 src/tests/e2e/prove/prove_diagnostics.py --keep
       # stage the project copies in obj/prove-diagnostics/
   python3 src/tests/e2e/prove/prove_diagnostics.py --case=index --debug
       # one case, full output
+  python3 src/tests/e2e/prove/prove_diagnostics.py --write-examples
+      # rewrite the worked examples in docs/usage/prove-diagnostics.md
 
 The fixture pins gnatprove in its own `alire.toml` (the same version
 `alire-dev.toml` pins), so a host that ran `just prove` already holds the
@@ -46,6 +53,7 @@ Exit code 0 when every check passes, 1 otherwise.
 """
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -77,13 +85,19 @@ gnatprove = "^{pin}"
 
 CASES_DIR: Path = ROOT / "src" / "tests" / "projects" / "contract-errors"
 
+#  The worked examples live in one generated section of this page.
+EXAMPLES_PAGE: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
+EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
+EXAMPLES_END: str = "<!-- diagnostics-examples:end -->"
+
 #  The documented order keeps the index case first (the output-mode checks
 #  prove it) and the typo cases last.
 CASE_ORDER: Tuple[str, ...] = (
-    "index", "overflow", "division", "precondition", "invariant",
-    "invariant_entry", "flow", "predicate", "floating_point",
-    "subtype_conversion", "modular", "ghost_lemma", "aliasing",
-    "typo_attribute", "typo_identifier",
+    "index", "overflow", "division", "range", "discriminant",
+    "precondition", "postcondition", "assertion", "invariant",
+    "invariant_entry", "termination", "flow", "access", "predicate",
+    "floating_point", "subtype_conversion", "modular", "ghost_lemma",
+    "aliasing", "typo_attribute", "typo_identifier",
 )
 
 
@@ -91,21 +105,25 @@ class Case(NamedTuple):
     """One contract-writing mistake with its fixture project pair."""
 
     name: str
-    #  The check kind the block must name, or "" for a compile-error case.
+    #  The check kind the block must name, or "" for a case with no block.
     kind: str
     compile_error: bool
     broken: Path
     fixed: Path
+    #  How a no-block case stops the run, for example "flow error".
+    shape: str = "compile error"
 
 
-def _case_metadata(path: Path) -> Tuple[str, bool]:
+def _case_metadata(path: Path) -> Tuple[str, bool, str]:
     """Read the expected kind and shape from a case's `case.toml`.
 
     @param path  The case metadata file.
-    @return The check kind (empty for a compile error) and the compile flag.
+    @return The check kind (empty when no block appears), the compile flag,
+    and the stop shape a no-block case prints.
     """
     kind: str = ""
     compile_error: bool = False
+    shape: str = ""
     for raw in path.read_text(encoding="utf-8").splitlines():
         line: str = raw.split("#", 1)[0].strip()
         if not line or "=" not in line:
@@ -115,7 +133,9 @@ def _case_metadata(path: Path) -> Tuple[str, bool]:
             kind = value.strip().strip('"')
         elif key == "compile_error":
             compile_error = value.lower() == "true"
-    return kind, compile_error
+        elif key == "shape":
+            shape = value.strip().strip('"')
+    return kind, compile_error, shape or "compile error"
 
 
 def load_cases() -> Tuple[Case, ...]:
@@ -139,8 +159,8 @@ def load_cases() -> Tuple[Case, ...]:
         if not meta.is_file() or not broken.is_dir() or not fixed.is_dir():
             raise SystemExit(
                 f"error: {base} needs case.toml, broken/, and fixed/")
-        kind, compile_error = _case_metadata(meta)
-        cases.append(Case(name, kind, compile_error, broken, fixed))
+        kind, compile_error, shape = _case_metadata(meta)
+        cases.append(Case(name, kind, compile_error, broken, fixed, shape))
     return tuple(cases)
 
 
@@ -198,7 +218,8 @@ def diagnostics_block(text: str) -> str:
     """Return the rendered diagnostics block, or "" when there is none.
 
     @param text  Combined output of a `prove` run.
-    @return The `proof:` line, every finding line, and the `fix:` line.
+    @return The `proof:` line and the indented lines of every finding, up to
+    the run's trailing help line.
     """
     lines: List[str] = text.splitlines()
     start: Optional[int] = None
@@ -210,12 +231,26 @@ def diagnostics_block(text: str) -> str:
         return ""
     block: List[str] = [lines[start]]
     for line in lines[start + 1:]:
-        if line.startswith("  fix:"):
-            block.append(line)
+        #  Every finding line, solver line, source excerpt, and fix hint is
+        #  indented four spaces.  The run's trailing help line is not a
+        #  finding, and the next summary line ends the block.
+        if not line.startswith("    ") or line.strip().startswith("help:"):
             break
-        if line.startswith("    "):
-            block.append(line)
+        block.append(line)
     return "\n".join(block)
+
+
+def finding_kinds(block: str) -> List[str]:
+    """Return the check kind each finding line in a block names.
+
+    @param block  The rendered diagnostics block, or "".
+    @return Every kind after a `file:line:col: error: ` prefix.
+    """
+    kinds: List[str] = []
+    for line in block.splitlines():
+        if ": error: " in line:
+            kinds.append(line.split(": error: ", 1)[1])
+    return kinds
 
 
 def repeated_findings(block: str) -> List[str]:
@@ -257,6 +292,149 @@ def repeated_diagnostics(text: str) -> List[str]:
         else:
             seen.append(stripped)
     return repeats
+
+
+def compile_error_excerpt(text: str) -> str:
+    """Return the replay's compiler error with its location and source line.
+
+    A contract typo stops gnatprove before the proof, so the replay carries a
+    compiler message rather than a finding.  The excerpt is the message, the
+    `-->` location, the source line, the caret ruler, and the sub-messages
+    under it, up to the next non-error line.
+
+    @param text  Combined output of a `prove` run.
+    @return The error excerpt, or "" when the run has none.
+    """
+    lines: List[str] = text.splitlines()
+    out: List[str] = []
+    for index, line in enumerate(lines):
+        if not line.startswith(" error:"):
+            continue
+        out.append(line)
+        for extra in lines[index + 1:]:
+            if (not extra.strip()
+                    or extra.startswith("Summary")
+                    or extra.startswith("gnatprove:")
+                    or extra.startswith("  ERROR:")
+                    or extra.startswith(" adacovex")):
+                break
+            if not extra.startswith(("-->", " ")):
+                break
+            out.append(extra)
+        break
+    return "\n".join(out)
+
+
+def render_example(case: Case, text: str) -> str:
+    """Render one case's worked example from its broken run.
+
+    @param case  Case whose broken variant was proved.
+    @param text  Combined output of that run.
+    @return The Markdown section for the case, heading included.
+    """
+    label: str = case.kind if case.kind else case.shape
+    if case.kind:
+        body: str = diagnostics_block(text)
+        lead: str = "The broken variant fails the check."
+    else:
+        body = compile_error_excerpt(text)
+        lead = "The broken variant stops before the proof, so it prints no block."
+    lines: List[str] = [f"### `{case.name}` -- {label}", ""]
+    lines.append(
+        f"{lead} The fixed variant, `prove_diag_{case.name}_fixed`, proves"
+        " every check.")
+    lines.append("")
+    lines.extend(["```", body, "```"])
+    return "\n".join(lines) + "\n"
+
+
+def examples_body(text: str) -> str:
+    """Return the generated section between the examples markers.
+
+    @param text  Full page content.
+    @return The Markdown between the markers, or "" when they are absent.
+    """
+    begin: int = text.find(EXAMPLES_BEGIN)
+    end: int = text.find(EXAMPLES_END)
+    if begin < 0 or end < begin:
+        return ""
+    return text[begin + len(EXAMPLES_BEGIN):end]
+
+
+def load_examples() -> Dict[str, str]:
+    """Read every worked example on the page, keyed by case name.
+
+    @return Case name to rendered section, in page order.
+    """
+    if not EXAMPLES_PAGE.is_file():
+        return {}
+    body: str = examples_body(EXAMPLES_PAGE.read_text(encoding="utf-8"))
+    sections: Dict[str, str] = {}
+    current: str = ""
+    buffer: List[str] = []
+    for line in body.splitlines():
+        if line.startswith("### `"):
+            if current:
+                sections[current] = "\n".join(buffer).strip("\n")
+            current = line[len("### `"):].split("`", 1)[0]
+            buffer = [line]
+        elif current:
+            buffer.append(line)
+    if current:
+        sections[current] = "\n".join(buffer).strip("\n")
+    return sections
+
+
+def check_example(r: Results, case: Case, sections: Dict[str, str],
+                  text: str) -> None:
+    """Check one case's worked example against its broken run.
+
+    @param r  Check recorder.
+    @param case  Case whose broken variant was proved.
+    @param sections  Worked examples read from the page.
+    @param text  Combined output of the broken run.
+    """
+    if case.name not in sections:
+        r.check(False,
+                f"{case.name}: the worked example appears on"
+                f" {EXAMPLES_PAGE.name}")
+        return
+    expected: str = render_example(case, text).strip("\n")
+    r.check(sections[case.name] == expected,
+            f"{case.name}: the worked example matches the fixture output")
+
+
+def check_example_index(r: Results, sections: Dict[str, str]) -> None:
+    """Check that the page and the fixtures name the same case set.
+
+    @param r  Check recorder.
+    @param sections  Worked examples read from the page.
+    """
+    fixtures: List[str] = [case.name for case in CASES]
+    listed: List[str] = list(sections)
+    r.check(listed == fixtures,
+            "examples: the page lists every fixture once, in order")
+
+
+def write_examples(sections: Dict[str, str]) -> None:
+    """Rewrite the generated example section of the page.
+
+    @param sections  Rendered case sections, keyed by case name.
+    """
+    text: str = EXAMPLES_PAGE.read_text(encoding="utf-8")
+    begin: int = text.find(EXAMPLES_BEGIN)
+    end: int = text.find(EXAMPLES_END)
+    if begin < 0 or end < begin:
+        raise SystemExit(f"error: {EXAMPLES_PAGE} is missing the examples"
+                         " markers")
+    body: List[str] = ["", "## The cases", ""]
+    for name in (case.name for case in CASES):
+        body.append(sections[name])
+    replacement: str = "\n".join(body) + "\n"
+    updated: str = (text[:begin + len(EXAMPLES_BEGIN)] + replacement
+                    + text[end:])
+    if updated != text:
+        EXAMPLES_PAGE.write_text(updated, encoding="utf-8")
 
 
 def _dump(case: Case, variant: str, text: str) -> None:
@@ -339,8 +517,13 @@ def check_modes(r: Results, root: Path, debug: bool) -> None:
     r.check("filtered:" not in text,
             "verbose: the prover stream is never filtered")
 
+    #  The page names the same cases as the fixture root, so a new case fails
+    #  the gate before its own run can be waited for.
+    check_example_index(r, load_examples())
 
-def check_case(r: Results, root: Path, case: Case, debug: bool) -> None:
+
+def check_case(r: Results, root: Path, case: Case, debug: bool,
+               sections: Dict[str, str]) -> None:
     """Check one case's broken and fixed variants.
 
     A finding case must render a block that names the check kind and a source
@@ -352,6 +535,7 @@ def check_case(r: Results, root: Path, case: Case, debug: bool) -> None:
     @param root  Fixture root directory.
     @param case  Case to check.
     @param debug  True to dump each full run output.
+    @param sections  Worked examples read from the page.
     """
     broken: Path = stage_project(root, case, fixed=False)
     proc = run_prove(broken)
@@ -359,15 +543,21 @@ def check_case(r: Results, root: Path, case: Case, debug: bool) -> None:
     block: str = diagnostics_block(text)
     if debug:
         _dump(case, "broken", text)
+    check_example(r, case, sections, text)
     if case.kind:
         r.check(block != "",
                 f"{case.name}: the broken variant renders a diagnostics block")
-        r.check(case.kind in block,
+        r.check(any(case.kind in kind for kind in finding_kinds(block)),
                 f"{case.name}: the block names the {case.kind} kind")
-        r.check("  fix:" in block,
+        r.check("(prover " in block,
+                f"{case.name}: the block names the prover identity")
+        r.check(
+            re.search(rf"prove_diag_{case.name}_broken\.[a-z]+:\d+:\d+:"
+                      " error: ", block) is not None,
+            f"{case.name}: the block states a file:line:col location")
+        r.check(any(line.strip().startswith("fix:")
+                    for line in block.splitlines()),
                 f"{case.name}: the block carries a fix hint")
-        r.check(f"prove_diag_{case.name}_broken." in block,
-                f"{case.name}: the block names the source file")
         r.check(": error: " in block,
                 f"{case.name}: the block uses the compiler diagnostic prefix")
         r.check(repeated_findings(block) == [],
@@ -380,7 +570,7 @@ def check_case(r: Results, root: Path, case: Case, debug: bool) -> None:
             print(block)
     else:
         r.check(block == "",
-                f"{case.name}: a contract typo renders no diagnostics block")
+                f"{case.name}: a run that stops early renders no block")
         r.check(f"prove_diag_{case.name}_broken." in text,
                 f"{case.name}: the replay keeps the error location")
         r.check("error:" in text.lower(),
@@ -421,6 +611,33 @@ def check_case(r: Results, root: Path, case: Case, debug: bool) -> None:
                 f"{case.name}: a run from another cwd is a warm cache hit")
 
 
+def write_examples_from_runs(root: Path, debug: bool) -> int:
+    """Prove every broken variant and rewrite the page's worked examples.
+
+    @param root  Scratch directory for the staged fixture projects.
+    @param debug  True to dump each full run output.
+    @return 0 when the page was written, 1 when a run rendered nothing.
+    """
+    print("=== adacovex prove diagnostics: worked examples ===")
+    sections: Dict[str, str] = {}
+    for case in CASES:
+        project: Path = stage_project(root, case, fixed=False)
+        proc = run_prove(project)
+        text: str = proc.stdout + proc.stderr
+        if debug:
+            _dump(case, "broken", text)
+        section: str = render_example(case, text)
+        if "```\n\n```" in section:
+            print(f"error: {case.name}: the run rendered no output to show",
+                  file=sys.stderr)
+            return 1
+        sections[case.name] = section
+        print(f"  {case.name}: rendered")
+    write_examples(sections)
+    print(f"worked examples written to {EXAMPLES_PAGE}")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """Run the checks and return the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -439,6 +656,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--modes-only", action="store_true",
         help="run only the output-mode checks")
+    parser.add_argument(
+        "--write-examples", action="store_true",
+        help="rewrite the worked examples in docs/usage/prove-diagnostics.md")
     args = parser.parse_args(argv)
     if not Path(BIN).is_file():
         print(f"error: {BIN} not found; run `just build` first",
@@ -453,6 +673,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"error: unknown case '{args.case}' (cases: {names})",
                   file=sys.stderr)
             return 2
+
+    if args.write_examples:
+        if args.case or args.modes_only:
+            print("error: --write-examples renders every case and takes no"
+                  " --case or --modes-only", file=sys.stderr)
+            return 2
+        with tempfile.TemporaryDirectory(
+                prefix="adacovex-prove-examples-") as scratch:
+            return write_examples_from_runs(Path(scratch), args.debug)
 
     r = Results()
     print("=== adacovex prove diagnostics end-to-end checks ===")
@@ -470,9 +699,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not args.skip_modes:
             check_modes(r, root, args.debug)
         if not args.modes_only:
+            sections: Dict[str, str] = load_examples()
             for case in selected:
                 print("")
-                check_case(r, root, case, args.debug)
+                check_case(r, root, case, args.debug, sections)
     finally:
         if cleanup is not None:
             cleanup.cleanup()

@@ -51,6 +51,9 @@ a technical word in any doc, docstring, or changelog.
   [assessment flags and subcommands](usage/cli-reference-flags.md),
   [serving, CI, and tool options](usage/cli-reference-options.md), and
   [emitted reports and differential modes](usage/cli-reference-emit.md).
+- [Diagnostics block examples](usage/prove-diagnostics.md) -- the
+  [diagnostics block](glossary/ste100/proof-terms.md#technical-name-diagnostics-block) that `adacovex prove` prints for every check
+  kind it classifies, generated from the fixture projects.
 - [Web dashboard](usage/dashboard.md) -- the HTML report, the JSON API, the
   dependency views, the metric charts, the themes, and the bundled offline
   manual.
@@ -170,6 +173,7 @@ usage/cli-reference
 usage/cli-reference-flags
 usage/cli-reference-options
 usage/cli-reference-emit
+usage/prove-diagnostics
 tldr/adacovex
 usage/dashboard
 usage/dashboard-html

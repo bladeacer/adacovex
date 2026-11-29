@@ -316,6 +316,21 @@ class DiagnosticCoverageTests(unittest.TestCase):
         for name in diagnostic_coverage.fixture_names():
             self.assertIn(name, cases, f"fixture has no matrix row: {name}")
 
+    def test_a_proven_pair_reads_supported(self) -> None:
+        for row in diagnostic_coverage.matrix_rows():
+            if row["fixture"] == "-":
+                continue
+            self.assertTrue(
+                row["status"].startswith("Supported"),
+                f"row {row['case']!r} names a fixture but reads"
+                f" {row['status']!r}")
+
+    def test_every_case_has_a_worked_example(self) -> None:
+        cases = {row["case"] for row in diagnostic_coverage.matrix_rows()}
+        self.assertEqual(cases, diagnostic_coverage.example_cases(),
+                         "the matrix and the worked-example page list"
+                         " different cases")
+
 class TestLayoutTests(unittest.TestCase):
     """The layout and portability gates keep their documented shape."""
 

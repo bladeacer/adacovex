@@ -46,6 +46,9 @@ you use the released tool. Every command in the main text is an `adacovex`
 
 ## Read the results
 
+- [Diagnostics block examples](prove-diagnostics.md) -- the block that
+  `adacovex prove` prints for every check kind it classifies, generated from
+  the fixture projects.
 - [Dashboard document and dependency views](dashboard-html.md) -- the layout
   of the report and every dependency view it draws.
 - [Dashboard metric charts and robustness tier](dashboard-charts.md) -- the

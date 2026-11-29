@@ -11,11 +11,14 @@ This gate fails when the three sources drift:
 * a `Fix_Hint` keyword in `Adacovex.Prove_Output` has no matrix row;
 * a fixture directory under `src/tests/projects/contract-errors/` has no
   matrix row;
-* a row marked Supported names a fixture that does not exist.
+* a row marked Supported names a fixture that does not exist;
+* a row names a fixture but is not marked Supported;
+* a matrix case has no worked example on the usage page, or the page names a
+  case the matrix does not.
 
 Usage: python3 tools/check-diagnostic-coverage.py
-Exit code 0 when the matrix agrees with the code and the fixtures, 1 when it
-does not.
+Exit code 0 when the matrix agrees with the code, the fixtures, and the
+worked-example page, 1 when it does not.
 """
 
 import re
@@ -27,9 +30,12 @@ ROOT: Path = Path(__file__).resolve().parent.parent
 MATRIX: Path = ROOT / "docs" / "contributing" / "proving-diagnostics.md"
 PROVE_OUTPUT: Path = ROOT / "src" / "core" / "adacovex-prove_output.adb"
 CONTRACT_DIR: Path = ROOT / "src" / "tests" / "projects" / "contract-errors"
+EXAMPLES: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
 
 BEGIN_MARKER: str = "<!-- diagnostic-matrix:begin -->"
 END_MARKER: str = "<!-- diagnostic-matrix:end -->"
+EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
+EXAMPLES_END: str = "<!-- diagnostics-examples:end -->"
 
 Row = Dict[str, str]
 
@@ -76,6 +82,17 @@ def fixture_names() -> Set[str]:
     return names
 
 
+def example_cases() -> Set[str]:
+    """The cases the worked-example page prints a block for."""
+    if not EXAMPLES.is_file():
+        return set()
+    text = EXAMPLES.read_text(encoding="utf-8")
+    if EXAMPLES_BEGIN not in text or EXAMPLES_END not in text:
+        return set()
+    block = text[text.index(EXAMPLES_BEGIN):text.index(EXAMPLES_END)]
+    return set(re.findall(r"^### `([^`]+)`", block, re.MULTILINE))
+
+
 def main() -> int:
     rows = matrix_rows()
     cases = {row["case"] for row in rows}
@@ -108,6 +125,18 @@ def main() -> int:
         if row["fixture"] != "-" and row["fixture"] not in fixtures:
             problems.append(
                 f"row {row['case']!r} names a fixture that does not exist")
+        if row["fixture"] != "-" and not row["status"].startswith("Supported"):
+            problems.append(
+                f"row {row['case']!r} names fixture {row['fixture']!r} but"
+                f" reads {row['status']!r}; a proven pair is Supported")
+
+    examples = example_cases()
+    for name in sorted(cases - examples):
+        problems.append(
+            f"case {name!r} has no worked example on {EXAMPLES.relative_to(ROOT)}")
+    for name in sorted(examples - cases):
+        problems.append(
+            f"worked example {name!r} has no matrix row")
 
     if problems:
         for problem in problems:
@@ -116,7 +145,8 @@ def main() -> int:
               f"({len(problems)} problem(s))", file=sys.stderr)
         return 1
     print(f"Diagnostic coverage: {len(rows)} matrix row(s), "
-          f"{len(fixtures)} fixture(s), {len(keywords)} hint keyword(s).")
+          f"{len(fixtures)} fixture(s), {len(examples)} worked example(s), "
+          f"{len(keywords)} hint keyword(s).")
     return 0
 
 

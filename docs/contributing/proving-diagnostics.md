@@ -160,12 +160,15 @@ The JSON is one line, so `grep '^{"'` selects it from a run log.
 ## What each finding asks you to change
 
 The matrix below is the contract between the prover, the diagnostics block,
-and the fixtures. **Status** means:
+and the fixtures.
+It covers the Ada 2012 / SPARK 2014 contract specification, and a feature from
+a later language version is out of scope for now.
+**Status** means:
 
 - **Supported** -- the check kind is classified, a specific fix hint is
   printed, and a broken/fixed fixture pair proves the block and the hint.
 - **Hinted** -- the check kind is classified and gets a specific hint, but no
-  fixture pair exists yet (tracked by the contract-error work in `plan.md`).
+  fixture pair exists yet. No row uses it today.
 - **Fallback** -- the message is reported with its location and the generic
   "add the precondition, loop invariant, or postcondition" hint. The check is
   not classified yet.
@@ -187,9 +190,9 @@ analysis, and `none` means the run stopped before any check was analysed.
 | `precondition` | precondition | precondition | yes | Supported | `precondition` |
 | `postcondition` | postcondition | postcondition, contract | yes | Supported | `postcondition` |
 | `assertion` | assertion | assert | yes | Supported | `assertion` |
-| `invariant` | loop invariant | invariant | yes | Supported | `invariant` |
+| `invariant` | postcondition | postcondition, contract, invariant | yes | Supported | `invariant` |
 | `invariant_entry` | loop invariant | invariant | yes | Supported | `invariant_entry` |
-| `termination` | termination | termination | budget | Hinted | - |
+| `termination` | loop variant | termination, variant | budget | Supported | `termination` |
 | `flow` | initialization (flow) | initializ | n/a | Supported | `flow` |
 | `typo_attribute` | compile error | none | none | Supported (compile-error shape) | `typo_attribute` |
 | `typo_identifier` | compile error | none | none | Supported (compile-error shape) | `typo_identifier` |
@@ -207,12 +210,18 @@ still reaches you with its location and source excerpt, but the block cannot
 name the check or a fix for it. Treat a fallback finding as a gap to record,
 not as a diagnosis you can act on without reading `--verbose`.
 
-No row is Fallback today. Every classified kind has a specific hint and a
-fixture pair. The 1.74.0 release added the postcondition, assertion, range,
-discriminant, pointer dereference, predicate, float overflow, subtype
-conversion, modular, lemma, and aliasing pairs, so only termination stays
-Hinted: gnatprove reports it with a budget counterexample shape, and its
-fixture would need a dedicated loop-variant project.
+No row is Fallback or Hinted today.
+Every classified kind has a specific hint and a fixture pair that prints it.
+The 1.74.0 release added the postcondition, assertion, range, discriminant,
+pointer dereference, predicate, float overflow, subtype conversion, modular,
+lemma, and aliasing pairs.
+The 1.77.0 release added the termination pair, and it classified the `loop
+variant` check, so a loop that cannot be shown to end now names its own fix
+instead of falling back to the generic hint.
+
+Every row has a worked example as well: [Diagnostics block
+examples](../usage/prove-diagnostics.md) prints the block each fixture
+produces, and the end-to-end suite compares that page with a fresh run.
 
 ### Adding or changing a classification
 
@@ -224,7 +233,10 @@ they drift:
 2. add a broken/fixed fixture pair under
    `src/tests/projects/contract-errors/<class>/`, with its `case.toml` and
    README;
-3. change the row above, including its keyword and counterexample shape.
+3. change the row above, including its keyword and counterexample shape;
+4. regenerate the worked examples on
+   [Diagnostics block examples](../usage/prove-diagnostics.md) with
+   `prove_diagnostics.py --write-examples`.
 
 A check kind absent from this matrix is a fallback by definition, so a new
 gnatprove category is never silently presented as supported.
@@ -282,8 +294,7 @@ The block marks such a finding as `(provers gave up)`, and its fix hint raises
 `src/tests/e2e/prove/prove_diagnostics.py` copies one committed project per
 case on this page into a scratch root, each with a broken variant and a fixed
 counterpart under `src/tests/projects/contract-errors/`. The script reads the
-case list from that directory, so every row above (except the Hinted
-termination row) has a pair.
+case list from that directory, so every row above has a pair.
 
 ```bash
 python3 src/tests/e2e/prove/prove_diagnostics.py --keep
