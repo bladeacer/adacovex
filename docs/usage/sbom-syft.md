@@ -148,9 +148,10 @@ still finish with a verdict about the tree.
 
 > **For contributors:** the sibling list is a
 > [developer manifest](../glossary/ste100/tooling-terms.md#technical-name-developer-manifest), and `adacovex` never reads it.
-> `adacovex-dev.toml` at the repository root is empty by default; add one
-> `[[siblings]]` table per checkout (name, path, ecosystem), as the file
-> itself shows. An absent path is skipped with the printed reason
+> `adacovex-dev.toml` at the repository root names the six known projects,
+> one `[[siblings]]` table each (name, path, ecosystem), and you can add or
+> remove a table to match your checkouts. An absent path is skipped with the
+> printed reason
 > `adacovex-dev.toml lists '../polars' for 'polars', but that directory does
 > not exist`, so the committed fixtures under `src/tests/projects/` stay the
 > evidence CI reads. The checks live in `src/tests/e2e/cli/cli_flags.py` and

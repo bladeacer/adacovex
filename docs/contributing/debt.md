@@ -10,9 +10,10 @@ debt adds a row in the same change, so a later reader sees the cost before
 the next release is planned.
 
 Item 8c closed or accepted every open row in v1.72.0. D11 (cache identity)
-closed in v1.74.0, D7 (help frames) in v1.75.0, and D16 (the warm stat
-regression) in v1.76.0, so the register holds no open row. No other defect
-that v1.69.0-v1.76.0 surfaced is missing from this table.
+closed in v1.74.0, D7 (help frames) in v1.75.0, D16 (the warm stat
+regression) in v1.76.0, and D17 opened in v1.77.0 with the configuration
+parity gate. No other defect that v1.69.0-v1.77.0 surfaced is missing from
+this table.
 
 ## State
 
@@ -53,3 +54,4 @@ new entry must not propose work that breaks them.
 | D14 | SBOM accuracy | The scanner recognises only a curated tool list, so a project's real build tool that is absent from that list (for example `meson`) never appears. | The list covers the build tools of the fixture projects, or the page states the closed list as accepted. | Closed (v1.71.0, item 8b): `meson` joined the table, every build tool the fixture projects name is covered, and the page states the closed list as accepted. |
 | D15 | SBOM output | A licence the manifest states as an SPDX **expression** (`Apache-2.0 OR MIT`, `MIT + file LICENSE`, `Apache-2.0 WITH LLVM-exception`) is written into CycloneDX `license.id`, which permits only a single licence id. The document is then invalid where the project uses an expression. | An expression is emitted as `license.expression` (or as `name`), a single id stays `id`, and a test pins both shapes. | Closed (v1.71.0, item 6b): `Is_SPDX_Id` sends an expression to `license.expression`, and the SBOM suite pins an id, an `OR` expression, and a `WITH` expression. |
 | D16 | Performance | A warm 1.75.0 run read 282 020 `newfstatat`, against 7 924 in the 1.63.0 column, because the walkers did not share one directory snapshot. The SPARK coverage walk kept a private skip list that entered `.venv`, the coverage rollup ran twice per assessment, and the vendor-hash walk re-enumerated the tree. | A paired warm run reads the one-pass shape again, and `docs/stats/` records it. | Closed (v1.76.0): the coverage walk uses the shared skip predicate and the directory memo, the coverage line reuses the measured rollup, and the vendor-hash discovery walk takes the memo. A warm run reads 18 904 stats and 378 ms at load 0.7, against 282 020 stats for the 1.75.0 binary on the same tree. |
+| D17 | Configuration | The configuration file carries ten keys, so a project cannot state its assessment selection (standard, DAL/ASIL/class, `--relaxed`, `--skip-dir`, the `--require-*` gates, `--fail-on`), its prove options beyond the six keys, its cache policy, or `--diagnostics`; those flags read "(no key yet)" in `FLAG_ONLY`. | Every flag whose `FLAG_ONLY` reason reads "(no key yet)" has a key with a docs row, or the configuration page states the command-line-only surface as accepted. | Open (v2.0.0) |

@@ -184,9 +184,10 @@ output. The suite skips itself when no gnatprove is resolvable.
 
 `adacovex-dev.toml` at the repository root is a developer configuration:
 the released tool never reads it, and `just cli-e2e` is its only reader. The
-committed file is empty, so no contributor needs a sibling checkout, and the
-fixture projects under `src/tests/projects/` are the evidence CI reads. Add
-one table per checkout you have, and the SBOM sibling group runs over it:
+committed file names the six known projects, and each one whose checkout is
+absent is skipped, so no contributor needs a sibling; the fixture projects
+under `src/tests/projects/` are the evidence CI reads. Add or remove a table
+to match your checkouts, and the SBOM sibling group runs over each one:
 
 ```toml
 [[siblings]]
@@ -198,7 +199,7 @@ ecosystem = ["cargo", "pypi", "github"]
 `name` labels the checks, `path` is relative to the repository root, and
 `ecosystem` lists the package ecosystems the project may register (the purl
 type after `pkg:`). `tools/dev_siblings.py` parses the file, and the tools
-suite covers the parser, the empty default, and the missing-path reason. A
+suite covers the parser, the shipped entries, and the missing-path reason. A
 path that does not exist is never a failure: the group records a `SKIP` with
 the reason above.
 
@@ -302,8 +303,9 @@ The proof result is anchored in `docs/proof/` (the per-version VC ledger).
 - **Keep docs current**: every code change updates the relevant user docs,
   the Ada docstrings that feed `docs/api-docs`, and the changelog, then
   re-runs the sync gates (`just docs-check`, `just action-parity-check`,
-  `just surface-parity-check`, `just agents-tree`, `just docs-tree`,
-  `just link-check`). Stale docs are a release blocker.
+  `just config-parity-check`, `just surface-parity-check`,
+  `just agents-tree`, `just docs-tree`, `just link-check`). Stale docs are a
+  release blocker.
 - **Debug**: `adacovex --verbose` prints pipeline step diagnostics. `adacovex
   status` reports toolkit + platform state. `--no-cache` bypasses the
   on-disk result cache when inputs changed without content changing.

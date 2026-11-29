@@ -112,6 +112,9 @@ stop mirroring the base CLI option set, and also fails when the `### Inputs`
 table below drifts from `action.yml`. See `tools/check-action-parity.py` for
 the mapping rules (maintainers run the same check locally via
 `just action-parity-check`; see the [developer guide](../contributing/developer-guide.md)).
+A sibling check, `tools/check-config-parity.py`, holds the configuration
+keys, the flags, and the [configuration key table](configuration.md#key-reference)
+together.
 
 The `### Inputs` table lives on the [composite action
 page](ci-cd-action.md#inputs), next to the rest of the action detail.

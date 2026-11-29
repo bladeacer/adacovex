@@ -19,18 +19,19 @@ pipeline warm 354.6 ms and prove warm 655.5 ms, so the earlier 682 ms and
 | Version | Status | Theme | Items |
 |---------|--------|-------|-------|
 | v1.76.0 | closed | CLI help ergonomics and documentation audience | [`adacovex-1.76.0.md`](docs/changelogs/adacovex-1.76.0.md) |
-| v1.77.0 | in progress | Glossary, diagnostics depth, and developer configuration | R6 (glossary relocation and term links, done), R7 (diagnostics matrix coverage and examples, done), R8 (optional sibling projects, done), R9 (configuration parity with the CLI), R10 (quiet-host re-measure, done), R11 (CI scenario settled and the workflows matched, done) |
+| v1.77.0 | in progress | Glossary, diagnostics depth, and developer configuration | R6 (glossary relocation and term links, done), R7 (diagnostics matrix coverage and examples, done), R8 (optional sibling projects, done), R9 (configuration parity with the CLI, done), R10 (quiet-host re-measure, done), R11 (CI scenario settled and the workflows matched, done) |
 
 ## Status (2026-11-29)
 
 v1.76.0 is closed: the tree holds version `1.76.0` (manifests, generated
 version spec, SBOM), and its changelog is
 [`adacovex-1.76.0.md`](docs/changelogs/adacovex-1.76.0.md). The tree carries
-2606/2606 native tests across 30 categories, 182 CLI e2e checks, 327
+2606/2606 native tests across 30 categories, 226 CLI e2e checks, 327
 prove-e2e checks over 21 committed fixture projects, and 1060 VCs at Gold.
 
-The debt register holds no open row, and the quiet 1.76.0 re-measure wrote the
-idle figures to `docs/stats/`.
+The debt register holds one open row (D17, configuration keys the flags have
+yet to gain), and the quiet 1.76.0 re-measure wrote the idle figures to
+`docs/stats/`.
 
 ### Started in v1.77.0
 
@@ -66,9 +67,10 @@ malformed entry.
 Every change also updates, in the same change: `docs/`, Ada docstrings feeding
 `docs/api-docs`, `docs/changelogs/adacovex-<version>.md`, AGENTS.md source tree
 (if source layout changed), and the `just check` gates
-(`docs-check`, `action-parity-check`, `docs-coverage-check`,
-`diagnostics-coverage-check`, `test-layout-check`, `portability-check`,
-`surface-parity-check`, `version-consistency-check`, `docs-tree`, `link-check`,
+(`docs-check`, `action-parity-check`, `config-parity-check`,
+`docs-coverage-check`, `diagnostics-coverage-check`, `test-layout-check`,
+`portability-check`, `surface-parity-check`, `version-consistency-check`,
+`docs-tree`, `link-check`,
 `book-links-check`, `python3 tools/gen-docs.py --check`, then `just book`).
 After `just test` and `just prove`, run `just test-count` and
 `just proof-status`. Every change also runs the warm-run perf check in
@@ -210,15 +212,14 @@ runs green with an empty file.
 **Verify:** `just tools-check`, `just sbom` or the parser target with an empty
 file, `just check`.
 
-**Result:** `adacovex-dev.toml` ships empty, with the six known sibling
-entries kept as a commented template. The `SBOM_SIBLINGS` table left
+**Result:** `adacovex-dev.toml` ships one table for each of the six sibling
+projects the checks have used. The `SBOM_SIBLINGS` table left
 `cli_support.py`: `checks_sbom.check_sbom_siblings` reads the manifest through
 `tools/dev_siblings.py`, resolves each path, and skips an absent one with
 `adacovex-dev.toml lists '<path>' for '<name>', but that directory does not
-exist`. With the empty default the group records one skip naming the empty
-manifest, so `cli-e2e` reads 182 checks plus one skip on a host without a
-sibling, and a developer who adds entries runs the extra checks. The tools
-suite grew to 262
+exist`. A host with all six checked out runs 226 CLI e2e checks; a host with
+none runs 182 plus six skips, and an emptied manifest records one skip. The
+tools suite grew to 262
 tests with the parser, empty-default, skip-reason, malformed-entry, and
 repeated-name cases. Docs: the developer guide gained a *developer manifest*
 subsection, `docs/usage/configuration.md` carries a contributor note, and
@@ -226,7 +227,7 @@ the syft comparison page now points at the manifest instead of a fixed list.
 
 ### R9 - The configuration file matches the CLI
 
-- [ ] Gate configuration parity with a check, before the 2.0.0 cut.
+- [x] Gate configuration parity with a check, before the 2.0.0 cut.
 
 **Goal:** Every flag that changes a run can also live in `adacovex.toml`, and
 a drift fails CI instead of waiting for a reader to find it.
@@ -244,6 +245,19 @@ a drift fails CI instead of waiting for a reader to find it.
 **Tests:** the new gate plus its tools unit test.
 
 **Verify:** `just config-parity-check`, `just check`.
+
+**Result:** `tools/check-config-parity.py` reads the keys from both config
+readers (`Read_Settings` and `Global_GNATprove_Pin`), the `Known_Flags` list,
+the new `config-keys` table in `docs/usage/configuration.md`, the committed
+sample, and the `adacovex init` literals. It maps 10 flags onto 9 keys, records
+14 aliases, and gives the other 63 flags a reason in `FLAG_ONLY`; it fails when
+a flag is unclassified, a key has no docs row, a row names a stale flag, or a
+sample stops naming a project key. The key table is the one table for both
+files (scope `both` or `global`), and the committed `adacovex.toml` now
+matches the `init` scaffold byte for byte (it was missing `[cache]
+expiry-days`). The flags whose reason reads "(no key yet)" stay on the command
+line and are tracked as D17; the gate is wired into `just check` and the
+`ci.yml` quality job. The tools suite grew to 270 tests.
 
 ---
 

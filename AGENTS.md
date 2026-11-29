@@ -122,9 +122,13 @@ Before finishing, re-verify that the user-facing docs still cover the
 codebase's current surface: every `Known_Flags` entry is documented in
 `docs/usage/cli-reference.md` (as a flag or as a subcommand), every dashboard
 route the server dispatches on appears in `docs/usage/dashboard.md`, and every
-action input has a row in the `docs/usage/ci-cd.md` `### Inputs` table.
+action input has a row in the `docs/usage/ci-cd.md` `### Inputs` table, and
+every configuration key has a row in the `docs/usage/configuration.md` key
+table.
 `just action-parity-check` enforces the CLI/action/docs-input triangle as a
-feature gate, and `just docs-coverage-check` enforces the cli-reference and
+feature gate, `just config-parity-check` enforces the key/flag/docs triangle
+(see "Configuration parity" below), and `just docs-coverage-check` enforces
+the cli-reference and
 dashboard coverage: every `Known_Flags` entry, every route the server
 dispatches on, and every hand-written `docs/usage/` or `docs/contributing/`
 page (which a `{toctree}` in `docs/index.md` must name) is checked, so a
@@ -140,9 +144,10 @@ DESCRIPTION, and the AGENTS.md blurb to carry the README tagline.
 Finish every change in the same response that made it: update the relevant
 docs and re-run the sync gates at the end of that response, or invoke the
 wrapper directly instead `just check`:
-`just docs-check`, `just action-parity-check`, `just docs-coverage-check`,
-`just diagnostics-coverage-check`, `just test-layout-check`,
-`just portability-check`, `just surface-parity-check`,
+`just docs-check`, `just action-parity-check`, `just config-parity-check`,
+`just docs-coverage-check`, `just diagnostics-coverage-check`,
+`just test-layout-check`, `just portability-check`,
+`just surface-parity-check`,
 `just agents-tree` (when the source tree changes), `just docs-tree`,
 `just link-check`, and `just book-links-check`
 plus `python3 tools/gen-docs.py --check` (when `docs/` changed -- they fail
@@ -160,11 +165,12 @@ any Ada/SPARK project.
 
 The SBOM parser regression (`cli-e2e`) also runs over any sibling project the
 developer manifest `adacovex-dev.toml` lists. That file is a developer
-configuration the released tool never reads, and the committed copy is empty:
-a sibling checkout is a local extra, never a CI requirement, and the fixture
-projects under `src/tests/projects/` are the evidence CI reads. An entry whose
-path is absent is skipped with its printed reason (`tools/dev_siblings.py` owns
-the parser, the empty default, and the reason).
+configuration the released tool never reads, and the committed copy names the
+six projects the checks have used, each optional: a sibling checkout is a
+local extra, never a CI requirement, and the fixture projects under
+`src/tests/projects/` are the evidence CI reads. An entry whose path is
+absent is skipped with its printed reason (`tools/dev_siblings.py` owns the
+parser, the optional entry rule, and the reason).
 
 Self-assessment (`just run-self`) must always show:
 - 100% docstring coverage (strict mode on by default, cannot be disabled)
@@ -786,6 +792,7 @@ compatibility shim. The table names the canonical target for each task.
 | `docs-tree` | Regenerate the AGENTS.md documentation tree from the pages' own H1 titles (`just docs-tree --check` gates it) |
 | `changelog-check` | Validate all `docs/changelogs/` against the canonical format (tools/check-changelogs.py) |
 | `action-parity-check` | Fail if the GitHub Action drifts from the base CLI option set or the docs/usage/ci-cd.md input table (tools/check-action-parity.py; feature gate) |
+| `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written usage/contributing page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/contributing/proving-diagnostics.md` and `docs/usage/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
 | `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, or a workflow writes a project inline (tools/check-test-layout.py; feature gate) |
@@ -836,6 +843,28 @@ Every trigger and its jobs: [ci-scenario.md](ci-scenario.md).
 
 Installation methods, target-project requirements, and running against another
 project: [README.md](README.md#installing-adacovex).
+
+### Configuration parity (feature gate)
+
+**Config/CLI/docs parity is a feature gate too.**  The
+`tools/check-config-parity.py` script owns the map between the configuration
+keys, the CLI flags, and the docs, and it runs inside `just check`
+(`config-parity-check`) and the `ci.yml` `quality` job. Three sources of
+truth feed it: the keys the parsers dispatch on (`Read_Settings` in
+`src/core/adacovex-config.adb` and `Global_GNATprove_Pin` in
+`src/core/adacovex-prove.adb`), the `Known_Flags` list, and the
+`config-keys` table in `docs/usage/configuration.md`. A key must have a docs
+row with its type, default, and mirror flag; a flag must be mapped to a key,
+to an alias, or to a documented reason in `FLAG_ONLY`; and the committed
+sample `adacovex.toml` and the `adacovex init` scaffold must name every
+project key.
+
+The `FLAG_ONLY` reasons that read "(no key yet)" are the open surface: the
+assessment selection, the prove options beyond the six keys, the cache
+policy, and `--diagnostics` stay on the command line until they gain a key
+(tracked as D17 in `docs/contributing/debt.md`). When a flag gains a key, add
+the key, its parser branch, its docs row, its sample line, and its
+`FLAG_TO_KEY` entry in the same change -- or the gate fails.
 
 ### GitHub Action = base-CLI feature parity (feature gate)
 
