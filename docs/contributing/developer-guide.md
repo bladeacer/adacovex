@@ -156,14 +156,18 @@ regression, and the not-a-repository failure), the `prove` subcommand (its
 `-t`/`-l`/`-j` shorthands, the accepted option set, and the range and
 subcommand reject paths), and the serve `--theme` values and `-p` port
 forms. It needs no browser and runs inside `just check`.
+
 A check whose prerequisite is absent reports `SKIP` with the reason and is
 counted separately, never as a pass: the differential checks skip when `git`
-is missing, the SBOM dogfood checks skip a sibling checkout that is not there
-(for example `../polars`, `../playwright`, `../yams`), and the prove-side
-checks skip when no prover is resolvable. The browser suite (`just e2e`) adds
-the Playwright dashboard layout tests on top and SKIPs when `pnpm` is absent
-or the Chromium download fails, so a clean clone and a locked-down CI runner
-still finish with a verdict about the tree.
+is missing, and the prove-side checks skip when no prover is resolvable.
+The SBOM dogfood checks read the
+[developer manifest](../glossary/ste100/tooling-terms.md#technical-name-developer-manifest) `adacovex-dev.toml`, which is empty by default, and an
+entry whose checkout is absent prints
+`adacovex-dev.toml lists '../polars' for 'polars', but that directory does
+not exist`. The browser suite (`just e2e`) adds the Playwright dashboard
+layout tests on top and SKIPs when `pnpm` is absent or the Chromium download
+fails, so a clean clone and a locked-down CI runner still finish with a
+verdict about the tree.
 
 The prove diagnostics suite (`just prove-e2e`,
 `src/tests/e2e/prove/prove_diagnostics.py`) proves one committed [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) project
@@ -175,6 +179,28 @@ It runs the real `prove` command over each pair and checks the quiet replay,
 the [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block), the compile-error shape for a typo, and the `--verbose`
 mode. Add `--case=NAME` to run one case and `--debug` to print every prover
 output. The suite skips itself when no gnatprove is resolvable.
+
+### The developer manifest
+
+`adacovex-dev.toml` at the repository root is a developer configuration:
+the released tool never reads it, and `just cli-e2e` is its only reader. The
+committed file is empty, so no contributor needs a sibling checkout, and the
+fixture projects under `src/tests/projects/` are the evidence CI reads. Add
+one table per checkout you have, and the SBOM sibling group runs over it:
+
+```toml
+[[siblings]]
+name = "polars"
+path = "../polars"
+ecosystem = ["cargo", "pypi", "github"]
+```
+
+`name` labels the checks, `path` is relative to the repository root, and
+`ecosystem` lists the package ecosystems the project may register (the purl
+type after `pkg:`). `tools/dev_siblings.py` parses the file, and the tools
+suite covers the parser, the empty default, and the missing-path reason. A
+path that does not exist is never a failure: the group records a `SKIP` with
+the reason above.
 
 ### Platform matrix and skips
 

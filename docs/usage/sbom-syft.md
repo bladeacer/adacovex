@@ -136,18 +136,27 @@ These gaps fit the zero-dependency rule, because each one is a file parse:
 
 ## Dogfood projects
 
-The parser is regression-checked against the sibling projects on the
-developer machine: `../polars` (Cargo workspace), `../playwright` (npm
-workspace), `../opencv` (CMake tree with vendored 3rdparty sources),
-`../lccst` (pnpm workspace with a vendored `node_modules` tree), `../numpy`
-(meson Python project), and `../yams` (meson C project).
+The parser is regression-checked against real workspaces beside the checkout:
+a Cargo workspace, an npm workspace, a CMake tree with vendored 3rdparty
+sources, a pnpm workspace, a Meson Python project, and a Meson C project.
+The checks run the whole `sbom` pipeline over each project that is present and
+compare the component table with what the project declares: known scopes, no
+duplicate component, no invented licence or source link on a system row, and
+no component from an ecosystem the project does not declare.
+A project that is not present is skipped, so a clean clone and a CI runner
+still finish with a verdict about the tree.
 
-`src/tests/e2e/cli/cli_flags.py` runs `sbom` over every project that is present. It
-checks the component table: known scopes, no duplicate component, no invented
-licence or source link on a system row, and no component from an ecosystem
-the project does not declare. A missing sibling is skipped, so a clean clone
-and CI stay green.
+> **For contributors:** the sibling list is a
+> [developer manifest](../glossary/ste100/tooling-terms.md#technical-name-developer-manifest), and `adacovex` never reads it.
+> `adacovex-dev.toml` at the repository root is empty by default; add one
+> `[[siblings]]` table per checkout (name, path, ecosystem), as the file
+> itself shows. An absent path is skipped with the printed reason
+> `adacovex-dev.toml lists '../polars' for 'polars', but that directory does
+> not exist`, so the committed fixtures under `src/tests/projects/` stay the
+> evidence CI reads. The checks live in `src/tests/e2e/cli/cli_flags.py` and
+> run inside `just check`.
 
-yams also pins the generated-tree rule: its Meson build tree records the
-developer's `PATH`, so a scan that read the tree listed `cargo` and `go` for a
-C project. The check fails if either name appears again.
+The `yams` manifest entry also pins the generated-tree rule: its Meson build
+tree records the developer's `PATH`, so a scan that read the tree listed
+`cargo` and `go` for a C project. The check fails if either name appears
+again.

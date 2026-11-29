@@ -158,6 +158,14 @@ adacovex audits the Ada_CRDT library at `../Ada_CRDT` (`just run-ada-crdt`) and
 its own source (`just run-self`, default target: cwd). `--target=PATH` points at
 any Ada/SPARK project.
 
+The SBOM parser regression (`cli-e2e`) also runs over any sibling project the
+developer manifest `adacovex-dev.toml` lists. That file is a developer
+configuration the released tool never reads, and the committed copy is empty:
+a sibling checkout is a local extra, never a CI requirement, and the fixture
+projects under `src/tests/projects/` are the evidence CI reads. An entry whose
+path is absent is skipped with its printed reason (`tools/dev_siblings.py` owns
+the parser, the empty default, and the reason).
+
 Self-assessment (`just run-self`) must always show:
 - 100% docstring coverage (strict mode on by default, cannot be disabled)
 - Gold SPARK level: 1060 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
@@ -642,6 +650,9 @@ description, the `--help` footer, the man DESCRIPTION, or the AGENTS.md
 blurb drops the README tagline. The tldr page may advertise a subset (it is
 a cheat sheet) and the README quick-start fence is a link-out summary, so
 neither has to enumerate every subcommand -- they only have to stay true.
+`tools/dev_siblings.py` reads the developer manifest `adacovex-dev.toml`
+(empty by default) that the SBOM sibling checks use, so the parser, the
+missing-path skip reason, and the manifest have one source of truth.
 `tools/csslint.py` enforces the dashboard CSS 4px spacing rule (every
 margin/padding/gap value a multiple of 4px); it is wired as `just
 csslint-check`, run inside `just build`, and part of the `just check` cheap

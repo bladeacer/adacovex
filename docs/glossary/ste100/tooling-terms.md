@@ -25,6 +25,17 @@ flags, artefacts, and quality gates of the adacovex tool.
 - **Correct Example:** *The tool takes a **snapshot** of the base revision.*
 - **Incorrect Example:** *The tool takes a clone of the base revision.*
 
+## Technical Name: Developer Manifest
+- **Part of Speech:** Noun
+- **Definition:** The `adacovex-dev.toml` file at the repository root. It
+  lists the sibling projects that the SBOM parser regression checks may run
+  over. The released tool never reads it, and it is empty by default.
+- **Approved Form:** Developer Manifest (singular), Developer Manifests
+  (plural)
+- **Do Not Use:** Dev config, Local config, Sibling list
+- **Correct Example:** *The **developer manifest** is empty in a clean clone.*
+- **Incorrect Example:** *The dev config is empty in a clean clone.*
+
 ## Technical Name: Fixture
 - **Part of Speech:** Noun
 - **Definition:** A committed project or data tree that a test reads. A

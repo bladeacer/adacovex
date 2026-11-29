@@ -29,6 +29,14 @@ coverage = false
 jobs = 4
 ```
 
+> **For contributors:** `adacovex-dev.toml` at the repository root is the
+> [developer manifest](../glossary/ste100/tooling-terms.md#technical-name-developer-manifest), not a configuration file for the tool, and
+> `adacovex` never reads it. It lists the sibling projects that the SBOM
+> parser regression checks may run over, and it is empty by default, so no
+> contributor needs a sibling checkout. The
+> [developer guide](../contributing/developer-guide.md) states the entry
+> format and the skip rule.
+
 ### The sample file
 
 The block below is the repository's sample `adacovex.toml` for the release you
