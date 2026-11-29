@@ -78,20 +78,8 @@ SBOM_SCOPES: Tuple[str, ...] = (
     "base", "dev", "transitive", "vendored", "test", "system",
 )
 
-SBOM_SIBLINGS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
-    #  Cargo workspace with a Python binding crate.
-    ("polars", ("pkg:cargo/", "pkg:pypi/", "pkg:github/")),
-    #  npm workspace whose lockfile pins the development toolchain.
-    ("playwright", ("pkg:npm/", "pkg:github/")),
-    #  CMake C/C++ tree with vendored 3rdparty sources and no manifest.
-    ("opencv", ("pkg:github/",)),
-    #  pnpm workspace with a vendored node_modules tree.
-    ("lccst", ("pkg:npm/", "pkg:github/")),
-    #  Python project built with meson.
-    ("numpy", ("pkg:pypi/", "pkg:github/")),
-    #  C library built with meson and no package manifest.
-    ("yams", ("pkg:github/",)),
-)
+#  The sibling projects these checks may run come from the developer
+#  manifest `adacovex-dev.toml`, read by `tools/dev_siblings.py`.
 
 SBOM_FORBIDDEN_TOOLS: Dict[str, Tuple[str, ...]] = {
     "yams": ("cargo", "go", "rustc"),
