@@ -47,12 +47,26 @@ class TestAsciiCheck(unittest.TestCase):
 class DevSiblingsTests(unittest.TestCase):
     """`adacovex-dev.toml`: the empty default, the parser, and the skip."""
 
-    def test_committed_manifest_is_the_empty_default(self) -> None:
+    def test_committed_manifest_names_the_known_siblings(self) -> None:
         manifest = dev_siblings.manifest_path(dev_siblings.ROOT)
         self.assertTrue(manifest.is_file(),
                         "the repository ships adacovex-dev.toml")
-        self.assertEqual(dev_siblings.load_siblings(dev_siblings.ROOT), (),
-                         "the default sibling set is empty")
+        siblings = dev_siblings.load_siblings(dev_siblings.ROOT)
+        self.assertEqual(
+            [s.name for s in siblings],
+            ["polars", "playwright", "opencv", "lccst", "numpy", "yams"],
+            "the shipped manifest lists the known sibling projects")
+        self.assertEqual([s.path for s in siblings],
+                         [f"../{s.name}" for s in siblings])
+
+    def test_an_empty_manifest_lists_no_sibling(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / dev_siblings.MANIFEST_NAME).write_text(
+                "# no sibling checkout here\n", encoding="utf-8")
+            self.assertEqual(dev_siblings.load_siblings(root), ())
+            self.assertEqual(dev_siblings.load_siblings(Path(tmp) / "nope"),
+                             ())
 
     def test_entries_parse_in_file_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

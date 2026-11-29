@@ -4,9 +4,8 @@
 The SBOM parser regression checks run the whole pipeline over real
 workspaces next to the checkout (a Cargo workspace, an npm workspace, a
 CMake tree). No contributor needs one: the committed fixture projects under
-`src/tests/projects/` are the CI evidence. The repository therefore ships an
-empty `adacovex-dev.toml`, and a contributor who has a checkout adds one
-`[[siblings]]` table per project:
+`src/tests/projects/` are the CI evidence. The repository therefore ships one
+`[[siblings]]` table per known project, and each entry is optional:
 
     [[siblings]]
     name = "polars"
@@ -16,7 +15,8 @@ empty `adacovex-dev.toml`, and a contributor who has a checkout adds one
 `name` labels the checks, `path` is relative to the repository root, and
 `ecosystem` lists the package ecosystems the project may register (the purl
 type after `pkg:`). An entry whose path is absent never runs and never
-fails: the target records a skip with the reason `missing_reason` returns.
+fails: the target records a skip with the reason `missing_reason` returns, so
+a clean clone and a CI runner read no sibling at all.
 
 adacovex itself never reads this file; it is a developer configuration, and
 `just cli-e2e` is its only reader.

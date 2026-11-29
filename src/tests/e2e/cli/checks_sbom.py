@@ -110,10 +110,11 @@ def check_sbom_siblings(r: Results, tmp: Path) -> None:
     licence or source link on a system row, no component from an ecosystem
     the project does not declare, and npm components for an npm workspace.
 
-    The sibling list is a developer configuration, so the committed manifest
-    is empty and this group records one skip. An entry whose path is absent
-    is skipped with the reason `tools/dev_siblings.py` builds; a fixture
-    project under `src/tests/projects/` is the evidence CI reads instead.
+    The sibling list is a developer configuration. The committed manifest
+    names the six projects the checks have used, and an entry whose path is
+    absent is skipped with the reason `tools/dev_siblings.py` builds, so a
+    clean clone runs none of them. A manifest with no entry records one skip.
+    A fixture project under `src/tests/projects/` is the evidence CI reads.
 
     Versions and licences are not asserted: they can come from the package
     registry, so they depend on the network and on the host's cache.

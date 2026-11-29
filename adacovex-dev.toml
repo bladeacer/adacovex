@@ -1,44 +1,50 @@
 # Local sibling projects for the SBOM parser regression checks.
 #
 # adacovex does not read this file. `just cli-e2e` reads it, and only its
-# SBOM sibling group uses it: the groups run `sbom` over a real workspace
-# next to this checkout and check the component table it produces.
+# SBOM sibling group uses it: the group runs `sbom` over a real workspace
+# next to this checkout and checks the component table it produces.
 #
-# No contributor needs a sibling. The committed fixture projects under
-# src/tests/projects/ are the CI evidence, so this file is empty by default
-# and CI never reads a sibling checkout.
+# The six tables below are the projects the checks have used. Each one is
+# optional: an entry whose path is absent is skipped with its reason, so a
+# clean clone and a CI runner read no sibling at all. The committed fixture
+# projects under src/tests/projects/ are the evidence CI reads.
 #
-# Add one [[siblings]] table per project you have checked out next to this
-# repository. `path` is relative to this file. `ecosystem` lists the package
-# ecosystems the project may register, named as the purl type after `pkg:`.
-# An entry whose path is absent is skipped, with the reason printed.
-#
-# [[siblings]]
-# name = "polars"
-# path = "../polars"
-# ecosystem = ["cargo", "pypi", "github"]
-#
-# [[siblings]]
-# name = "playwright"
-# path = "../playwright"
-# ecosystem = ["npm", "github"]
-#
-# [[siblings]]
-# name = "opencv"
-# path = "../opencv"
-# ecosystem = ["github"]
-#
-# [[siblings]]
-# name = "lccst"
-# path = "../lccst"
-# ecosystem = ["npm", "github"]
-#
-# [[siblings]]
-# name = "numpy"
-# path = "../numpy"
-# ecosystem = ["pypi", "github"]
-#
-# [[siblings]]
-# name = "yams"
-# path = "../yams"
-# ecosystem = ["github"]
+# Add, remove, or comment out a table to match the checkouts you have.
+# `path` is relative to this file. `ecosystem` lists the package ecosystems
+# the project may register, named as the purl type after `pkg:`.
+
+#  Cargo workspace with a Python binding crate.
+[[siblings]]
+name = "polars"
+path = "../polars"
+ecosystem = ["cargo", "pypi", "github"]
+
+#  npm workspace whose lockfile pins the development toolchain.
+[[siblings]]
+name = "playwright"
+path = "../playwright"
+ecosystem = ["npm", "github"]
+
+#  CMake C/C++ tree with vendored 3rdparty sources and no manifest.
+[[siblings]]
+name = "opencv"
+path = "../opencv"
+ecosystem = ["github"]
+
+#  pnpm workspace with a vendored node_modules tree.
+[[siblings]]
+name = "lccst"
+path = "../lccst"
+ecosystem = ["npm", "github"]
+
+#  Python project built with meson.
+[[siblings]]
+name = "numpy"
+path = "../numpy"
+ecosystem = ["pypi", "github"]
+
+#  C library built with meson and no package manifest.
+[[siblings]]
+name = "yams"
+path = "../yams"
+ecosystem = ["github"]
