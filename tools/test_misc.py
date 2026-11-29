@@ -44,6 +44,87 @@ class TestAsciiCheck(unittest.TestCase):
             Path(tmp, "img.svg").write_bytes(b"caf\xc3\xa9\n")
             self.assertEqual(ascii_check.bad_files(Path(tmp)), [])
 
+class DevSiblingsTests(unittest.TestCase):
+    """`adacovex-dev.toml`: the empty default, the parser, and the skip."""
+
+    def test_committed_manifest_is_the_empty_default(self) -> None:
+        manifest = dev_siblings.manifest_path(dev_siblings.ROOT)
+        self.assertTrue(manifest.is_file(),
+                        "the repository ships adacovex-dev.toml")
+        self.assertEqual(dev_siblings.load_siblings(dev_siblings.ROOT), (),
+                         "the default sibling set is empty")
+
+    def test_entries_parse_in_file_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / dev_siblings.MANIFEST_NAME).write_text(
+                '[[siblings]]\n'
+                'name = "polars"\n'
+                'path = "../polars"\n'
+                'ecosystem = ["cargo", "pkg:pypi/"]\n'
+                '\n'
+                '[[siblings]]\n'
+                'name = "yams"\n'
+                'path = "../yams"\n'
+                'ecosystem = "github"\n',
+                encoding="utf-8")
+            siblings = dev_siblings.load_siblings(root)
+        self.assertEqual([s.name for s in siblings], ["polars", "yams"])
+        self.assertEqual([s.path for s in siblings],
+                         ["../polars", "../yams"])
+        self.assertEqual(dev_siblings.ecosystem_prefixes(siblings[0]),
+                         ("pkg:cargo/", "pkg:pypi/"))
+        self.assertEqual(dev_siblings.ecosystem_prefixes(siblings[1]),
+                         ("pkg:github/",))
+
+    def test_absent_path_is_skipped_with_its_reason(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / dev_siblings.MANIFEST_NAME).write_text(
+                '[[siblings]]\n'
+                'name = "polars"\n'
+                'path = "../polars"\n'
+                'ecosystem = ["cargo"]\n',
+                encoding="utf-8")
+            sibling = dev_siblings.load_siblings(root)[0]
+            reason = dev_siblings.missing_reason(root, sibling)
+            self.assertIn(dev_siblings.MANIFEST_NAME, reason)
+            self.assertIn("../polars", reason)
+            self.assertIn("polars", reason)
+            (root / "checkout").mkdir()
+            present = sibling._replace(path="checkout")
+            self.assertEqual(dev_siblings.missing_reason(root, present), "")
+            self.assertEqual(dev_siblings.resolve(root, present),
+                             root / "checkout")
+
+    def test_a_malformed_entry_is_rejected(self) -> None:
+        for body in (
+            '[[siblings]]\nname = "polars"\necosystem = ["cargo"]\n',
+            '[[siblings]]\nname = "polars"\npath = "../polars"\n',
+            '[[siblings]]\nname = ""\npath = "../polars"\n'
+            'ecosystem = ["cargo"]\n',
+            '[[siblings]]\nname = "polars"\npath = "../polars"\n'
+            'ecosystem = []\n',
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / dev_siblings.MANIFEST_NAME).write_text(
+                    body, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    dev_siblings.load_siblings(root)
+
+    def test_a_repeated_name_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = ('[[siblings]]\nname = "polars"\npath = "{0}"\n'
+                     'ecosystem = ["cargo"]\n')
+            (root / dev_siblings.MANIFEST_NAME).write_text(
+                entry.format("../polars") + "\n" + entry.format("../other"),
+                encoding="utf-8")
+            with self.assertRaises(ValueError):
+                dev_siblings.load_siblings(root)
+
+
 class TestDevCmd(unittest.TestCase):
     def setUp(self) -> None:
         self._orig_root = dev_cmd.ROOT

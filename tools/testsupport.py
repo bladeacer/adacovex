@@ -47,6 +47,7 @@ import tasks
 from taskkit import build as task_build_module
 from taskkit import common as task_common
 import versions
+import dev_siblings
 import csslint
 para_split = importlib.import_module("para-split")
 rst2md = importlib.import_module("rst2md")

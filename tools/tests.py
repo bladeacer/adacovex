@@ -36,8 +36,8 @@ from test_tasks import (BenchCloneTests, CheckGateOrderTests,
                         LiveFilePruneTests, PerfReportTests,
                         ProofStatusSyncTests, TaskkitLayoutTests,
                         TestCoverageGate, TestLayoutTests)
-from test_misc import (SparkOffCheckTests, TestAsciiCheck, TestDevCmd,
-                       TestGNATprovePin, TestRun)
+from test_misc import (DevSiblingsTests, SparkOffCheckTests, TestAsciiCheck,
+                       TestDevCmd, TestGNATprovePin, TestRun)
 
 
 if __name__ == "__main__":

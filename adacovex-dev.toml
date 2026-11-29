@@ -1,0 +1,44 @@
+# Local sibling projects for the SBOM parser regression checks.
+#
+# adacovex does not read this file. `just cli-e2e` reads it, and only its
+# SBOM sibling group uses it: the groups run `sbom` over a real workspace
+# next to this checkout and check the component table it produces.
+#
+# No contributor needs a sibling. The committed fixture projects under
+# src/tests/projects/ are the CI evidence, so this file is empty by default
+# and CI never reads a sibling checkout.
+#
+# Add one [[siblings]] table per project you have checked out next to this
+# repository. `path` is relative to this file. `ecosystem` lists the package
+# ecosystems the project may register, named as the purl type after `pkg:`.
+# An entry whose path is absent is skipped, with the reason printed.
+#
+# [[siblings]]
+# name = "polars"
+# path = "../polars"
+# ecosystem = ["cargo", "pypi", "github"]
+#
+# [[siblings]]
+# name = "playwright"
+# path = "../playwright"
+# ecosystem = ["npm", "github"]
+#
+# [[siblings]]
+# name = "opencv"
+# path = "../opencv"
+# ecosystem = ["github"]
+#
+# [[siblings]]
+# name = "lccst"
+# path = "../lccst"
+# ecosystem = ["npm", "github"]
+#
+# [[siblings]]
+# name = "numpy"
+# path = "../numpy"
+# ecosystem = ["pypi", "github"]
+#
+# [[siblings]]
+# name = "yams"
+# path = "../yams"
+# ecosystem = ["github"]
