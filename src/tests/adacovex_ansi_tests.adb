@@ -1,4 +1,5 @@
 with Adacovex.Renderers.ANSI;
+with Adacovex.Progress;
 with Adacovex.Types;
 with Adacovex.CPUs;
 with Ada.Directories;
@@ -298,6 +299,84 @@ package body Adacovex_ANSI_Tests is
                  (IEC_62304, Adacovex.Types.DAL_C)),
             "all-standards mode prints the IEC 62304 level");
       end;
+
+      --  Progress renderer: the bar shape, the width clamp, the fill
+      --  arithmetic, and the terminal decision.
+      declare
+         Line : constant String :=
+           Adacovex.Progress.Render (3, 8, "compliance", 60);
+      begin
+         R.Check
+           (Line (Line'First) = '[', "a progress line opens with a bracket");
+         R.Check
+           (Line (Line'Last - 9 .. Line'Last) = "compliance",
+            "a progress line ends with the phase label");
+         R.Check
+           (Adacovex.Progress.Render (3, 8, "scan", 60)'Length <= 192,
+            "a progress line stays within its cap");
+         R.Check
+           (Adacovex.Progress.Render (0, 8, "scan", 60)
+              (Adacovex.Progress.Render (0, 8, "scan", 60)'First + 1)
+            = '-',
+            "a phase that has not started leaves the bar empty");
+         R.Check
+           (Adacovex.Progress.Render (8, 8, "scan", 60)
+              (Adacovex.Progress.Render (8, 8, "scan", 60)'First + 1)
+            = '#',
+            "a finished phase fills the bar");
+         R.Check
+           (Has_Text (To_Unbounded_String (Line), "3/8 compliance"),
+            "a progress line names the counter and the phase");
+         R.Check
+           (not Has_Text (To_Unbounded_String (Line), String'(1 => ASCII.ESC)),
+            "a progress line carries no escape sequence");
+         R.Check
+           (Line (Line'First + 61) = ']',
+            "the bar takes exactly the requested width");
+         R.Check
+           (not Has_Text
+                  (To_Unbounded_String
+                     (Adacovex.Progress.Render
+                        (1, 2, "abcdefghijklmnopqrstuvwxyz", 40)),
+                   "z"),
+            "an over-long label is cut to the label cap");
+      end;
+
+      R.Check
+        (Adacovex.Progress.Clamp_Width (10) = 40,
+         "a narrow terminal keeps the 40-cell floor");
+      R.Check
+        (Adacovex.Progress.Clamp_Width (200) = 120,
+         "a wide terminal stops at the 120-cell cap");
+      R.Check
+        (Adacovex.Progress.Clamp_Width (80) = 80,
+         "a mid-width terminal keeps its own width");
+
+      R.Check
+        (Adacovex.Progress.Filled (0, 8, 60) = 0,
+         "no finished phase fills no cell");
+      R.Check
+        (Adacovex.Progress.Filled (4, 8, 60) = 30,
+         "half a run fills half the bar");
+      R.Check
+        (Adacovex.Progress.Filled (8, 8, 60) = 60,
+         "a finished run fills the bar");
+
+      R.Check
+        (not Adacovex.Progress.Allowed (True, False, False, True),
+         "--no-progress never animates");
+      R.Check
+        (not Adacovex.Progress.Allowed (False, True, False, True),
+         "CI never animates");
+      R.Check
+        (not Adacovex.Progress.Allowed (False, False, True, True),
+         "NO_COLOR never animates");
+      R.Check
+        (not Adacovex.Progress.Allowed (False, False, False, False),
+         "a redirected stream never animates");
+      R.Check
+        (Adacovex.Progress.Allowed (False, False, False, True),
+         "a plain terminal animates");
    end Run;
 
 end Adacovex_ANSI_Tests;

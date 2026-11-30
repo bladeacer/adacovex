@@ -141,3 +141,33 @@ def check_tier_tokens(r: Results, tmp: Path) -> None:
                 and f"| adacovex:level | {level} |" in text
             label = f"--standard={token} selects {standard} at {level}"
         r.check(ok, label)
+
+
+def check_progress(r: Results) -> None:
+    """A piped run reads as plain lines, never as a carriage-return bar."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "progress"
+        write_documented_project(root, 2)
+        proc = run(["--target", str(root), "--no-svg"])
+        r.check("\r" not in proc.stdout,
+                "a piped run emits no carriage return")
+        phases = [line for line in proc.stdout.splitlines()
+                  if re.match(r"^\[\S+\] \d+/\d+ ", line)]
+        r.check(len(phases) >= 2,
+                "a piped run prints one line per phase")
+        r.check(any(line.endswith(" scan") for line in phases),
+                "the first phase line names the scan")
+        counters = [line.split("] ")[1].split()[0] for line in phases]
+        r.check(len({c.split("/")[1] for c in counters}) == 1,
+                "every phase line shares one phase total")
+        r.check([int(c.split("/")[0]) for c in counters]
+                == list(range(1, len(counters) + 1)),
+                "the phase counter advances one step at a time")
+
+        quiet = run(["--target", str(root), "--no-svg", "--no-progress"])
+        r.check(quiet.returncode == proc.returncode,
+                "--no-progress leaves the run's exit code alone")
+        r.check("\r" not in quiet.stdout,
+                "--no-progress keeps the output free of carriage returns")
+        r.check(quiet.stdout.count("] 1/") == 1,
+                "--no-progress starts the bar at phase 1 once")
