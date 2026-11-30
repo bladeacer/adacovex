@@ -104,6 +104,14 @@ Every `vX.Y.Z` tag publishes `adacovex-vX.Y.Z.tar.gz` on the [GitHub Releases pa
 curl -fsSL https://raw.githubusercontent.com/bladeacer/adacovex/main/install.sh | bash
 ```
 
+Add `-s` and a version to install a different release. `v1` installs the
+highest `1.x.y` release, `v1.4` the highest `1.4.y`, and an exact `vX.Y.Z` that
+version; no argument installs the latest release.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bladeacer/adacovex/main/install.sh | bash -s v1.4
+```
+
 Bundles are attested with [`actions/attest`](https://github.com/actions/attest).
 
 > Release binaries are **Linux x86-64 only**. Other platforms build from source

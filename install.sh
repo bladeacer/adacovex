@@ -11,13 +11,16 @@
 #   curl -fsSL https://raw.githubusercontent.com/bladeacer/adacovex/main/install.sh | bash
 #   bash install.sh                      # latest release
 #   bash install.sh v1.4.0               # a specific release tag
+#   bash install.sh v1.4                 # the newest v1.4.y release
+#   bash install.sh v1                   # the newest v1.x.y release
 #   bash install.sh v1.4.0 /tmp/adacovex # a custom install prefix
 #   bash install.sh --python-venv [DIR]  # bootstrap the Python tooling venv
 #
 # Environment:
 #   ADACOVEX_HOME   Install prefix (default ~/.adacovex)
 #   ADACOVEX_REPO   GitHub repo to fetch from (default bladeacer/adacovex)
-#   ADACOVEX_VERSION Release tag to install (default: latest)
+#   ADACOVEX_VERSION Release to install: latest (default), vMAJOR,
+#                    vMAJOR.MINOR, or an exact vX.Y.Z tag
 #
 set -euo pipefail
 
@@ -95,18 +98,46 @@ OS="$(detect_os)"
 ARCH="$(detect_arch)"
 
 # --- resolve the release tag ----------------------------------------------
-if [ "$VERSION" = "latest" ]; then
-    VERSION="$(
-        curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+# An exact vX.Y.Z tag is used as given.  A floating form (latest, vMAJOR, or
+# vMAJOR.MINOR) selects the highest published release that matches it, read
+# from every release and version-sorted rather than from /releases/latest, so
+# a maintenance release can never move a newer release backwards.
+WANT="${VERSION#v}"
+if printf '%s' "$WANT" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    VERSION="v$WANT"
+else
+    case "$WANT" in
+        latest) PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$' ;;
+        *.*)
+            REF_RE="$(printf '%s' "$WANT" | sed 's/\./\\./g')"
+            PATTERN="^v${REF_RE}\.[0-9]+$" ;;
+        [0-9]*)
+            REF_RE="$(printf '%s' "$WANT" | sed 's/\./\\./g')"
+            PATTERN="^v${REF_RE}\.[0-9]+\.[0-9]+$" ;;
+        *)
+            echo "error: invalid version '$VERSION' (use latest, vMAJOR, vMAJOR.MINOR, or vX.Y.Z)" >&2
+            exit 1 ;;
+    esac
+    TAGS=""
+    PAGE=1
+    while [ "$PAGE" -le 10 ]; do
+        PAGE_JSON="$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=100&page=$PAGE")" || break
+        PAGE_TAGS="$(printf '%s\n' "$PAGE_JSON" \
             | grep -oE '"tag_name": *"v[0-9]+\.[0-9]+\.[0-9]+"' \
-            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1
-    )" || {
-        echo "error: could not resolve latest release for $REPO" >&2
+            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' || true)"
+        if [ -z "$PAGE_TAGS" ]; then break; fi
+        TAGS="$(printf '%s\n%s' "$TAGS" "$PAGE_TAGS")"
+        if [ "$(printf '%s\n' "$PAGE_TAGS" | wc -l)" -lt 100 ]; then break; fi
+        PAGE=$((PAGE + 1))
+    done
+    VERSION="$(printf '%s\n' "$TAGS" | grep -E "$PATTERN" | sort -V | tail -1 || true)"
+    if [ -z "$VERSION" ]; then
+        echo "error: no published $REPO release matches '$WANT'" >&2
         exit 1
-    }
+    fi
 fi
 
-ASSET="adacovex-${VERSION#v}.tar.gz"
+ASSET="adacovex-$VERSION.tar.gz"
 URL="https://github.com/$REPO/releases/download/$VERSION/$ASSET"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
