@@ -57,11 +57,12 @@ test.describe('Dashboard layout', () => {
 
   test('dependencies tab shows scope badges', async ({ page }) => {
     await page.click('[data-tab="deps"]');
-    // The resolved graph has dev, transitive and vendored components; the
-    // scope legend always lists all four scopes (base may be empty).
+    // adacovex is a zero-dependency crate, so its own graph has no
+    // transitive component. The graph does carry dev and vendored
+    // components, and the scope legend always lists every scope.
     await expect(page.locator('.dep-badge.scope-dev').first()).toBeVisible();
-    await expect(page.locator('.dep-badge.scope-transitive').first()).toBeVisible();
     await expect(page.locator('.dep-badge.scope-vendored').first()).toBeVisible();
+    await expect(page.locator('.scope-legend-prominent', { hasText: 'transitive' })).toBeVisible();
     await expect(page.locator('.scope-legend-prominent', { hasText: 'base' })).toBeVisible();
   });
 
