@@ -7,6 +7,9 @@ package body Adacovex.Progress is
 
    Cfg_Width : Natural := 80;
 
+   --  True while a bar line is open on the terminal and needs its newline.
+   Line_Open : Boolean := False;
+
    function Clamp_Width (Columns : Natural) return Natural is
    begin
       if Columns < Min_Width then
@@ -71,6 +74,7 @@ package body Adacovex.Progress is
          end;
       end if;
       Cfg_Width := Clamp_Width (Columns);
+      Line_Open := False;
       Enabled :=
         Allowed
           (No_Progress,
@@ -130,6 +134,7 @@ package body Adacovex.Progress is
    begin
       if Enabled then
          Put (ASCII.CR & Line & Pad);
+         Line_Open := True;
       else
          Put_Line (Line);
       end if;
@@ -137,9 +142,9 @@ package body Adacovex.Progress is
 
    procedure Finish is
    begin
-      if Enabled then
+      if Line_Open then
          New_Line;
-         Enabled := False;
+         Line_Open := False;
       end if;
    end Finish;
 

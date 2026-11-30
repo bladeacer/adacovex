@@ -1,5 +1,7 @@
 # Proving and writing SPARK proofs
 
+<!-- no-covex-docs-loc: proof guide with worked examples, the line cap does not apply -->
+
 adacovex runs [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove), reads its summary, and grades the result against
 the [SPARK assurance levels](../api-docs/adacovex-spark-levels.md). This page
 is the guide to both halves: **how proving works** under adacovex, and
@@ -89,6 +91,10 @@ errors, warnings, and the summary. It drops the `Phase N of M:` progress
 lines, the suppression-tagged notice blocks with their continuation
 lines, and the blank lines those drops leave behind. Runs of blank lines
 collapse to one.
+
+When standard output is a terminal, the capture streams through a pipe and
+the phase line follows gnatprove's own `Phase N of M:` as `N/M prove`; the
+capture file stays byte-identical. Every other run keeps the batch capture.
 
 The replay opens and closes with one blank line, so it never runs into
 the lines adacovex prints around it. When it removes notices, it states

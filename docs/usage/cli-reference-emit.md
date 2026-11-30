@@ -39,8 +39,11 @@ Suppress all SVG badge output. Overrides `--emit-svg` if both are given.
 Print one [progress line](../glossary/ste100/tooling-terms.md#technical-name-progress-line) per phase instead of redrawing a bar in place. A
 scan, proof, test, and render run draws a bar such as
 `[####------] 3/8 compliance` on a terminal and clears it when the phase
-ends. A pipe, a CI log, `CI`, `NO_COLOR`, or this flag prints the same
-phases as plain lines, one per line. The glyphs are ASCII in every case.
+ends. A prove run draws gnatprove's own `Phase N of M` as `N/M prove` while
+the prover works.
+
+A pipe, a CI log, `CI`, `NO_COLOR`, or this flag prints the same phases as
+plain lines, one per line. The glyphs are ASCII in every case.
 
 ### `--emit-metrics=PATH`
 

@@ -6,8 +6,10 @@ with Ada.Text_IO;
 with Ada.Environment_Variables;
 with Ada.Streams;
 with Ada.Streams.Stream_IO;
+with GNAT.Expect;
 with GNAT.OS_Lib;
 with Adacovex;
+with Adacovex.Progress;
 with Adacovex.Ansi;
 with Adacovex.CPUs;
 with Adacovex.Install;
@@ -1933,6 +1935,101 @@ package body Adacovex.Prove is
       end if;
    end Failure_Detail;
 
+   --  Spawn gnatprove with its combined output on a pipe, copy every chunk
+   --  to the capture file, and draw the phase line as gnatprove reports
+   --  `Phase N of M:`. The capture file is byte-identical to what the old
+   --  Spawn wrote, so the replay, the failure collection, and the cache
+   --  below are unchanged. A read loop (rather than Expect) keeps the text
+   --  intact: the capture is replayed verbatim, and a regexp would rewrite
+   --  it. Only called when a terminal can take the bar; every other run
+   --  keeps the batch Spawn.
+   --  @param Program  Resolved gnatprove binary.
+   --  @param Args  Its argument vector.
+   --  @param Capture_Path  File that receives the combined output.
+   --  @param OK  True when the process exited with status 0.
+   --  @param Code  Its exit status.
+   procedure Spawn_With_Phase_Progress
+     (Program      : String;
+      Args         : GNAT.OS_Lib.Argument_List;
+      Capture_Path : String;
+      OK           : out Boolean;
+      Code         : out Integer)
+   is
+      Descriptor : GNAT.Expect.Process_Descriptor;
+      Fd         : GNAT.OS_Lib.File_Descriptor;
+      File       : Ada.Streams.Stream_IO.File_Type;
+      Buf        : String (1 .. 4096);
+      Len        : Integer;
+      Line       : String (1 .. 256);
+      LLen       : Natural := 0;
+      Last_Done  : Natural := 0;
+      Last_Total : Natural := 0;
+
+      --  Draw a phase line when S is `Phase N of M: ...`. The parser is
+      --  deliberately narrow: anything else leaves the bar where it is.
+      --  @param S  One line of gnatprove output, without its newline.
+      procedure Note_Phase (S : String) is
+         I  : Natural;
+         N1 : Natural := 0;
+         N2 : Natural := 0;
+      begin
+         if S'Length < 12 or else S (S'First .. S'First + 5) /= "Phase " then
+            return;
+         end if;
+         I := S'First + 6;
+         while I <= S'Last and then S (I) in '0' .. '9' loop
+            N1 := N1 * 10 + (Character'Pos (S (I)) - Character'Pos ('0'));
+            I := I + 1;
+         end loop;
+         if I > S'Last - 3 or else S (I .. I + 3) /= " of " then
+            return;
+         end if;
+         I := I + 4;
+         while I <= S'Last and then S (I) in '0' .. '9' loop
+            N2 := N2 * 10 + (Character'Pos (S (I)) - Character'Pos ('0'));
+            I := I + 1;
+         end loop;
+         if N1 = 0 or else N2 = 0 or else N1 > N2 or else N2 > 50 then
+            return;
+         end if;
+         if N1 /= Last_Done or else N2 /= Last_Total then
+            Last_Done := N1;
+            Last_Total := N2;
+            Adacovex.Progress.Draw (N1, N2, "prove");
+         end if;
+      end Note_Phase;
+   begin
+      Ada.Streams.Stream_IO.Create
+        (File, Ada.Streams.Stream_IO.Out_File, Capture_Path);
+      GNAT.Expect.Non_Blocking_Spawn
+        (Descriptor, Program, Args, Buffer_Size => 1024, Err_To_Out => True);
+      Fd := GNAT.Expect.Get_Output_Fd (Descriptor);
+      loop
+         Len := GNAT.OS_Lib.Read (Fd, Buf'Address, Buf'Length);
+         exit when Len <= 0;
+         String'Write (Ada.Streams.Stream_IO.Stream (File), Buf (1 .. Len));
+         for I in 1 .. Len loop
+            if Buf (I) = ASCII.LF then
+               Note_Phase (Line (1 .. LLen));
+               LLen := 0;
+            elsif LLen < Line'Last then
+               LLen := LLen + 1;
+               Line (LLen) := Buf (I);
+            end if;
+         end loop;
+      end loop;
+      GNAT.Expect.Close (Descriptor, Code);
+      Ada.Streams.Stream_IO.Close (File);
+      OK := Code = 0;
+   exception
+      when others =>
+         if Ada.Streams.Stream_IO.Is_Open (File) then
+            Ada.Streams.Stream_IO.Close (File);
+         end if;
+         OK := False;
+         Code := 1;
+   end Spawn_With_Phase_Progress;
+
    procedure Run_Prove
      (Target_Dir : String; Opts : Prove_Options; Success : out Boolean)
    is
@@ -2605,13 +2702,19 @@ package body Adacovex.Prove is
               & Pid_Img (2 .. Pid_Img'Last)
               & ".tmp";
          begin
-            Spawn
-              (Exe (1 .. Exe_Len),
-               Args (1 .. N),
-               Tmp,
-               OK,
-               Code,
-               Err_To_Out => True);
+            if Adacovex.Progress.Enabled then
+               Spawn_With_Phase_Progress
+                 (Exe (1 .. Exe_Len), Args (1 .. N), Tmp, OK, Code);
+               Adacovex.Progress.Finish;
+            else
+               Spawn
+                 (Exe (1 .. Exe_Len),
+                  Args (1 .. N),
+                  Tmp,
+                  OK,
+                  Code,
+                  Err_To_Out => True);
+            end if;
             if Ada.Directories.Exists (Tmp) then
                declare
                   Tmp_Replay : constant String := Tmp & ".replay";
