@@ -185,6 +185,12 @@ IMAGE_SUFFIXES: Tuple[str, ...] = (
 # from a page source of their own: the alphabetical index and the search page.
 GENERATED_PAGES: Tuple[str, ...] = ("genindex.html", "search.html")
 
+# A page copied verbatim through `html_extra_path` instead of generated from a
+# source: the hand-written 404 page (docs/_extra/404.html), which Read the Docs
+# serves at the version root and the --serve server returns for a missing
+# manual page.  It has no docs source, so the page-set check expects it here.
+EXTRA_PAGES: Tuple[str, ...] = ("404.html",)
+
 # Sphinx's search index: a single-line `Search.setIndex({...})` script the
 # search page loads.  Bundled (not renamed), and canonicalised on the way out.
 SEARCH_INDEX: str = "searchindex.js"
@@ -606,7 +612,8 @@ def build_problems(files: Iterable[str], sources: Iterable[str]) -> List[str]:
 
     for page in sorted(expected - present):
         problems.append(f"missing page: {page}")
-    for page in sorted(present - expected - set(GENERATED_PAGES)):
+    for page in sorted(
+            present - expected - set(GENERATED_PAGES) - set(EXTRA_PAGES)):
         if page.endswith(".html"):
             problems.append(f"unexpected page: {page}")
     for rel in sorted(present):

@@ -749,7 +749,10 @@ local Sphinx build output (a gitignored build product) can never mask a
 broken link.
 The committed artifact is the generated spec itself, gated by
 `python3 tools/gen-docs.py --check` (also in `just check`), so `docs/` edits
-must be followed by `just book`.
+must be followed by `just book`. `docs/_extra/404.html` is copied verbatim
+into the build root through `html_extra_path` and bundled with the rest, so
+Read the Docs serves it for an unmatched address and the `--serve` server
+returns it (with a 404 status) for a missing manual page.
 
 ### The Python tooling environment (bootstrap order)
 
@@ -898,8 +901,12 @@ exits non-zero, the summary shows the unmet gates, and the workflow summary
 job exits 1 when any job failed.
 
 The composite action (`./action.yml`) mirrors the base CLI option set so CI
-can drive every assessment feature the same way the binary does. The action
-inputs map 1:1 onto the CLI flags (e.g. `target`/`--target`, `dal`/`--dal`,
+can drive every assessment feature the same way the binary does. Its
+`version` input and the ref that selects the action resolve the same way: an
+exact `vX.Y.Z` is used as given, `latest` is the highest published version,
+`vM` the highest `M.x.y`, and `vM.m` the highest `M.m.y`, always
+version-sorted so the order in which releases were created never decides the
+version. The action inputs map 1:1 onto the CLI flags (e.g. `target`/`--target`, `dal`/`--dal`,
 `standard`/`--standard`, `asil`/`--asil`, `class`/`--class`, `manifest`/
 `--manifest`, `relaxed`/`--relaxed`, `skip-dir`/`--skip-dir`, `no-svg`/
 `--no-svg`, `no-cache`/`--no-cache`, `cache-dir`/`--cache-dir`, `cache-max`/

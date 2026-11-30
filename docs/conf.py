@@ -66,6 +66,14 @@ html_theme = "furo"
 # Canonical URL for Read the Docs (no effect on the local/offline build).
 html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "/")
 
+# A hand-written 404 page is copied verbatim into the build root:
+# `docs/_extra/404.html`.  Read the Docs serves the version root's 404.html
+# for an unmatched URL, and the `--serve` server returns the same bundled page
+# with a 404 status for a missing manual page.  It is standalone (inline
+# styles, no theme assets), because it is shown at an arbitrary URL depth
+# where relative asset links would not resolve.
+html_extra_path = ["_extra"]
+
 # The offline manual must build purely from source with no network: Furo
 # pulls no fonts or images, so nothing else needs bundling.
 

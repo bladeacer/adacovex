@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found - adacovex</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    background: Canvas;
+    color: CanvasText;
+  }
+  main { padding: 32px; max-width: 480px; }
+  p.code {
+    margin: 0 0 8px;
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    opacity: 0.18;
+  }
+  h1 { margin: 0 0 16px; font-size: 28px; }
+  p { margin: 0 0 24px; line-height: 1.5; }
+  a { color: LinkText; }
+</style>
+</head>
+<body>
+<main>
+<p class="code">404</p>
+<h1>Page not found</h1>
+<p>The address does not match a page in this manual. The page may have moved
+in a newer release.</p>
+<p><a id="home" href="/">Go to the documentation home page</a></p>
+</main>
+<script>
+  (function () {
+    "use strict";
+    /* The page is returned for a missing URL at any depth, so a relative
+       link would resolve against the wrong directory.  Cut the address back
+       to the manual root instead: /docs/ offline, /en/<version>/ on the
+       deployed manual. */
+    var match = window.location.pathname.match(/\/(docs|en\/[^/]+)\//);
+    if (match) {
+      document.getElementById("home").href =
+        window.location.pathname.slice(0, match.index + match[0].length);
+    }
+  })();
+</script>
+</body>
+</html>

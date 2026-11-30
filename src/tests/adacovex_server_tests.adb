@@ -619,9 +619,12 @@ package body Adacovex_Server_Tests is
                & " = "
                & First_Bad);
          end if;
+         --  The 404 page is part of that set, so a missing manual URL always
+         --  has the manual's own page to fall back to.
          R.Check
-           (Adacovex.Docs_Template.Asset_Count > 100,
-            "the manual bundles its whole asset set");
+           (Adacovex.Docs_Template.Asset_Count > 100
+            and then Adacovex.Docs_Template.Find ("404.html") /= 0,
+            "the manual bundles its whole asset set, including the 404 page");
          R.Check (Failures = 0, "every bundled asset body decodes");
          R.Check (Not_Gzip = 0, "every bundled asset body is a gzip stream");
          R.Check

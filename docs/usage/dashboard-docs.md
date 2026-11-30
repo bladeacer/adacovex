@@ -24,6 +24,13 @@ The `_sources/` page-source links are stripped, and the bundled HTML stays
 pure ASCII: non-ASCII glyphs are encoded as UTF-8 byte values in the Ada
 source.
 
+## A missing page
+
+An address that matches no bundled page returns the manual's own 404 page
+with a 404 status. Its link goes back to the manual root at any address
+depth. Read the Docs serves the same file (the build root's `404.html`) for an
+unmatched address on the deployed manual.
+
 ## Reading the manual and the dashboard
 
 The manual and the dashboard share one server, so the two are one click

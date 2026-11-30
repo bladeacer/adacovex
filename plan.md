@@ -34,7 +34,7 @@ it in.
 v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
 version spec, SBOM), and its changelog is
 [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The tree carries
-2606/2606 native tests across 30 categories, 226 CLI e2e checks, 327
+2607/2607 native tests across 30 categories, 226 CLI e2e checks, 327
 prove-e2e checks over 21 committed fixture projects, 271 tools tests, and 1060
 VCs at Gold.
 
@@ -213,6 +213,33 @@ fixes it, not only when a fixture happens to be covered.
 **Tests:** prove-e2e per new hint; `diagnostics-coverage-check`.
 
 **Verify:** `just run-ada-crdt`, `just prove-e2e`, `just diagnostics-coverage-check`.
+
+### R12.7 - A ref pulls the version it names, and a lost URL keeps a home
+
+**Goal:** `@v1.4.0` runs `1.4.0`, `@v1.4` the highest `1.4.y`, `@v1` the
+highest `1.x.y`, and `@latest` the highest version of all. A missing page on
+the manual, online or offline, shows the manual's own 404 page with a link
+home.
+
+**Work:**
+- Resolve every version ref from the published releases, version-sorted, in
+  the action's download step and in `install.sh`; use an exact `vX.Y.Z` as
+  given and never let `/releases/latest` order decide a floating ref.
+  `install.sh` also takes `vMAJOR` / `vMAJOR.MINOR` and names the release
+  asset correctly.
+- Move a floating release tag only forward in `release.yml`, so a maintenance
+  release or a re-run cannot pull `latest`, `vMAJOR`, or `vMAJOR.MINOR` back
+  to an older version.
+- Copy `docs/_extra/404.html` into the Sphinx build root through
+  `html_extra_path`, bundle it, and return it with a 404 status for a missing
+  `/docs/...` page. Its link cuts back to the manual root at any address
+  depth.
+
+**Tests:** a dashboard e2e check that a missing manual page returns the 404
+page and that its home link points at `/docs/`; a native check that
+`404.html` is bundled; `book-links-check`.
+
+**Verify:** `just test`, `just e2e`, `just book`, `just check`.
 
 ---
 

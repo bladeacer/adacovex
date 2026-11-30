@@ -540,5 +540,10 @@ test.describe('Dashboard layout', () => {
     expect(await extless.text()).toContain('Adacovex.Types');
     const missing = await page.request.get('/docs/no-such-page');
     expect(missing.status()).toBe(404);
+    // The 404 keeps the manual's own page, and its home link is cut back to
+    // the manual root at whatever depth the missing URL sits.
+    expect(await missing.text()).toContain('Page not found');
+    await page.goto('/docs/no-such-page');
+    await expect(page.locator('#home')).toHaveAttribute('href', '/docs/');
   });
 });

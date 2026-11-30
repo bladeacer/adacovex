@@ -1177,12 +1177,40 @@ package body Adacovex.Server.HTTP is
                      Idx : constant Natural := Docs_Idx;
                   begin
                      if Idx = 0 then
-                        Send_Response
-                          (Channel,
-                           "404 Not Found",
-                           "text/plain",
-                           "Not Found: " & Path (1 .. Path_Len),
-                           Is_KA);
+                        --  A lost reader gets the bundled 404 page with the
+                        --  not-found status, so the manual's own look and a
+                        --  link to its root are one path back. The plain
+                        --  text body stays the fallback for a tree whose
+                        --  bundle predates the page.
+                        declare
+                           Page : constant Natural :=
+                             Adacovex.Docs_Template.Find ("404.html");
+                        begin
+                           if Page = 0 then
+                              Send_Response
+                                (Channel,
+                                 "404 Not Found",
+                                 "text/plain",
+                                 "Not Found: " & Path (1 .. Path_Len),
+                                 Is_KA);
+                           else
+                              declare
+                                 A_Idx :
+                                   constant Adacovex
+                                              .Docs_Template
+                                              .Asset_Index :=
+                                     Adacovex.Docs_Template.Asset_Index (Page);
+                              begin
+                                 Send_Asset_Response
+                                   (Channel,
+                                    "404 Not Found",
+                                    Adacovex.Docs_Template.Assets (A_Idx).Mime,
+                                    A_Idx,
+                                    Adacovex.Docs_Template.Assets (A_Idx).Gzip,
+                                    Is_KA);
+                              end;
+                           end if;
+                        end;
                      else
                         declare
                            A_Idx :
