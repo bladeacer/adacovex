@@ -583,7 +583,7 @@ package body Adacovex.Config is
      & "no-inlining counterexamples args suppress-warnings quiet "
      & "require-spark require-docstrings "
      & "require-tests require-proof complexity export metrics help "
-     & "serve-workers watch no-watch tz timezone excludes skip-path "
+     & "serve-workers watch no-watch no-progress tz timezone excludes skip-path "
      & "workers svg-path md-path emit-md no-md strict diff base delta spark "
      & "docstrs tests spark-coverage group metric spark-format "
      & "min-coverage require-coverage gate-metric "
@@ -1686,6 +1686,9 @@ package body Adacovex.Config is
                         A (A'First + 15 .. A'Last));
                   elsif A = "--no-svg" then
                      Cfg.No_SVG := True;
+                  elsif A = "--no-progress" then
+                     Cfg.No_Progress := True;
+                     Cfg.No_Progress_Set := True;
                   elsif A = "--no-md" then
                      Cfg.No_Markdown := True;
                   elsif A = "--verbose" then
@@ -2866,6 +2869,7 @@ package body Adacovex.Config is
       In_Complexity : Boolean;
       In_Cache      : Boolean;
       In_Init       : Boolean;
+      In_Output     : Boolean;
    begin
       if not Ada.Directories.Exists (Path) then
          return Result;
@@ -2919,6 +2923,8 @@ package body Adacovex.Config is
                           Sec_Len = 5 and then Section (1 .. 5) = "cache";
                         In_Init :=
                           Sec_Len = 4 and then Section (1 .. 4) = "init";
+                        In_Output :=
+                          Sec_Len = 6 and then Section (1 .. 6) = "output";
                         if In_Prove and then Key = "coverage" then
                            Result.Coverage :=
                              Val = "true"
@@ -2954,6 +2960,12 @@ package body Adacovex.Config is
                              or else Val = "True"
                              or else Val = "TRUE";
                            Result.Scaffold_Set := True;
+                        elsif In_Output and then Key = "progress" then
+                           Result.Progress :=
+                             Val = "true"
+                             or else Val = "True"
+                             or else Val = "TRUE";
+                           Result.Progress_Set := True;
                         end if;
                      end;
                   end if;
@@ -3008,6 +3020,10 @@ package body Adacovex.Config is
          Result.Scaffold := Override.Scaffold;
          Result.Scaffold_Set := True;
       end if;
+      if Override.Progress_Set then
+         Result.Progress := Override.Progress;
+         Result.Progress_Set := True;
+      end if;
       return Result;
    end Merge_Settings;
 
@@ -3044,6 +3060,9 @@ package body Adacovex.Config is
       end if;
       if Settings.Expiry_Days >= 0 and then not Cfg.Cache_Expiry_Set then
          Cfg.Cache_Expiry_Days := Settings.Expiry_Days;
+      end if;
+      if Settings.Progress_Set and then not Cfg.No_Progress_Set then
+         Cfg.No_Progress := not Settings.Progress;
       end if;
    end Apply_Settings;
 
@@ -3124,6 +3143,13 @@ package body Adacovex.Config is
          Put_Line (F, "[cache]");
          Put_Line (F, "# Cache entry lifetime in days. 0 = never expire.");
          Put_Line (F, "# expiry-days = 7");
+         Put_Line (F, "");
+         Put_Line (F, "[output]");
+         Put_Line
+           (F,
+            "# Redraw a one-line progress bar in place on a terminal."
+            & " false prints one line per phase.");
+         Put_Line (F, "# progress = true");
          Close (F);
       exception
          when others =>
@@ -3197,7 +3223,7 @@ package body Adacovex.Config is
       Ada.Text_IO.Put_Line
         ("  --emit-markdown[=PATH]  VERIFICATION.md + TRACE.md (alias --emit-md;)");
       Ada.Text_IO.Put_Line
-        ("  --no-md, --no-svg       suppress the report above");
+        ("  --no-md, --no-svg, --no-progress   suppress reports / the progress bar");
       Ada.Text_IO.Put_Line
         ("  --emit-metrics=FILE     JSON metrics + dependency graph");
       Ada.Text_IO.Put_Line

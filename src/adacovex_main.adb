@@ -20,6 +20,7 @@ with Adacovex.Parsers.Manifest;
 with Adacovex.Compliance.DAL;
 with Adacovex.Renderers.ANSI;
 with Adacovex.Ansi;
+with Adacovex.Progress;
 with Adacovex.Renderers.SVG;
 with Adacovex.Renderers.HTML;
 with Adacovex.Renderers.Markdown;
@@ -93,6 +94,12 @@ procedure Adacovex_Main is
 
    Success : Boolean;
    Exit_St : Ada.Command_Line.Exit_Status := 0;
+
+   --  Progress phase counter. Phase_Total is set once the run knows
+   --  whether the SBOM and the server are part of it, so the bar never
+   --  stops short of its own total.
+   Phase       : Natural := 1;
+   Phase_Total : Natural := 5;
 
    --  True when the global configuration permits `adacovex init` to write a
    --  project file. `[init] scaffold = false` in the global file turns the
@@ -347,6 +354,10 @@ procedure Adacovex_Main is
    begin
       Verbose ("sbom mode: resolving dependency graph and generating SBOM...");
 
+      Phase := 1;
+      Phase_Total := 5;
+      Adacovex.Progress.Draw (Phase, Phase_Total, "scan");
+      Phase := Phase + 1;
       if not Cfg.Strict_Mode then
          SLen := Cfg.Skip_Dir_Ct;
          for I in 1 .. SLen loop
@@ -374,6 +385,8 @@ procedure Adacovex_Main is
       Doc_Metrics :=
         Adacovex.Parsers.Source.Compute_Docstring_Metrics (Packages);
 
+      Adacovex.Progress.Draw (Phase, Phase_Total, "proof");
+      Phase := Phase + 1;
       Adacovex.Parsers.GNATprove.Parse_Prove_From_Project
         (Target (1 .. TLen), Proof, Success);
       --  The SBOM records the honest SPARK level, so it needs the same
@@ -398,8 +411,12 @@ procedure Adacovex_Main is
             Adacovex.Spark_Coverage.Apply_To_Proof (Totals, P_OK, Proof);
          end;
       end if;
+      Adacovex.Progress.Draw (Phase, Phase_Total, "tests");
+      Phase := Phase + 1;
       Adacovex.Parsers.Tests.Parse_Test_Result_From_Project
         (Target (1 .. TLen), Tests, Success);
+      Adacovex.Progress.Draw (Phase, Phase_Total, "compliance");
+      Phase := Phase + 1;
       Adacovex.Compliance.DAL.Assess_Standard
         (Cfg.Standard_Target,
          Cfg.DAL_Target,
@@ -410,7 +427,9 @@ procedure Adacovex_Main is
          DAL_Assess,
          Use_Cache => Cfg.Cache_Enabled);
 
+      Adacovex.Progress.Draw (Phase, Phase_Total, "sbom");
       Generate_SBOM (Skip_List (1 .. SLen), SLen, Out_Path, Fail_Hard => True);
+      Adacovex.Progress.Finish;
    end Run_SBOM;
 
 begin
@@ -487,6 +506,19 @@ begin
    --  on a CI runner (`CI`), so raw ANSI escapes never garble CI logs.
    Adacovex.Ansi.Init;
    Use_Color := Adacovex.Ansi.Colour_Enabled;
+   Adacovex.Progress.Init (Cfg.No_Progress);
+   if Cfg.Emit_SVG then
+      Phase_Total := Phase_Total + 1;
+   end if;
+   if Cfg.Emit_Markdown then
+      Phase_Total := Phase_Total + 1;
+   end if;
+   if not Cfg.No_SBOM then
+      Phase_Total := Phase_Total + 1;
+   end if;
+   if Cfg.Serve_Mode then
+      Phase_Total := Phase_Total + 1;
+   end if;
 
    TLen := Cfg.Target_Len;
    for I in 1 .. TLen loop
@@ -1034,7 +1066,8 @@ begin
    end if;
 
    -- Step 1: Scan source files (strict mode scans everything + applies patches)
-   Verbose ("step 1/8: scanning source files...");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "scan");
+   Phase := Phase + 1;
    declare
       Skip_List : String (1 .. Max_Path);
       SLen      : Natural := 0;
@@ -1077,7 +1110,8 @@ begin
       & Img (Doc_Metrics.Total_Subprograms));
 
    -- Step 2: Parse GNATprove output
-   Verbose ("step 2/8: parsing GNATprove output...");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "proof");
+   Phase := Phase + 1;
    declare
       Pth   : constant String :=
         Adacovex.Parsers.GNATprove.Find_Prove_Output (Target (1 .. TLen));
@@ -1179,7 +1213,8 @@ begin
    end if;
 
    -- Step 3: Parse test results
-   Verbose ("step 3/8: parsing test results...");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "tests");
+   Phase := Phase + 1;
    declare
       Pth   : constant String :=
         Adacovex.Parsers.Tests.Find_Test_Result (Target (1 .. TLen));
@@ -1224,7 +1259,8 @@ begin
    end;
 
    -- Step 4: Assess compliance (standard-aware level label)
-   Verbose ("step 4/8: assessing compliance...");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "compliance");
+   Phase := Phase + 1;
    declare
       Field : Desc_Field := (others => ' ');
    begin
@@ -1328,7 +1364,8 @@ begin
    end if;
 
    -- Step 5: Render ANSI summary (stdout)
-   Verbose ("step 5/8: rendering ANSI report...");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "report");
+   Phase := Phase + 1;
    Adacovex.Renderers.ANSI.Render_Summary
      (Doc_Metrics,
       Proof,
@@ -1343,7 +1380,8 @@ begin
 
    -- Step 6: Emit SVG badges if requested
    if Cfg.Emit_SVG then
-      Verbose ("step 6/8: emitting SVG badges...");
+      Adacovex.Progress.Draw (Phase, Phase_Total, "badges");
+      Phase := Phase + 1;
       declare
          Dir : String renames Cfg.SVG_Path (1 .. Cfg.SVG_Path_Len);
       begin
@@ -1378,7 +1416,8 @@ begin
 
    -- Step 7: Emit Markdown reports if requested
    if Cfg.Emit_Markdown then
-      Verbose ("step 7/8: emitting Markdown reports...");
+      Adacovex.Progress.Draw (Phase, Phase_Total, "markdown");
+      Phase := Phase + 1;
       declare
          Dir : String renames Cfg.MD_Path (1 .. Cfg.MD_Path_Len);
       begin
@@ -1475,10 +1514,8 @@ begin
 
    -- Step 8: Automatically emit a proof-aware SBOM (unless --no-sbom)
    if not Cfg.No_SBOM then
-      Verbose
-        ("step 8/9: generating automatic SBOM in "
-         & SBOM_Format_Kind'Image (Cfg.SBOM_Format)
-         & " format...");
+      Adacovex.Progress.Draw (Phase, Phase_Total, "sbom");
+      Phase := Phase + 1;
       declare
          Skip_List : String (1 .. Max_Path);
          SLen      : Natural := 0;
@@ -1496,10 +1533,9 @@ begin
 
    -- Step 9: Start HTTP server if requested
    if Cfg.Serve_Mode then
-      Verbose
-        ("step 9/9: starting HTTP server on port"
-         & Img (Natural (Cfg.Port))
-         & "...");
+      Adacovex.Progress.Draw (Phase, Phase_Total, "serve");
+      Phase := Phase + 1;
+      Adacovex.Progress.Finish;
       declare
          State : Adacovex.Server.HTTP.Server_State;
          GOK   : Boolean;
@@ -1562,6 +1598,8 @@ begin
          Adacovex.Server.HTTP.Start (State);
       end;
    end if;
+
+   Adacovex.Progress.Finish;
 
    -- Timing footer
    declare

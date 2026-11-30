@@ -90,6 +90,13 @@ package Adacovex.Config is
       Verbose          : Boolean := False;
       Strict_Mode      : Boolean := True;
 
+      --  True when --no-progress is given. A run prints one progress line
+      --  per phase instead of redrawing a bar in place, so a captured log
+      --  stays plain. No_Progress_Set records the explicit flag, so the
+      --  configuration file can supply the default without overriding it.
+      No_Progress     : Boolean := False;
+      No_Progress_Set : Boolean := False;
+
       --  Result caching (see Adacovex.Cache). Enabled by default. The
       --  cache is keyed by the SHA-256 of each analysed input. Unchanged
       --  code is served from disk instead of re-scanned, re-parsed, or
@@ -367,6 +374,8 @@ package Adacovex.Config is
       Coverage_Set   : Boolean := False;
       Scaffold       : Boolean := True;
       Scaffold_Set   : Boolean := False;
+      Progress       : Boolean := True;
+      Progress_Set   : Boolean := False;
       Jobs           : Integer := -1;
       Level          : Integer := -1;
       Timeout        : Integer := -1;

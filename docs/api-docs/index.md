@@ -87,6 +87,7 @@ glossary means the sentence is not yet STE100-clean.
 - [Adacovex.Opt_Outs](adacovex-opt_outs.md)
 - [Adacovex.Parsers](adacovex-parsers.md)
 - [Adacovex.Paths](adacovex-paths.md)
+- [Adacovex.Progress](adacovex-progress.md)
 - [Adacovex.Prove](adacovex-prove.md)
 - [Adacovex.Prove_Output](adacovex-prove_output.md)
 - [Adacovex.Prove_Patch](adacovex-prove_patch.md)

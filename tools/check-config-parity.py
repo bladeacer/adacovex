@@ -59,6 +59,7 @@ FLAG_TO_KEY: Dict[str, Key] = {
     "excludes": ("complexity", "excludes"),
     "skip-path": ("complexity", "skip-path"),
     "cache-expiry": ("cache", "expiry-days"),
+    "no-progress": ("output", "progress"),
 }
 
 # Keys with no mirroring flag: global-only settings, and a key whose flag was

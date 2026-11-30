@@ -36,3 +36,7 @@ coverage = true
 [cache]
 # Cache entry lifetime in days. 0 = never expire.
 # expiry-days = 7
+
+[output]
+# Redraw a one-line progress bar in place on a terminal. false prints one line per phase.
+# progress = true

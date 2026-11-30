@@ -156,6 +156,10 @@ inputs:
     description: 'Suppress SVG badge generation.'
     required: false
     default: 'false'
+  no-progress:
+    description: 'Print one progress line per phase instead of redrawing a bar in place.'
+    required: false
+    default: 'false'
   relaxed:
     description: 'Disable strict mode (skip dirs, no patches); strict is the default.'
     required: false
@@ -661,6 +665,9 @@ runs:
         fi
         if [ "${{ inputs.no-svg }}" == 'true' ]; then
           ARGS+=(--no-svg)
+        fi
+        if [ "${{ inputs.no-progress }}" == 'true' ]; then
+          ARGS+=(--no-progress)
         fi
         if [ "${{ inputs.relaxed }}" == 'true' ]; then
           ARGS+=(--relaxed)

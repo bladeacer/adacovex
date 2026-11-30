@@ -122,6 +122,10 @@ package body Adacovex.Cli_Help is
            "Write SVG badges to a directory (default <target>/docs/badges).";
       elsif Flag = "no-svg" then
          return "Suppress SVG badge output (overrides --emit-svg).";
+      elsif Flag = "no-progress" then
+         return
+           "Print one progress line per phase instead of redrawing a bar "
+           & "in place (default: bar on a terminal).";
       elsif Flag = "emit-markdown" then
          return "Write VERIFICATION.md and TRACE.md into a directory.";
       elsif Flag = "emit-metrics" then
@@ -330,6 +334,7 @@ package body Adacovex.Cli_Help is
         or else Flag = "no-watch"
         or else Flag = "emit-svg"
         or else Flag = "no-svg"
+        or else Flag = "no-progress"
         or else Flag = "svg-path"
         or else Flag = "emit-markdown"
         or else Flag = "emit-md"
