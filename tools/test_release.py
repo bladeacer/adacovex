@@ -605,6 +605,20 @@ class TestVersions(unittest.TestCase):
             path.write_text("name = 'x'\n", encoding="utf-8")
             self.assertFalse(versions.set_manifest_version(path, "2.0.0"))
 
+    def test_newest_manifest_picks_the_highest_version(self) -> None:
+        # A release manifest is copied from the newest one, because the
+        # 0.0.0 template left the tree with the `alire/*` ignore rule.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for version in ("1.9.0", "1.10.0", "1.2.0"):
+                write_manifest(directory / f"covex-{version}.toml", version)
+            (directory / "covex-notes.toml").write_text("name = 'x'\n",
+                                                         encoding="utf-8")
+            newest = versions.newest_manifest(directory, "covex")
+            self.assertIsNotNone(newest)
+            self.assertEqual(newest.name, "covex-1.10.0.toml")
+            self.assertIsNone(versions.newest_manifest(directory, "absent"))
+
     def test_between_subprocess(self) -> None:
         result = subprocess.run(
             [sys.executable, str(TOOLS / "versions.py"), "between",

@@ -23,19 +23,35 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from versions import find_version, set_manifest_version, version_key
+from versions import (find_version, newest_manifest, set_manifest_version,
+                      version_key)
 
 ROOT: Path = Path(__file__).resolve().parent.parent
 VERSION_RE: str = r"^\d+\.\d+\.\d+$"
 
 # Files the recipe rewrites and their template sources for first-time
-# creation (template, target, description).
+# creation (template, target, description).  A template that no longer
+# exists falls back to the newest manifest in the target's directory: the
+# 0.0.0 templates left the tree with the `alire/*` ignore rule, and the
+# newest release manifest carries the same text.
 TEMPLATES: Tuple[Tuple[str, str, str], ...] = (
     ("alire/releases/covex-0.0.0.toml", "alire/releases/covex-{v}.toml",
      "release manifest"),
     ("index/ad/covex/covex-0.1.0-dev.toml", "index/ad/covex/covex-{v}.toml",
      "index entry"),
 )
+
+
+def template_source(template: str, target: Path) -> Optional[Path]:
+    """Return the file to copy for a new manifest, or None."""
+    path = ROOT / template
+    if path.is_file():
+        return path
+    for directory in (target.parent, path.parent, ROOT / "index" / "ad" / "covex"):
+        newest = newest_manifest(directory, "covex")
+        if newest is not None:
+            return newest
+    return None
 
 
 def run_dev_script(name: str) -> int:
@@ -126,9 +142,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     for template, target_pattern, label in TEMPLATES:
         target = ROOT / target_pattern.format(v=version)
         if not target.is_file():
-            template_path = ROOT / template
-            if not template_path.is_file():
-                print(f"error: template missing: {template}", file=sys.stderr)
+            template_path = template_source(template, target)
+            if template_path is None:
+                print(f"error: no template for {target}", file=sys.stderr)
                 return 1
             text = template_path.read_text(encoding="utf-8")
             new_text = re.sub(

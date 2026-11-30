@@ -80,6 +80,19 @@ def read_manifest_version(path: Path) -> Optional[str]:
     return None
 
 
+def newest_manifest(directory: Path, prefix: str) -> Optional[Path]:
+    """Return the highest-versioned <prefix>-x.y.z.toml in directory."""
+    best: Optional[Tuple[Tuple[int, ...], Path]] = None
+    for path in directory.glob(f"{prefix}-*.toml"):
+        version = find_version(path.name)
+        if version is None or read_manifest_version(path) is None:
+            continue
+        key = version_key(version)
+        if best is None or key > best[0]:
+            best = (key, path)
+    return best[1] if best else None
+
+
 def set_manifest_version(path: Path, version: str) -> bool:
     """Rewrite every `version = "..."` line at column 0; False when absent."""
     if not path.is_file():

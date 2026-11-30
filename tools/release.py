@@ -61,6 +61,8 @@ import tarfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from versions import newest_manifest
+
 ROOT: Path = Path(__file__).resolve().parent.parent
 
 
@@ -81,9 +83,6 @@ def binary_path() -> Path:
     return exe
 
 TAG_RE: str = r"^v\d+\.\d+\.\d+$"
-INDEX_TEMPLATE: str = "index/ad/covex/covex-0.1.0-dev.toml"
-RELEASE_TEMPLATE: str = "alire/releases/covex-0.0.0.toml"
-
 
 def sh(cmd: List[str], check: bool = True, **kwargs) -> subprocess.CompletedProcess:
     """Run a command at the repo root, failing loudly on a bad exit code."""
@@ -282,13 +281,20 @@ def bump_manifests(version: str) -> None:
     """Create/version the index + release manifests and sync descriptions."""
     index_file = ROOT / "index" / "ad" / "covex" / f"covex-{version}.toml"
     if not index_file.is_file():
-        shutil.copy2(ROOT / INDEX_TEMPLATE, index_file)
+        template = newest_manifest(index_file.parent, "covex")
+        if template is None:
+            raise SystemExit("error: no index-entry template")
+        shutil.copy2(template, index_file)
     sh([sys.executable, str(ROOT / "tools" / "versions.py"), "set-version",
         str(index_file), version], capture_output=True, text=True)
 
     release_file = ROOT / "alire" / "releases" / f"covex-{version}.toml"
     if not release_file.is_file():
-        shutil.copy2(ROOT / RELEASE_TEMPLATE, release_file)
+        template = (newest_manifest(release_file.parent, "covex")
+                    or newest_manifest(index_file.parent, "covex"))
+        if template is None:
+            raise SystemExit("error: no release-manifest template")
+        shutil.copy2(template, release_file)
     sh([sys.executable, str(ROOT / "tools" / "versions.py"), "set-version",
         str(release_file), version], capture_output=True, text=True)
 
