@@ -125,7 +125,7 @@ The same release step now also:
   x86-64, and building from source on any host with GNAT FSF 9.2+ that can
   build Alire. Added to `docs/architecture.md`.
 - **Architecture decision: CI tied to release version.** Documented that the
-GitHub Actions action is version-matched to the binary (the release workflow bundles `adacovex-vX. Y. Z.tar.gz` for each tag, and the action downloads the binary for the tag it is referenced by, with floating `vMAJOR` / `vMAJOR. MINOR` / `latest` tags force-pushed at release time).
+GitHub Actions action is version-matched to the binary (the release workflow bundles `adacovex-vX.Y.Z.tar.gz` for each tag, and the action downloads the binary for the tag it is referenced by, with floating `vMAJOR` / `vMAJOR.MINOR` / `latest` tags force-pushed at release time).
 
 CI runs on `ubuntu-latest` with the pinned `gnat-version`.
 

@@ -67,7 +67,7 @@ Queries are served from the index (20-hit limit) with a DOM fallback, and hits a
 
 Config. Flag_List` (the same `Known_Flags` that drives `--help` and shell completion), iterating the space-separated flag table and emitting a `. TP` entry per flag via a central `Desc_For` map. Adding a flag to `Known_Flags` automatically adds a man entry (with a fallback generic line) even before a bespoke description is added, so the man page, `--help`, and completion can never drift.
 
-A future `tools/gen-man.py` generator (parity with `gen-dashboard.py` / `gen-version.py`) is documented as the next step, but the runtime derivation already makes `Flag_List` the single source. The `man --check` / `man --dir` / `man --force` flow and the installed page header (`adacovex vX. Y. Z`) are unchanged.
+A future `tools/gen-man.py` generator (parity with `gen-dashboard.py` / `gen-version.py`) is documented as the next step, but the runtime derivation already makes `Flag_List` the single source. The `man --check` / `man --dir` / `man --force` flow and the installed page header (`adacovex vX.Y.Z`) are unchanged.
 
 ### C7: Check for vendored dependencies including JS assets
 

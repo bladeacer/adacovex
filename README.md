@@ -43,7 +43,7 @@ count, and the DO-178C / ISO 26262 / IEC 62304 tiers. Click any badge for the
 - **Result caching** -- a content-addressed on-disk cache (`<cache>`)
   serves unchanged scan, proof, test, HLR/LLR, and dependency-graph results.
 - **Tooling** -- `status` reports toolkit and VCS state, `man` and `tldr`
-  install local pages, and `just check` runs the full quality gate in one command.
+  install local pages, and `prove` reports the proof coverage.
 - **Scalable** -- package and subprogram collections use
   `Ada.Containers.Vectors` (no compile-time count limits); fixed-size buffers
   scale with host word size.

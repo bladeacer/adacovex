@@ -8,7 +8,7 @@ and its inputs are on [the composite action](ci-cd-action.md).
 
 ## Release bundling
 
-Every `vX. Y. Z` tag triggers `.github/workflows/release.yml`. The workflow calls the composite action with `build`, `release-build`, and `prove`.
+Every `vX.Y.Z` tag triggers `.github/workflows/release.yml`. The workflow calls the composite action with `build`, `release-build`, and `prove`.
 
 It builds the release binary, runs [GNATprove](../glossary/ste100/identifiers.md#technical-name-gnatprove), and validates the self-assessment. Then it packages and publishes:
 
@@ -73,9 +73,9 @@ produced. The bundled version is always the build's version
 
 ## Floating tags
 
-The release workflow force-pushes the floating tags `vMAJOR`, `vMAJOR. MINOR`, and `latest`. For example: `v1`, `v1.3`, and `latest` from `v1.3.0`. Reference `@latest` to always get the newest published release.
+The release workflow force-pushes the floating tags `vMAJOR`, `vMAJOR.MINOR`, and `latest`. For example: `v1`, `v1.3`, and `latest` from `v1.3.0`. Reference `@latest` to always get the newest published release.
 
-Use `@v1` or `@v1.3` for the latest release within a major or minor version. Pin an exact `@vX. Y. Z` for a fixed version.
+Use `@v1` or `@v1.3` for the latest release within a major or minor version. Pin an exact `@vX.Y.Z` for a fixed version.
 
 The workflow pushes the three tags in one command. It retries a failed push
 three times, so a transient server error does not fail a published release.
@@ -86,7 +86,7 @@ A refusal that no retry removes comes from a repository rule. The tag is
 protected, or a release owns the tag. Remove the rule, then re-run the
 workflow.
 
-Once the action is listed on the GitHub Actions marketplace, each `vX. Y. Z` tag auto-publishes that version.
+Once the action is listed on the GitHub Actions marketplace, each `vX.Y.Z` tag auto-publishes that version.
 
 ## Consumer manifest prerequisites (avoid a broken CI)
 

@@ -34,9 +34,10 @@ In the self-assessment case, the build is an incremental no-op.
 This design keeps `test-command: ./test_crdt`-style usage working in consumer
 repositories such as Ada_CRDT's release workflow.
 
-The action is version-matched to the adacovex binary. The release workflow bundles `adacovex-vX. Y. Z.tar.gz` for every `vX.
-
-Y. Z` tag. The action downloads the binary for the tag it is referenced by. Reference it by a floating tag to always get the latest published release.
+The action is version-matched to the adacovex binary. The release workflow
+bundles `adacovex-vX.Y.Z.tar.gz` for every `vX.Y.Z` tag, and the action
+downloads the binary for the tag it is referenced by. Reference a floating tag
+to always get the latest published release.
 
 You can pin to an exact release for reproducibility:
 

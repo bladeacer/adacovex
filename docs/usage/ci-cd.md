@@ -64,11 +64,11 @@ before it publishes, so a release cannot ship a docstring-coverage regression.
 
 ### Release workflow
 
-Tag a release. The bundled workflow (`release.yml`) builds the binary and runs GNATprove. It validates the self-assessment. It publishes `adacovex-vX.
-
-Y. Z.tar.gz` and the composite action bundle. Floating tags (`@latest`, `@v1`, `@v1.3`) always point at the newest release. Pin `@vX.
-
-Y. Z` for reproducibility.
+Tag a release. The bundled workflow (`release.yml`) builds the binary, runs
+GNATprove, validates the self-assessment, and publishes
+`adacovex-vX.Y.Z.tar.gz` plus the composite action bundle. Floating tags
+(`@latest`, `@v1`, `@v1.3`) always point at the newest release. Pin `@vX.Y.Z`
+for reproducibility.
 
 ## GitLab CI
 

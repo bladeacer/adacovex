@@ -205,7 +205,7 @@ The complexity gate runs inside `build-test` for both events. The old
 
 ### Release version bundling
 
-The release workflow builds the binary from the `vX. Y. Z` tag. It **bundles that version into the binary**.
+The release workflow builds the binary from the `vX.Y.Z` tag. It **bundles that version into the binary**.
 
 The action's build step sets `ADACOVEX_VERSION` (from `github.ref_name`). It regenerates `src/adacovex_version_info.ads` before `alr build`. The shipped `adacovex --version` reports exactly the tag.
 

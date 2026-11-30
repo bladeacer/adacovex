@@ -61,9 +61,14 @@ suggestion, for example `unknown option '--standrd=all' (did you mean
 
 ## Flags
 
+The `Mode` column says where a flag applies. `both` means a normal assessment
+and the `sbom` subcommand. `serve`, `complexity`, `spark-coverage`, and
+`relaxed` name the mode that accepts it. `-` means the command prints a result
+and exits without an assessment.
+
 | Flag | Default | Mode | Description |
 |------|---------|------|-------------|
-| `--target=PATH`, `-t PATH` | `.` (CWD) | both | Target project root directory |
+| `--target=PATH`, `-t PATH` | `.` (CWD) | both | Target project root directory. A run that names no target uses the current directory; the bare summary form assesses nothing |
 | `--manifest=PATH`, `-m PATH` | auto-detected | both | Override project manifest path |
 | `--dal=LEVEL` | `C` | both | DO-178C DAL level (A-E, also the shared rigour tier) |
 | `--asil=LEVEL` | - | both | ISO 26262 level: `A`\|`B`\|`C`\|`D`\|`QM` |

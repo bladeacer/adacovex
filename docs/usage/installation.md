@@ -91,16 +91,14 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 `covex` is the Alire crate name for adacovex
-([crate page](https://alire.ada.dev/crates/covex)). Once on `$PATH`, it scans
-the current directory by default. A `gnatprove` installed this way is picked up
-from `$PATH` by `covex prove` when the target project declares no manifest
+([crate page](https://alire.ada.dev/crates/covex)). Once it is on `$PATH`, give
+it a target: `adacovex --target=.`. A `gnatprove` installed this way is picked
+up from `$PATH` by `covex prove` when the target project declares no manifest
 dependency of its own.
 
 ## Option 3: download a release bundle from GitHub
 
-Every `vX. Y. Z` tag publishes `adacovex-vX. Y.
-
-Z.tar.gz` on the [GitHub Releases page](https://github.com/bladeacer/adacovex/releases).
+Every `vX.Y.Z` tag publishes `adacovex-vX.Y.Z.tar.gz` on the [GitHub Releases page](https://github.com/bladeacer/adacovex/releases).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/bladeacer/adacovex/main/install.sh | bash
@@ -156,8 +154,9 @@ root that the host reader searches. It prefers the first home-owned `$MANPATH`
 entry, otherwise the platform data root: `~/.local/share/man` on Linux and the
 BSDs, `~/Library/Application Support/man` on macOS, and `%APPDATA%\man` on
 Windows. It refreshes the index with `mandb` (man-db) or `makewhatis` (mandoc).
-`adacovex man --check` exits 0 when the installed page matches the binary. A
-shell prompt hook can auto-update. `man --force` overwrites an up-to-date page.
+`adacovex man --check` exits 0 when the installed page matches the binary, so a
+shell prompt hook can update a stale page. `adacovex man --force` rewrites an
+up-to-date page.
 
 When neither indexer is available, the page still installs. Read it with
 `man -l <root>/man1/adacovex.1`. The command warns when the root is not on

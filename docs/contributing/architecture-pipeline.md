@@ -42,12 +42,13 @@ A version reaches four places -- the two manifests, the generated Ada constant t
 
 `just release` therefore builds the release binary first and checks that `bin/adacovex --version` reports the tag before it proves anything, because every later step shells out to that binary. Proving first would prove the previous release's build, and every artifact that pass writes would carry the old version. The tree-wide backstop is `just version-consistency-check` (`tools/check-version-consistency.py`), wired into `just check`: it fails when a manifest, the version spec, the binary, or the committed SBOM names a different version. A check that needs a build product is skipped when that product is absent, so the gate is meaningful in a fresh checkout.
 
-- **CI is tied to the release version**: the GitHub Actions composite action
-(`action.yml`) is version-matched to the adacovex binary. The release workflow bundles `adacovex-vX. Y. Z.tar.gz` and `adacovex-action-vX.
-
-Y. Z.tar.gz` for every `vX. Y. Z` tag, and the action downloads the binary for the tag it is referenced by (`@vX.
-
-Y. Z` runs that exact version). Floating tags (`vMAJOR`, `vMAJOR. MINOR`, `latest`) are force-pushed at release time so `@latest` / `@v1` / `@v1.3` always resolve to the newest matching release.
+- **CI is tied to the release version**: the composite action (`action.yml`)
+  is version-matched to the binary. The release workflow bundles
+  `adacovex-vX.Y.Z.tar.gz` and `adacovex-action-vX.Y.Z.tar.gz` for every
+  `vX.Y.Z` tag, and the action downloads the binary for the tag it is
+  referenced by. Floating tags (`vMAJOR`, `vMAJOR.MINOR`, `latest`) are
+  force-pushed at release time, so `@latest`, `@v1`, and `@v1.3` resolve to the
+  newest matching release.
 
 - **CI platform/compiler**: CI validates the self-assessment (build, prove,
   tests) with the pinned `gnat-version` on `ubuntu-latest`, so the CI-proven
