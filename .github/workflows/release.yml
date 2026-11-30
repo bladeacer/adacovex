@@ -461,7 +461,22 @@ jobs:
             esac
             REFS+=("$name")
           done
+          #  A floating ref only moves forward: a maintenance release (or a
+          #  re-run on an older tag) must never pull `latest`, `vMAJOR`, or
+          #  `vMAJOR.MINOR` back to an older version.  The tag list is
+          #  refreshed first, because checkout fetches only the released ref.
+          git fetch --tags --force origin
           for name in "${REFS[@]}"; do
+            if git rev-parse -q --verify "refs/tags/$name" >/dev/null; then
+              CURRENT=$(git tag --points-at "$name^{commit}" \
+                | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+                | sort -V | tail -1 || true)
+              if [ -n "$CURRENT" ] && \
+                 [ "$(printf '%s\n%s\n' "${CURRENT#v}" "${VERSION#v}" | sort -V | tail -1)" != "${VERSION#v}" ]; then
+                echo "Keeping $name at $CURRENT (newer than $VERSION)."
+                continue
+              fi
+            fi
             git tag -fa "$name" -m "Release $VERSION"
           done
           #  One push, retried: a transient server-side error must not turn a

@@ -47,8 +47,10 @@ A version reaches four places -- the two manifests, the generated Ada constant t
   `adacovex-vX.Y.Z.tar.gz` and `adacovex-action-vX.Y.Z.tar.gz` for every
   `vX.Y.Z` tag, and the action downloads the binary for the tag it is
   referenced by. Floating tags (`vMAJOR`, `vMAJOR.MINOR`, `latest`) are
-  force-pushed at release time, so `@latest`, `@v1`, and `@v1.3` resolve to the
-  newest matching release.
+  force-pushed at release time and only move forward, and the action resolves
+  a floating ref from the published releases in version order: `@latest` is
+  the highest version of all, `@v1` the highest `1.x.y`, and `@v1.3` the
+  highest `1.3.y`.
 
 - **CI platform/compiler**: CI validates the self-assessment (build, prove,
   tests) with the pinned `gnat-version` on `ubuntu-latest`, so the CI-proven

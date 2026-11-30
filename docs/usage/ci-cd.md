@@ -66,9 +66,10 @@ before it publishes, so a release cannot ship a docstring-coverage regression.
 
 Tag a release. The bundled workflow (`release.yml`) builds the binary, runs
 GNATprove, validates the self-assessment, and publishes
-`adacovex-vX.Y.Z.tar.gz` plus the composite action bundle. Floating tags
-(`@latest`, `@v1`, `@v1.3`) always point at the newest release. Pin `@vX.Y.Z`
-for reproducibility.
+`adacovex-vX.Y.Z.tar.gz` plus the composite action bundle. A floating ref
+pulls the highest published release that matches it: `@latest` is the highest
+version of all, `@v1` the highest `1.x.y`, and `@v1.4` the highest `1.4.y`. Pin
+`@vX.Y.Z` to run that exact version.
 
 ## GitLab CI
 

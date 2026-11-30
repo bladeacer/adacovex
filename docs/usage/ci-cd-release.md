@@ -73,9 +73,9 @@ produced. The bundled version is always the build's version
 
 ## Floating tags
 
-The release workflow force-pushes the floating tags `vMAJOR`, `vMAJOR.MINOR`, and `latest`. For example: `v1`, `v1.3`, and `latest` from `v1.3.0`. Reference `@latest` to always get the newest published release.
+The release workflow force-pushes the floating tags `vMAJOR`, `vMAJOR.MINOR`, and `latest`. For example: `v1`, `v1.3`, and `latest` from `v1.3.0`. A floating ref pulls the highest published release that matches it: `@latest` is the highest version of all, `@v1` the highest `1.x.y`, and `@v1.3` the highest `1.3.y`. Pin an exact `@vX.Y.Z` to run that version.
 
-Use `@v1` or `@v1.3` for the latest release within a major or minor version. Pin an exact `@vX.Y.Z` for a fixed version.
+A floating tag only moves forward. An older maintenance release, or a re-run on an older tag, leaves a tag that already points at a newer version where it is. The action resolves the version from the published releases and version-sorts them, so the order in which releases were created never decides the version that runs.
 
 The workflow pushes the three tags in one command. It retries a failed push
 three times, so a transient server error does not fail a published release.

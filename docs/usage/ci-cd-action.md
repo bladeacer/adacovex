@@ -36,8 +36,9 @@ repositories such as Ada_CRDT's release workflow.
 
 The action is version-matched to the adacovex binary. The release workflow
 bundles `adacovex-vX.Y.Z.tar.gz` for every `vX.Y.Z` tag, and the action
-downloads the binary for the tag it is referenced by. Reference a floating tag
-to always get the latest published release.
+downloads the binary for the tag it is referenced by. A floating ref pulls the
+highest published release that matches it: `@latest` is the highest version of
+all, `@v1` the highest `1.x.y`, and `@v1.4` the highest `1.4.y`.
 
 You can pin to an exact release for reproducibility:
 

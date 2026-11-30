@@ -405,27 +405,40 @@ runs:
           echo "::error::build: false requires the 'version' input or a release-tag reference (e.g. @v1.3.0, @v1, or @latest)."
           exit 1
         fi
-        # Resolve the 'latest' keyword to the newest published release.
-        if [ "$VERSION" = "latest" ]; then
-          echo "Resolving 'latest' to the newest published release..."
-          VERSION=$(curl -fsSL "https://api.github.com/repos/${ACTION_REPO}/releases/latest" \
-            | grep -oE '"tag_name": *"v[0-9]+\.[0-9]+\.[0-9]+"' \
-            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1 | cut -c2-)
-          if [ -z "$VERSION" ]; then
-            echo "::error::Could not resolve 'latest' release for ${ACTION_REPO}."
-            exit 1
-          fi
-          echo "Resolved to v${VERSION}"
-        fi
-        # Resolve a floating ref (v1 or v1.3) to the latest matching release tag.
+        # A three-part version is used as given, so `@v1.4.0` always runs
+        # v1.4.0.  A floating ref selects the highest published release that
+        # matches it: `latest` is the highest version of all, `v1` the highest
+        # 1.x.y, and `v1.4` the highest 1.4.y.  The list is read from every
+        # published release and version-sorted, never from /releases/latest,
+        # so a maintenance release cannot move a newer release backwards.
         if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-          echo "Resolving floating ref v${VERSION} to latest matching release..."
-          VERSION=$(curl -fsSL "https://api.github.com/repos/${ACTION_REPO}/releases" \
-            | grep -oE '"tag_name": *"v[0-9]+\.[0-9]+\.[0-9]+"' \
-            | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' \
-            | grep -E "^v${VERSION}(\\.|$)" | head -1 | cut -c2-)
+          case "$VERSION" in
+            latest) PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$' ;;
+            *.*)
+              REF_RE=$(printf '%s' "$VERSION" | sed 's/\./\\./g')
+              PATTERN="^v${REF_RE}\\.[0-9]+$" ;;
+            [0-9]*)
+              REF_RE=$(printf '%s' "$VERSION" | sed 's/\./\\./g')
+              PATTERN="^v${REF_RE}\\.[0-9]+\\.[0-9]+$" ;;
+            *)
+              echo "::error::Unsupported version ref '${INPUT_VERSION:-${ACTION_REF}}': use @latest, @vMAJOR, @vMAJOR.MINOR, or @vX.Y.Z."
+              exit 1 ;;
+          esac
+          echo "Resolving floating ref v${VERSION} to the highest matching release..."
+          TAGS=""
+          for PAGE in 1 2 3 4 5 6 7 8 9 10; do
+            PAGE_JSON=$(curl -fsSL "https://api.github.com/repos/${ACTION_REPO}/releases?per_page=100&page=${PAGE}") || break
+            PAGE_TAGS=$(printf '%s\n' "$PAGE_JSON" \
+              | grep -oE '"tag_name": *"v[0-9]+\.[0-9]+\.[0-9]+"' \
+              | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' || true)
+            if [ -z "$PAGE_TAGS" ]; then break; fi
+            TAGS=$(printf '%s\n%s' "$TAGS" "$PAGE_TAGS")
+            if [ "$(printf '%s\n' "$PAGE_TAGS" | wc -l)" -lt 100 ]; then break; fi
+          done
+          VERSION=$(printf '%s\n' "$TAGS" | grep -E "$PATTERN" | sort -V | tail -1 || true)
+          VERSION="${VERSION#v}"
           if [ -z "$VERSION" ]; then
-            echo "::error::No release found matching floating ref v${INPUT_VERSION:-${ACTION_REF}}."
+            echo "::error::No published release matches ${INPUT_VERSION:-${ACTION_REF}}."
             exit 1
           fi
           echo "Resolved to v${VERSION}"
