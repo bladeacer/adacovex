@@ -475,7 +475,7 @@ test.describe('Dashboard layout', () => {
     for (const want of ['getting started', 'using adacovex', 'standards',
                         'contributing to adacovex', 'architecture',
                         'proving and proofs', 'performance',
-                        'ste100 technical names', 'maintainer references']) {
+                        'glossary', 'maintainer references']) {
       expect(normalised, `sidebar caption "${want}"`).toContain(want);
     }
   });
