@@ -3,12 +3,12 @@
 The released binary carries the offline manual as generated Ada string constants, so its size is a product decision as much as a build result. The size below is the development profile the task built, and a release build is smaller.
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.76.0` on 2026-11-27.
+Measured on adacovex `1.77.0` on 2026-11-30.
 
 | Shape | Size |
 |-------|------|
-| `bin/adacovex` | 10.8 MiB (11315912 bytes) |
-| after `strip` | 7.1 MiB (7487120 bytes) |
+| `bin/adacovex` | 10.8 MiB (11344832 bytes) |
+| after `strip` | 7.2 MiB (7515792 bytes) |
 | stripped saving | 33.8% |
 <!-- perf-report:end -->
 

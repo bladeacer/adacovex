@@ -113,9 +113,10 @@ when the representative moves. Compare two versions with a paired run on one
 box, never with two columns from different sessions. D16 (the 35-times stat
 regression) closed in v1.76.0, so the baseline is the post-fix shape: 19 014
 `newfstatat` calls and 354.6 ms pipeline warm on an idle host, recorded in
-`docs/stats/`. A 1.76.0 session at load 2.85 read 682 ms, and the no-op build
-and the Sphinx build inflated by the same factor; a quiet re-measure returned
-354.6 ms, so read the wall beside its load and treat the stat count as the
+`docs/stats/`. A 1.77.0 session at load 3.28 read 378.9 ms and 19 241 calls for
+a slightly larger tree, within 7 percent of the idle wall, while an earlier
+same-day session at load 1.99 read 427 ms. A 1.76.0 session at load 2.85 read
+682 ms. Read the wall beside its load, and treat the stat count as the
 comparable figure. No change may widen the stat gap.
 
 Before finishing, re-verify that the user-facing docs still cover the

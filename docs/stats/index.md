@@ -7,16 +7,16 @@ This section is the record of measured adacovex figures. Each page states the ve
 ## At a glance
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.76.0` on 2026-11-27.
+Measured on adacovex `1.77.0` on 2026-11-30.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 354.6 ms | [Timings](timings.md) |
-| Pipeline cold | 378.3 ms | [Timings](timings.md) |
-| Prove warm | 655.5 ms | [Timings](timings.md) |
-| Build warm (no-op) | 556.0 ms | [Timings](timings.md) |
-| Binary size | 10.8 MiB (11315912 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.6 MiB (2777328 bytes) | [Docs bundle](bundle.md) |
+| Pipeline warm | 378.9 ms | [Timings](timings.md) |
+| Pipeline cold | 413.3 ms | [Timings](timings.md) |
+| Prove warm | 667.8 ms | [Timings](timings.md) |
+| Build warm (no-op) | 633.4 ms | [Timings](timings.md) |
+| Binary size | 10.8 MiB (11344832 bytes) | [Binary size](binary-size.md) |
+| Bundled manual spec | 2.7 MiB (2808821 bytes) | [Docs bundle](bundle.md) |
 | Cache hits (warm run) | 50 | [Cache](cache.md) |
 | Native tests | 2606 passed | [Tests](tests.md) |
 
@@ -34,7 +34,7 @@ Measured on adacovex `1.76.0` on 2026-11-27.
 | Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `2.23` |
+| Load average (1 min) | `3.28` |
 <!-- perf-report:end -->
 
 ## What the numbers mean
