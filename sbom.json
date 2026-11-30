@@ -3,17 +3,17 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T08:41:36",
+    "timestamp": "2026-11-29T09:05:04",
     "tools": [
-      {"vendor": "bladeacer", "name": "adacovex", "version": "1.76.0"}
+      {"vendor": "bladeacer", "name": "adacovex", "version": "1.77.0"}
     ],
     "component": {
       "type": "application",
-      "bom-ref": "pkg:alire/covex@1.76.0",
+      "bom-ref": "pkg:alire/covex@1.77.0",
       "name": "covex",
-      "version": "1.76.0",
+      "version": "1.77.0",
       "language": "Ada; Python; JavaScript",
-      "purl": "pkg:alire/covex@1.76.0",
+      "purl": "pkg:alire/covex@1.77.0",
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "description": "Ada/SPARK formal verification and compliance toolkit",
       "externalReferences": [{"url": "https://github.com/bladeacer/adacovex", "type": "website"}],
@@ -328,7 +328,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:alire/covex@1.76.0",
+      "ref": "pkg:alire/covex@1.77.0",
       "dependsOn": ["pkg:generic/flexsearch", "pkg:generic/graphre", "pkg:generic/yace", "pkg:generic/nomnoml", "pkg:npm/@playwright/test@1.62.1", "pkg:alire/gnatprove", "pkg:alire/gnatdoc_bin", "pkg:alire/gnatformat_bin", "pkg:pypi/sphinx", "pkg:pypi/myst-parser", "pkg:pypi/furo", "pkg:github/actions/checkout@v7", "pkg:github/alire-project/setup-alire@latest", "pkg:github/actions/cache@v4", "pkg:github/pnpm/action-setup@v4", "pkg:github/actions/attest@v4", "pkg:github/actions/upload-artifact@v7", "pkg:generic/cargo", "pkg:generic/npm", "pkg:generic/bash", "pkg:generic/python3", "pkg:generic/python", "pkg:generic/pip", "pkg:generic/alr", "pkg:generic/curl", "pkg:generic/gnat", "pkg:generic/git", "pkg:generic/jj", "pkg:generic/perf", "pkg:generic/pnpm", "pkg:generic/gh", "pkg:generic/make"]
     }
   ]
