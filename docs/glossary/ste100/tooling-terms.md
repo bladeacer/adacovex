@@ -36,6 +36,17 @@ flags, artefacts, and quality gates of the adacovex tool.
 - **Correct Example:** *The **developer manifest** is empty in a clean clone.*
 - **Incorrect Example:** *The dev config is empty in a clean clone.*
 
+## Technical Name: Progress Line
+- **Part of Speech:** Noun
+- **Definition:** One line that states how far a run has got, for example
+  `[####------] 3/8 compliance`. A terminal redraws the line in place, and a
+  pipe prints one line per phase.
+- **Approved Form:** Progress Line (singular), Progress Lines (plural)
+- **Do Not Use:** Progress bar (when the plain text line is meant), Spinner,
+  Loading indicator
+- **Correct Example:** *The **progress line** names the phase that is running.*
+- **Incorrect Example:** *The loading indicator names the phase that is running.*
+
 ## Technical Name: Fixture
 - **Part of Speech:** Noun
 - **Definition:** A committed project or data tree that a test reads. A

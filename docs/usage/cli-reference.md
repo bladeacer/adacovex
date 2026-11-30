@@ -91,6 +91,7 @@ and exits without an assessment.
 | `--no-svg` | off | both | Suppress SVG badge output (wins over the emit form) |
 | `--emit-markdown[=PATH]`, `--emit-md[=PATH]`, `--md-path=PATH` | `<target>/docs` | both | Output directory for Markdown reports |
 | `--no-md` | off | both | Suppress Markdown report output (wins over the emit form) |
+| `--no-progress` | off | both | Print one progress line per phase instead of redrawing a bar in place |
 | `--emit-metrics=PATH` | off | both | Write a JSON export of metrics + dependency graph to PATH |
 | `--completion[=SHELL]` | - | - | Print shell completion script (bash/fish/zsh/pwsh, auto-detected) and exit |
 | `--skip-dir=NAME` | `demo,deps,examples` | relaxed | Directory name to skip (repeatable) |

@@ -34,7 +34,7 @@ it in.
 v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
 version spec, SBOM), and its changelog is
 [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The tree carries
-2607/2607 native tests across 30 categories, 226 CLI e2e checks, 327
+2627/2627 native tests across 30 categories, 234 CLI e2e checks, 327
 prove-e2e checks over 21 committed fixture projects, 271 tools tests, and 1060
 VCs at Gold.
 
@@ -97,7 +97,16 @@ pacman's calm, labelled progress.
 - Colour the filled part with `Adacovex.Ansi`. The glyphs stay ASCII in every
   case; colour is decoration, never information.
 
-**Where it applies:** the proof unit loop, the scan walk, and the SBOM walk.
+**Where it applies:** the assessment pipeline and the `sbom` pipeline. Each
+phase draws one line (`[####------] 3/8 compliance`) with a dynamic total:
+only the SVG, Markdown, SBOM, and server phases the run will actually reach
+are counted.
+
+**Shipped shape:** `Adacovex.Progress` renders the bar, `--no-progress` and
+`[output] progress` turn it off, and a piped run prints one line per phase.
+The print/CLI checks are in place. A per-unit bar inside the prove loop is
+not shipped: gnatprove writes its `Phase N of M` lines to a capture file, so
+a live unit count needs a streaming reader. That remains a follow-up spike.
 
 **The x/y source needs a spike first.** gnatprove reports `Phase N of M`, not
 a unit count, so live unit progress needs one of two routes:

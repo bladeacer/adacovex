@@ -1,5 +1,7 @@
 # Global configuration and state
 
+<!-- no-covex-docs-loc: key reference with the embedded sample file, the line cap does not apply -->
+
 adacovex reads an optional project file and an optional global file. This
 page documents both files, every supported key, and the sample configuration
 the repository ships. The state directories, the environment variables, and
@@ -84,6 +86,10 @@ coverage = true
 [cache]
 # Cache entry lifetime in days. 0 = never expire.
 # expiry-days = 7
+
+[output]
+# Redraw a one-line progress bar in place on a terminal. false prints one line per phase.
+# progress = true
 ```
 <!-- config-sample:end -->
 
@@ -118,6 +124,7 @@ the environment variable overrides first.
 | `[complexity] excludes` | both | string list | empty | `--excludes` |
 | `[complexity] skip-path` | both | string list | empty | `--skip-path` |
 | `[cache] expiry-days` | both | integer | `7` | `--cache-expiry` |
+| `[output] progress` | both | boolean | `true` | `--no-progress` |
 | `[init] scaffold` | global | boolean | `true` | none |
 <!-- config-keys:end -->
 
@@ -215,6 +222,13 @@ take effect only in `adacovex complexity`.
 The key mirrors `--cache-expiry=DAYS`, and an explicit flag wins. The age
 comes from the entry's own header, so a restored cache keeps the lifetimes it
 had when it was written.
+
+### `[output] progress`
+
+The key mirrors `--no-progress`, and an explicit flag wins. With
+`progress = false` the run prints one progress line per phase instead of
+redrawing a bar in place. A bar is drawn only when standard output is a
+terminal; a pipe and a CI log always get the plain lines.
 
 ### `[init] scaffold`
 

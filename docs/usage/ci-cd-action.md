@@ -84,6 +84,7 @@ steps:
 | `result-cache` | `true` | Persist adacovex's on-disk result cache across runs; keyed by a content-addressed hash of the target tree's proof-relevant sources (shared across PR and main for the same commit). For a plain directory with no git history the key falls back to a per-run nonce, and the step normalises that value so the job no longer aborts before the cache restore. |
 | `manifest` | `''` | Override the target project manifest path |
 | `no-svg` | `false` | Suppress SVG badge generation |
+| `no-progress` | `false` | Print one progress line per phase instead of redrawing a bar in place |
 | `relaxed` | `false` | Disable strict mode (skip dirs, no patches) |
 | `skip-dir` | `''` | Directory name to skip in relaxed mode (repeatable, comma-separated) |
 | `verbose` | `false` | Verbose diagnostics on stderr |

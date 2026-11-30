@@ -34,6 +34,14 @@ Alias: `--svg-path=PATH`. Write SVG badges to a directory. Default
 
 Suppress all SVG badge output. Overrides `--emit-svg` if both are given.
 
+### `--no-progress`
+
+Print one [progress line](../glossary/ste100/tooling-terms.md#technical-name-progress-line) per phase instead of redrawing a bar in place. A
+scan, proof, test, and render run draws a bar such as
+`[####------] 3/8 compliance` on a terminal and clears it when the phase
+ends. A pipe, a CI log, `CI`, `NO_COLOR`, or this flag prints the same
+phases as plain lines, one per line. The glyphs are ASCII in every case.
+
 ### `--emit-metrics=PATH`
 
 After the assessment, it writes a machine-readable JSON export to `PATH`:

@@ -21,6 +21,7 @@
 - HLR-RENDER-HTML: HTML dashboard and JSON API
 - HLR-SERVER: HTTP server
 - HLR-ANSI: Terminal colour support
+- HLR-PROGRESS: Terminal progress display
 - HLR-TZ: Timezone resolution and local-time formatting
 - HLR-CLI: CLI argument parsing
 - HLR-COMPLEXITY: Cyclomatic complexity and LOC gating
@@ -104,6 +105,10 @@
 
 - HLR-ANSI: The tool shall colour its terminal output, and shall suppress
   colour inside CI or when NO_COLOR is set.
+
+- HLR-PROGRESS: The tool shall show how far a run has got in one ASCII
+  progress line, and shall print one line per phase when standard output is
+  not a terminal or progress is turned off.
 
 - HLR-TZ: The tool shall resolve a display timezone from the operating
   system or from a user timezone override, and format the current date and
