@@ -104,9 +104,11 @@ are counted.
 
 **Shipped shape:** `Adacovex.Progress` renders the bar, `--no-progress` and
 `[output] progress` turn it off, and a piped run prints one line per phase.
-The print/CLI checks are in place. A per-unit bar inside the prove loop is
-not shipped: gnatprove writes its `Phase N of M` lines to a capture file, so
-a live unit count needs a streaming reader. That remains a follow-up spike.
+The prove loop streams gnatprove's combined output through a pipe
+(`GNAT.Expect`), copies it byte for byte into the capture file, and draws
+`Phase N of M` as `N/M prove`; the replay, findings, and cache below are
+unchanged. A per-unit bar is still not shipped: gnatprove reports phases,
+not units, and one gnatprove run per unit would pay its startup each time.
 
 **The x/y source needs a spike first.** gnatprove reports `Phase N of M`, not
 a unit count, so live unit progress needs one of two routes:
@@ -486,6 +488,10 @@ and its effect.
 - Serve the coverage summary from the proof cache when the inputs are
   unchanged, so a cache hit does not re-walk the tree.
 - Keep the stat count at or below the 19 241 recorded for 1.77.0.
+- Start from [`docs/stats/syscall-detail.md`](docs/stats/syscall-detail.md),
+  which records the warm profile at the time of R12.1: 19 426 `newfstatat`
+  calls, 535 of them the repeated macOS platform probe, and the per-directory
+  repeats that the walkers still make.
 
 **Tests:** the cache and coverage tests; a paired run before and after.
 

@@ -285,6 +285,7 @@ stats/index
 stats/timings
 stats/binary-size
 stats/syscalls
+stats/syscall-detail
 stats/cache
 stats/bundle
 stats/tests

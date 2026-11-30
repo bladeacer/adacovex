@@ -428,7 +428,8 @@ terminal) and cached as plain text, so a warm cache hit prints the same
 warnings and diagnostics block as the fresh run it serves. Every phase draws
 one progress line (`[####------] 3/8 compliance`): a terminal redraws it in
 place, and a pipe, `CI`, `NO_COLOR`, or `--no-progress` prints one line per
-phase, so a captured log stays plain. `[output] progress = false` turns the
+phase, so a captured log stays plain. A prove run streams gnatprove's output
+through a pipe and draws `Phase N of M` while the prover works. `[output] progress = false` turns the
 bar off for a project. Inside GitHub
 Actions, each unproved finding also prints an inline `::error file=...`
 annotation. Two configuration files are
@@ -1161,6 +1162,7 @@ docs/
 |   |-- bundle.md -- Docs bundle size and cost
 |   |-- cache.md -- Result-cache hit rate
 |   |-- index.md -- Measured figures
+|   |-- syscall-detail.md -- Detailed syscall profile
 |   |-- syscalls.md -- Syscall profile
 |   |-- tests.md -- Native test counts
 |   `-- timings.md -- Pipeline, prove, build, and docs timings
