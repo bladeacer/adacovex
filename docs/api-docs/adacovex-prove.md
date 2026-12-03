@@ -101,7 +101,7 @@ Suppress_Sets : Ada.Strings.Unbounded.Unbounded_String :=
 Ada.Strings.Unbounded.Null_Unbounded_String;
 Cache : Boolean := True;
 Show_Coverage : Boolean := True;
-Diagnostics_Json : Boolean := False;
+Diagnostics : Types.Diagnostics_Format := Types.Diagnostics_Text;
 end record;
 ```
 

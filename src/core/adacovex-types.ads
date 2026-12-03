@@ -82,6 +82,19 @@ package Adacovex.Types is
    --  standard only re-labels the integrity levels.
    type Compliance_Standard is (DO_178C, ISO_26262, IEC_62304);
 
+   --  Shape of the `prove` finding detail that follows the replay.
+   --  Diagnostics_Text keeps the prose block a reader scans. Diagnostics_Json
+   --  is one pretty-printed object with a findings array, Diagnostics_Jsonl
+   --  is one self-contained object per finding line, and
+   --  Diagnostics_Markdown is a table a report can embed without a copy step.
+   --  Every non-text format carries the same fields: file, line, column,
+   --  kind, category, message, counterexample, and fix hint.
+   type Diagnostics_Format is
+     (Diagnostics_Text,
+      Diagnostics_Json,
+      Diagnostics_Markdown,
+      Diagnostics_Jsonl);
+
    --  Outcome of a DAL assessment. Achieved means every criterion for the
    --  target level passed. Unmet means at least one failed.
    type DAL_Status is (Achieved, Unmet);

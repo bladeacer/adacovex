@@ -2030,6 +2030,65 @@ package body Adacovex.Prove is
          Code := 1;
    end Spawn_With_Phase_Progress;
 
+   --  Namespace the cached quiet-replay text under the input hash. The
+   --  replay is what a user reads on a cold run (warnings, the diagnostics
+   --  block, and the filtered/duplicates footers). Caching it lets a warm hit
+   --  print the same findings instead of a silent "reusing prior proof" line,
+   --  so a cached run and a fresh run no longer disagree about what the
+   --  prover reported.
+   --  The cached replay also depends on the diagnostics shape: a text replay
+   --  carries the prose block, a JSON replay carries the object, a Markdown
+   --  replay the table, and a JSON Lines replay one object per line. Keep
+   --  them apart so a warm hit prints the shape the caller asked for.
+   --  @param Input_Hash  Proof input hash.
+   --  @param Format  Selected --diagnostics shape.
+   --  @return The replay cache key.
+   function Proof_Replay_Key
+     (Input_Hash : String; Format : Types.Diagnostics_Format) return String is
+   begin
+      return
+        "provereplay:"
+        & Input_Hash
+        & (case Format is
+             when Types.Diagnostics_Text     => "",
+             when Types.Diagnostics_Json     => ":json",
+             when Types.Diagnostics_Markdown => ":md",
+             when Types.Diagnostics_Jsonl    => ":jsonl");
+   end Proof_Replay_Key;
+
+   --  Render the finding detail in the shape the caller asked for. It lives
+   --  outside Run_Prove so the format case adds its branches to a small
+   --  function instead of the runner's cyclomatic budget.
+   --  @param Format  Selected --diagnostics shape.
+   --  @param Prover  Resolved prover identity, or "".
+   --  @param Stats  Findings gathered from the captured stream.
+   --  @param Root  Directory the finding locations are relative to.
+   --  @return The selected block, or "" when there is nothing to report.
+   function Render_Diagnostics
+     (Format : Types.Diagnostics_Format;
+      Prover : String;
+      Stats  : Failure_Stats;
+      Root   : String) return String is
+   begin
+      case Format is
+         when Types.Diagnostics_Text     =>
+            return
+              Adacovex.Prove_Output.Diagnostics_Text (Prover, Stats, Root);
+
+         when Types.Diagnostics_Json     =>
+            return
+              Adacovex.Prove_Output.Diagnostics_Json (Prover, Stats, Root);
+
+         when Types.Diagnostics_Markdown =>
+            return
+              Adacovex.Prove_Output.Diagnostics_Markdown (Prover, Stats, Root);
+
+         when Types.Diagnostics_Jsonl    =>
+            return
+              Adacovex.Prove_Output.Diagnostics_Jsonl (Prover, Stats, Root);
+      end case;
+   end Render_Diagnostics;
+
    procedure Run_Prove
      (Target_Dir : String; Opts : Prove_Options; Success : out Boolean)
    is
@@ -2175,24 +2234,6 @@ package body Adacovex.Prove is
       begin
          return "provesarif:" & Input_Hash;
       end Sarif_Output_Key;
-
-      --  Namespace the cached quiet-replay text under the input hash. The
-      --  replay is what a user reads on a cold run (warnings, the
-      --  diagnostics block, and the filtered/duplicates footers). Caching
-      --  it lets a warm hit print the same findings instead of a silent
-      --  "reusing prior proof" line, so a cached run and a fresh run no
-      --  longer disagree about what the prover reported.
-      --  The cached replay also depends on the diagnostics shape: a text
-      --  replay carries the prose block, a JSON replay carries the object.
-      --  Keep them apart so a warm hit prints the shape the caller asked for.
-      --  @param Input_Hash  Proof input hash.
-      --  @param Json  True when --diagnostics=json selected the JSON shape.
-      --  @return The replay cache key.
-      function Proof_Replay_Key
-        (Input_Hash : String; Json : Boolean) return String is
-      begin
-         return "provereplay:" & Input_Hash & (if Json then ":json" else "");
-      end Proof_Replay_Key;
 
       --  Read a proof artefact from disk into Buf, returning False when the
       --  file is absent, empty, or larger than Buf. The size test is
@@ -2578,7 +2619,7 @@ package body Adacovex.Prove is
                   --  is cached without colour; the printer colours it here.
                   if Opts.Suppress_Warnings then
                      Adacovex.Prove_Output.Print_Cached_Replay
-                       (Proof_Replay_Key (In_Hash, Opts.Diagnostics_Json));
+                       (Proof_Replay_Key (In_Hash, Opts.Diagnostics));
                   end if;
                   if Opts.Show_Coverage then
                      Report_Coverage (Target_Dir);
@@ -2741,24 +2782,17 @@ package body Adacovex.Prove is
                      & "/obj/gnatprove/gnatprove.out");
                   Adacovex.Prove_Output.Append_Text
                     (Tmp_Replay,
-                     (if Opts.Diagnostics_Json
-                      then
-                        Diagnostics_Json
-                          (Ada.Strings.Unbounded.To_String (Prover_Id),
-                           F_Stats,
-                           Target_Dir)
-                      else
-                        Diagnostics_Text
-                          (Ada.Strings.Unbounded.To_String (Prover_Id),
-                           F_Stats,
-                           Target_Dir)));
+                     Render_Diagnostics
+                       (Opts.Diagnostics,
+                        Ada.Strings.Unbounded.To_String (Prover_Id),
+                        F_Stats,
+                        Target_Dir));
                   --  Print the replay (coloured per severity), then cache
                   --  the plain text so a warm hit can print it again.
                   Adacovex.Prove_Output.Print_Replay_File (Tmp_Replay);
                   if Opts.Cache and then Code = 0 then
                      Adacovex.Prove_Output.Cache_Replay
-                       (Proof_Replay_Key
-                          (Prove_Cache_Key, Opts.Diagnostics_Json),
+                       (Proof_Replay_Key (Prove_Cache_Key, Opts.Diagnostics),
                         Tmp_Replay);
                   end if;
                   Adacovex.Prove_Output.Emit_Annotations (F_Stats);

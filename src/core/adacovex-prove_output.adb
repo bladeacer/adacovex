@@ -9,6 +9,18 @@ package body Adacovex.Prove_Output is
 
    use Ada.Strings.Fixed;
 
+   --  A natural without Natural'Image's leading space.
+   --  @param N  Number to render.
+   --  @return Its decimal digits.
+   function Img (N : Natural) return String is
+      S : constant String := Natural'Image (N);
+   begin
+      if S'Length > 1 and then S (S'First) = ' ' then
+         return S (S'First + 1 .. S'Last);
+      end if;
+      return S;
+   end Img;
+
    --  First non-blank character of S (' ' when S is blank).
    function Head (S : String) return Character is
    begin
@@ -937,6 +949,118 @@ package body Adacovex.Prove_Output is
       return S (S'First .. P - 1);
    end First_Line;
 
+   --  The category a finding belongs to: a proof check, a flow finding, or a
+   --  check the provers gave up on. Every structured format carries it, so a
+   --  script can filter without reading the kind text.
+   --  @param It  Finding.
+   --  @return "proof", "flow", or "budget".
+   function Category_Of (It : Prove_Failure) return String is
+   begin
+      if It.Budget then
+         return "budget";
+      elsif It.Flow then
+         return "flow";
+      else
+         return "proof";
+      end if;
+   end Category_Of;
+
+   --  One sentence for a finding: the `message` field every structured
+   --  format carries beside the bare check kind.
+   --  @param It  Finding.
+   --  @return The message text.
+   function Message_Of (It : Prove_Failure) return String is
+      use Ada.Strings.Unbounded;
+      K : constant String := To_String (It.Kind);
+   begin
+      if It.Budget then
+         return K & " (the provers gave up)";
+      elsif It.Flow then
+         return K;
+      else
+         return K & " might fail";
+      end if;
+   end Message_Of;
+
+   --  The fix hint for a finding: the budget advice when the provers gave
+   --  up, otherwise the hint for the check kind. Every format prints it.
+   --  @param It  Finding.
+   --  @return The fix hint text.
+   function Fix_Of (It : Prove_Failure) return String is
+      use Ada.Strings.Unbounded;
+   begin
+      if It.Budget then
+         return
+           "the provers gave up before completing the proof; raise the proof"
+           & " budget with --steps=<N> (10000 by default)";
+      else
+         return Fix_Hint (To_String (It.Kind));
+      end if;
+   end Fix_Of;
+
+   --  One Markdown table cell: a pipe is escaped so it cannot split the row,
+   --  and a line break becomes a space so the row stays on one line.
+   --  @param S  Cell text.
+   --  @return Cell text safe for a table row.
+   function Md_Cell (S : String) return String is
+      use Ada.Strings.Unbounded;
+      R : Unbounded_String := Null_Unbounded_String;
+   begin
+      for I in S'Range loop
+         case S (I) is
+            when '|'                 =>
+               Append (R, "\\|");
+
+            when ASCII.LF | ASCII.CR =>
+               Append (R, ' ');
+
+            when others              =>
+               Append (R, S (I));
+         end case;
+      end loop;
+      return To_String (R);
+   end Md_Cell;
+
+   --  Append the shared finding fields as JSONL keys to R. The `location`,
+   --  file, line, column, kind, category, message, solver, counterexample,
+   --  call-site count, source excerpt, and fix hint are the same keys the
+   --  single-object form carries, so one schema reads both.
+   --  @param R  Destination text.
+   --  @param It  Finding.
+   --  @param Source_Root  Directory the location is relative to.
+   procedure Append_Json_Finding
+     (R           : in out Ada.Strings.Unbounded.Unbounded_String;
+      It          : Prove_Failure;
+      Source_Root : String)
+   is
+      use Ada.Strings.Unbounded;
+      Loc       : constant String := To_String (It.Location);
+      File_Part : Unbounded_String;
+      Line      : Natural;
+      Col       : Natural;
+      Excerpt   : constant String := Source_Excerpt (Source_Root, Loc);
+   begin
+      Split_Location (Loc, File_Part, Line, Col);
+      Append (R, "{""location"":");
+      Append (R, Json_String (Loc));
+      Append (R, ",""file"":");
+      Append (R, Json_String (To_String (File_Part)));
+      Append (R, ",""line"":" & Natural'Image (Line));
+      Append (R, ",""column"":" & Natural'Image (Col));
+      Append (R, ",""kind"":" & Json_String (To_String (It.Kind)));
+      Append (R, ",""category"":" & Json_String (Category_Of (It)));
+      Append (R, ",""message"":" & Json_String (Message_Of (It)));
+      Append (R, ",""solver"":" & Json_String (To_String (It.Solver)));
+      Append (R, ",""counterexample"":");
+      Append (R, Json_String (To_String (It.Counterexample)));
+      Append (R, ",""flow"":" & (if It.Flow then "true" else "false"));
+      Append (R, ",""budget"":" & (if It.Budget then "true" else "false"));
+      Append (R, ",""call_sites"":" & Natural'Image (It.Call_Sites));
+      Append (R, ",""source"":" & Json_String (First_Line (Excerpt)));
+      Append (R, ",""fix"":" & Json_String (Fix_Of (It)));
+      Append (R, "}");
+   end Append_Json_Finding;
+
    function Diagnostics_Json
      (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
       return String
@@ -954,49 +1078,108 @@ package body Adacovex.Prove_Output is
       Append (R, Natural'Image (Stats.Unproved));
       Append (R, ",""findings"":[");
       for I in 1 .. Stats.Count loop
+         if I > 1 then
+            Append (R, ",");
+         end if;
+         Append_Json_Finding (R, Stats.Items (I), Source_Root);
+      end loop;
+      Append (R, "]}");
+      return To_String (R);
+   end Diagnostics_Json;
+
+   function Diagnostics_Jsonl
+     (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
+      return String
+   is
+      use Ada.Strings.Unbounded;
+
+      R : Unbounded_String := Null_Unbounded_String;
+   begin
+      if Stats.Unproved = 0 then
+         return "";
+      end if;
+      for I in 1 .. Stats.Count loop
+         --  One self-contained line: the run metadata followed by the
+         --  finding's own keys. The opening brace of the finding is dropped
+         --  so both land in the same object.
+         declare
+            Inner : Unbounded_String := Null_Unbounded_String;
+         begin
+            Append_Json_Finding (Inner, Stats.Items (I), Source_Root);
+            declare
+               One : constant String := To_String (Inner);
+            begin
+               Append (R, "{""prover"":");
+               Append (R, Json_String (Prover));
+               Append (R, ",""unproved"":" & Img (Stats.Unproved));
+               Append (R, ",");
+               Append (R, One (One'First + 1 .. One'Last));
+            end;
+            Append (R, ASCII.LF);
+         end;
+      end loop;
+      return To_String (R);
+   end Diagnostics_Jsonl;
+
+   function Diagnostics_Markdown
+     (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
+      return String
+   is
+      use Ada.Strings.Unbounded;
+
+      R : Unbounded_String := Null_Unbounded_String;
+   begin
+      if Stats.Unproved = 0 then
+         return "";
+      end if;
+      Append (R, "### Proof findings" & ASCII.LF & ASCII.LF);
+      Append (R, "**" & Img (Stats.Unproved) & " unproved check(s)**");
+      if Prover'Length > 0 then
+         Append (R, " (prover " & Prover & ")");
+      end if;
+      Append (R, ASCII.LF & ASCII.LF);
+      Append
+        (R,
+         "| File | Line | Column | Check | Category | Message |"
+         & " Counterexample | Fix |"
+         & ASCII.LF);
+      Append
+        (R,
+         "|------|------|--------|-------|----------|---------|----------------|"
+         & "-----|"
+         & ASCII.LF);
+      for I in 1 .. Stats.Count loop
          declare
             It        : constant Prove_Failure := Stats.Items (I);
             Loc       : constant String := To_String (It.Location);
             File_Part : Unbounded_String;
             Line      : Natural;
             Col       : Natural;
-            Excerpt   : constant String := Source_Excerpt (Source_Root, Loc);
+            Cx        : constant String := To_String (It.Counterexample);
          begin
             Split_Location (Loc, File_Part, Line, Col);
-            if I > 1 then
-               Append (R, ",");
-            end if;
-            Append (R, "{""location"":");
-            Append (R, Json_String (Loc));
-            Append (R, ",""file"":");
-            Append (R, Json_String (To_String (File_Part)));
-            Append (R, ",""line"":" & Natural'Image (Line));
-            Append (R, ",""column"":" & Natural'Image (Col));
-            Append (R, ",""kind"":" & Json_String (To_String (It.Kind)));
-            Append (R, ",""solver"":" & Json_String (To_String (It.Solver)));
-            Append (R, ",""counterexample"":");
-            Append (R, Json_String (To_String (It.Counterexample)));
-            Append (R, ",""flow"":" & (if It.Flow then "true" else "false"));
+            Append (R, "| `" & Md_Cell (To_String (File_Part)) & "` ");
+            Append (R, "| " & Img (Line) & " ");
+            Append (R, "| " & Img (Col) & " ");
+            Append (R, "| " & Md_Cell (To_String (It.Kind)) & " ");
+            Append (R, "| " & Category_Of (It) & " ");
+            Append (R, "| " & Md_Cell (Message_Of (It)) & " ");
             Append
-              (R, ",""budget"":" & (if It.Budget then "true" else "false"));
-            Append (R, ",""call_sites"":" & Natural'Image (It.Call_Sites));
-            Append (R, ",""source"":" & Json_String (First_Line (Excerpt)));
-            Append (R, ",""fix"":");
-            Append
-              (R,
-               Json_String
-                 ((if It.Budget
-                   then
-                     "the provers gave up before completing the proof;"
-                     & " raise the proof budget with --steps=<N>"
-                     & " (10000 by default)"
-                   else Fix_Hint (To_String (It.Kind)))));
-            Append (R, "}");
+              (R, "| " & (if Cx'Length > 0 then Md_Cell (Cx) else "--") & " ");
+            Append (R, "| " & Md_Cell (Fix_Of (It)) & " |" & ASCII.LF);
          end;
       end loop;
-      Append (R, "]}");
+      if Stats.Unproved > Stats.Count then
+         Append
+           (R,
+            ASCII.LF
+            & "... "
+            & Img (Stats.Unproved - Stats.Count)
+            & " more (--verbose lists every check)"
+            & ASCII.LF);
+      end if;
       return To_String (R);
-   end Diagnostics_Json;
+   end Diagnostics_Markdown;
 
    --  True when the run is inside GitHub Actions, where a finding should
    --  also appear as an inline annotation on the pull request.

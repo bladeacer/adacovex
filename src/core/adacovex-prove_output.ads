@@ -132,6 +132,32 @@ package Adacovex.Prove_Output is
      (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
       return String;
 
+   --  Render the same findings as one JSON object per line, so a CI job can
+   --  read one finding per line without a parser for the enclosing object.
+   --  Every line carries the prover identity, the unproved count, and the
+   --  finding's location, file, line, column, kind, category, message,
+   --  solver, counterexample, call-site count, source excerpt, and fix hint.
+   --  It is empty when the run left no finding.
+   --  @param Prover  The resolved prover identity, or "".
+   --  @param Stats  Findings gathered by Collect_Failures.
+   --  @param Source_Root  Directory the finding locations are relative to.
+   --  @return One JSON object per line (each line feed terminated), or "".
+   function Diagnostics_Jsonl
+     (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
+      return String;
+
+   --  Render the same findings as a Markdown section a report can embed: a
+   --  count line and one table row per named finding, with the file, line,
+   --  column, check kind, category, message, counterexample, and fix hint.
+   --  It is empty when the run left no finding.
+   --  @param Prover  The resolved prover identity, or "".
+   --  @param Stats  Findings gathered by Collect_Failures.
+   --  @param Source_Root  Directory the finding locations are relative to.
+   --  @return The Markdown block, or "" when there is nothing to report.
+   function Diagnostics_Markdown
+     (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
+      return String;
+
    --  Build the GitHub Actions workflow command for one unproved finding.
    --  The location gnatprove prints is `file:line:column`, so the trailing
    --  fields are split off and the result is

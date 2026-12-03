@@ -2184,19 +2184,26 @@ package body Adacovex.Config is
                      Cfg.Prove_Coverage_Explicit := True;
                   elsif A = "--diagnostics" then
                      Set_Error
-                       (Cfg, "--diagnostics requires a value: text or json");
+                       (Cfg,
+                        "--diagnostics requires a value: text, json, md,"
+                        & " or jsonl");
                   elsif Has_Prefix (A, "--diagnostics=") then
                      declare
                         Val : constant String := A (A'First + 14 .. A'Last);
                      begin
                         if Val = "text" then
-                           Cfg.Prove_Diagnostics_Json := False;
+                           Cfg.Prove_Diagnostics := Types.Diagnostics_Text;
                         elsif Val = "json" then
-                           Cfg.Prove_Diagnostics_Json := True;
+                           Cfg.Prove_Diagnostics := Types.Diagnostics_Json;
+                        elsif Val = "md" or else Val = "markdown" then
+                           Cfg.Prove_Diagnostics := Types.Diagnostics_Markdown;
+                        elsif Val = "jsonl" then
+                           Cfg.Prove_Diagnostics := Types.Diagnostics_Jsonl;
                         else
                            Set_Error
                              (Cfg,
-                              "--diagnostics must be text or json (got: "
+                              "--diagnostics must be text, json, md, or jsonl"
+                              & " (got: "
                               & Val
                               & ")");
                         end if;
@@ -3913,11 +3920,13 @@ package body Adacovex.Config is
             & "      (default: show)."
             & ASCII.LF
             & ASCII.LF
-            & "  --diagnostics=text|json"
+            & "  --diagnostics=text|json|md|jsonl"
             & ASCII.LF
             & "      Shape of the finding detail after the replay (default:"
             & ASCII.LF
-            & "      text).  json prints the same facts as one object."
+            & "      text).  json prints one object, md a table, and jsonl"
+            & ASCII.LF
+            & "      one object per finding line; all carry the same fields."
             & ASCII.LF
             & ASCII.LF
             & "A source file can opt out of the proof with a"

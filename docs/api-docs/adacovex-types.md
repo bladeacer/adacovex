@@ -83,6 +83,18 @@ subtype Desc_Field is String (1 .. Max_Desc_Str);
 
 > Bounded description text. A copy stores the leading Max_Desc_Str bytes and clamps the rest, with its length kept beside it.
 
+### type Diagnostics_Format
+
+```ada
+type Diagnostics_Format is
+(Diagnostics_Text,
+Diagnostics_Json,
+Diagnostics_Markdown,
+Diagnostics_Jsonl);
+```
+
+> Shape of the `prove` finding detail that follows the replay. Diagnostics_Text keeps the prose block a reader scans. Diagnostics_Json is one pretty-printed object with a findings array, Diagnostics_Jsonl is one self-contained object per finding line, and Diagnostics_Markdown is a table a report can embed without a copy step. Every non-text format carries the same fields: file, line, column, kind, category, message, counterexample, and fix hint.
+
 ### type Docstring_Metrics
 
 ```ada

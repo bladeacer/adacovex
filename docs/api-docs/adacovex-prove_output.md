@@ -84,6 +84,30 @@ end record;
 
 **Returns:** One JSON object, or "" when there is nothing to report.
 
+### function Diagnostics_Jsonl (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
+
+> Render the same findings as one JSON object per line, so a CI job can read one finding per line without a parser for the enclosing object. Every line carries the prover identity, the unproved count, and the finding's location, file, line, column, kind, category, message, solver, counterexample, call-site count, source excerpt, and fix hint. It is empty when the run left no finding.
+
+| Parameter | Description |
+|-----------|-------------|
+| `Prover` | The resolved prover identity, or "". |
+| `Source_Root` | Directory the finding locations are relative to. |
+| `Stats` | Findings gathered by Collect_Failures. |
+
+**Returns:** One JSON object per line (each line feed terminated), or "".
+
+### function Diagnostics_Markdown (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
+
+> Render the same findings as a Markdown section a report can embed: a count line and one table row per named finding, with the file, line, column, check kind, category, message, counterexample, and fix hint. It is empty when the run left no finding.
+
+| Parameter | Description |
+|-----------|-------------|
+| `Prover` | The resolved prover identity, or "". |
+| `Source_Root` | Directory the finding locations are relative to. |
+| `Stats` | Findings gathered by Collect_Failures. |
+
+**Returns:** The Markdown block, or "" when there is nothing to report.
+
 ### function Diagnostics_Text (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
 
 > Render the diagnostics block for a proof run that left unproved checks: how many, which prover produced them, the first check locations with their kinds, and a one-line fix hint derived from the first check's kind. It is empty when the run left no finding, so a clean run prints nothing. Lines end with a line feed and the last line is the hint, so the caller can print the result as one block.

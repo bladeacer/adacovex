@@ -72,7 +72,10 @@ package body Adacovex.Cli_Help is
            "Metric the --require-coverage gate applies to, statements "
            & "| subprograms | vcs (default: statements).";
       elsif Flag = "diagnostics" then
-         return "Prove diagnostics shape, text | json (default: text).";
+         return
+           "Prove finding-detail shape: text | json | md | jsonl"
+           & " (default: text).  json prints one object, md a table, and"
+           & " jsonl one object per finding line.";
       else
          return "";
       end if;

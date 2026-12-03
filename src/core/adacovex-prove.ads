@@ -116,10 +116,10 @@ package Adacovex.Prove is
       --  or `[prove] coverage = false` in the global config turns it off.
       Show_Coverage : Boolean := True;
 
-      --  True when the diagnostics block is printed as one JSON object
-      --  (`--diagnostics=json`) instead of prose. The replay itself is
-      --  unchanged; only the finding detail changes shape.
-      Diagnostics_Json : Boolean := False;
+      --  Shape of the diagnostics block (`--diagnostics=`): prose, one JSON
+      --  object, a Markdown table, or one JSON object per finding line. The
+      --  replay itself is unchanged; only the finding detail changes shape.
+      Diagnostics : Types.Diagnostics_Format := Types.Diagnostics_Text;
    end record;
 
    --  Detect the number of logical CPUs on the host. It reads /proc/cpuinfo
