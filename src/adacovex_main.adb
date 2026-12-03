@@ -1127,9 +1127,10 @@ begin
             --  --no-coverage win over `[prove] coverage` in the global
             --  config file, which is read only for an unflagged run.
             Show_Coverage     => Cfg.Prove_Show_Coverage,
-            --  --diagnostics=json prints the finding detail as one JSON
-            --  object; the default keeps the prose block.
-            Diagnostics_Json  => Cfg.Prove_Diagnostics_Json);
+            --  --diagnostics selects the finding-detail shape: prose (the
+            --  default), one JSON object, a Markdown table, or one JSON
+            --  object per finding line.
+            Diagnostics       => Cfg.Prove_Diagnostics);
       begin
          Adacovex.Prove.Run_Prove (Target (1 .. TLen), Opts, OK);
          if not OK then
