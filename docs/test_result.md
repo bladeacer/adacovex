@@ -11,7 +11,7 @@
   | SBOM generator                           |  580 |  0 | PASS     |
   | Result cache                             |  56 |  0 | PASS     |
   | IR synthesis                             |  42 |  0 | PASS     |
-  | Man page renderer                        |  128 |  0 | PASS     |
+  | Man page renderer                        |  132 |  0 | PASS     |
   | VCS support                              |  37 |  0 | PASS     |
   | Server routing                           |  184 |  0 | PASS     |
   | Proof patches                            |  35 |  0 | PASS     |
@@ -32,4 +32,4 @@
   | Test support                             |  19 |  0 | PASS     |
   |-----------------------------------------|--------|-------|----------|
 
-  Passed: 2629  Failed: 0  Skipped: 0
+  Passed: 2633  Failed: 0  Skipped: 0

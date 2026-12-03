@@ -57,6 +57,36 @@ package body Adacovex_Man_Tests is
         (Index (Page, "skip every file whose path contains") > 0,
          "man page describes --skip-path");
 
+      --  R12.4: an alias entry follows its canonical option immediately, so
+      --  the next option entry after --serve-workers is --workers (and the
+      --  same for --tz and --timezone).
+      declare
+         Serve_W : constant Natural := Index (Page, ".B --serve-workers");
+         Workers : constant Natural := Index (Page, ".B --workers");
+         Tz      : constant Natural := Index (Page, ".B --tz");
+         Zone    : constant Natural := Index (Page, ".B --timezone");
+      begin
+         R.Check
+           (Serve_W > 0
+            and then Workers > Serve_W
+            and then Index (Page, ".B --", Serve_W + 1) = Workers,
+            "the --workers alias is the next option after --serve-workers");
+         R.Check
+           (Tz > 0
+            and then Zone > Tz
+            and then Index (Page, ".B --", Tz + 1) = Zone,
+            "the --timezone alias is the next option after --tz");
+      end;
+      --  SEE ALSO names only tools that ship a manual page, and points at
+      --  the adacovex commands that answer the next question instead.
+      R.Check
+        (Index (Page, "alr(1)") = 0 and then Index (Page, "gnatprove(1)") = 0,
+         "SEE ALSO names no tool without a manual page");
+      R.Check
+        (Index (Page, "adacovex help prove") > 0
+         and then Index (Page, "adacovex status") > 0,
+         "SEE ALSO points at adacovex help prove and adacovex status");
+
       --  One option table: every flag Known_Flags names carries its own text
       --  and appears once, and the page is grouped the way `--help` is (R2).
       declare

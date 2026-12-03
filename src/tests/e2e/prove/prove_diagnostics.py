@@ -461,6 +461,13 @@ def check_modes(r: Results, root: Path, debug: bool) -> None:
         _dump(case, "concise", text)
     r.check("Phase 1 of 3" not in text and "Phase 3 of 3" not in text,
             "concise: the replay drops the phase-progress banners")
+    #  The prove bar is terminal-only: a captured proof log keeps the replay
+    #  and the diagnostics block, so gnatprove's phase count never becomes a
+    #  bar line (the assessment's own phase lines still follow the proof).
+    r.check("\r" not in text
+            and re.search(r"^\[[#-]+\] \d+/\d+ prove$", text,
+                          re.MULTILINE) is None,
+            "concise: no prove bar line reaches the captured proof log")
     r.check("filtered:" not in text,
             "concise: the filtered footer stays silent when nothing was hidden")
     r.check("ERROR: gnatprove exited" not in text,
