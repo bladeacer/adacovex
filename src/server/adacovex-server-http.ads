@@ -198,10 +198,12 @@ package Adacovex.Server.HTTP is
       Spark_Totals    : Types.Implementation.Spark_Coverage_Totals;
       Spark_Groups    : Types.Implementation.Spark_Group_Vectors.Vector;
       --  Run metadata for /api/info, all fixed before the server starts.
-      --  Target_Path is the audited project and Standard_Target is the
-      --  selected compliance standard (All_Standards overrides it to the
-      --  joined "all" label).
+      --  Target_Path is the audited project in its resolved spelling and
+      --  Target_Input is the spelling the caller typed, so a client can
+      --  show both. Standard_Target is the selected compliance standard
+      --  (All_Standards overrides it to the joined "all" label).
       Target_Path     : Ada.Strings.Unbounded.Unbounded_String;
+      Target_Input    : Ada.Strings.Unbounded.Unbounded_String;
       Standard_Target : Types.Compliance_Standard := Types.DO_178C;
       --  Result-cache counters and the wall time of the assessment that
       --  produced the served data, in milliseconds.
@@ -219,7 +221,8 @@ package Adacovex.Server.HTTP is
    --  server's runtime state with Unbounded_String concatenation, which is
    --  outside the proved surface of this package. Route and Route_Path are
    --  the proved surface here, and the native suite pins both.
-   --  @param Target_Path    Audited project path.
+   --  @param Target_Path    Audited project path, resolved.
+   --  @param Target_Input   Target as the caller typed it.
    --  @param Standard_Label Selected standard slug, or "all".
    --  @param Version_Text   Bundled adacovex version.
    --  @param Port           Bound port of this server.
@@ -231,6 +234,7 @@ package Adacovex.Server.HTTP is
    --  @return Pretty-printed JSON object (two-space indent).
    function Render_Info_JSON
      (Target_Path    : String;
+      Target_Input   : String;
       Standard_Label : String;
       Version_Text   : String;
       Port           : Positive;

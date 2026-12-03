@@ -741,6 +741,7 @@ package body Adacovex.Server.HTTP is
    --  per line, and the route table in dispatch order.
    function Render_Info_JSON
      (Target_Path    : String;
+      Target_Input   : String;
       Standard_Label : String;
       Version_Text   : String;
       Port           : Positive;
@@ -768,6 +769,12 @@ package body Adacovex.Server.HTTP is
         (Info_I1
          & """target"": """
          & Info_Escape (Target_Path)
+         & ""","
+         & Info_LF);
+      Put
+        (Info_I1
+         & """target_input"": """
+         & Info_Escape (Target_Input)
          & ""","
          & Info_LF);
       Put
@@ -1124,6 +1131,7 @@ package body Adacovex.Server.HTTP is
                "application/json",
                Render_Info_JSON
                  (To_String (State.Target_Path),
+                  To_String (State.Target_Input),
                   (if State.All_Standards
                    then "all"
                    else Types.Standard_Slug (State.Standard_Target)),
