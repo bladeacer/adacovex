@@ -11,12 +11,20 @@ package Adacovex.Config is
 
    --  Every option one run is configured with, as the parser fills it.
    type CLI_Config is record
-      Target_Path     : String (1 .. Types.Max_Path);
-      Target_Len      : Natural := 0;
-      Manifest_Path   : String (1 .. Types.Max_Path);
-      Manifest_Len    : Natural := 0;
-      DAL_Target      : Types.DAL_Level := Types.DAL_C;
-      Standard_Target : Types.Compliance_Standard := Types.DO_178C;
+      Target_Path : String (1 .. Types.Max_Path);
+      Target_Len  : Natural := 0;
+
+      --  The target exactly as the caller typed it (or the current
+      --  directory when no --target was given), kept before Target_Path is
+      --  expanded to an absolute, normalised spelling. The banner and the
+      --  JSON API show the resolved form, and the option summary shows this
+      --  one, so a reader can still recognise what they typed.
+      Target_Input     : String (1 .. Types.Max_Path);
+      Target_Input_Len : Natural := 0;
+      Manifest_Path    : String (1 .. Types.Max_Path);
+      Manifest_Len     : Natural := 0;
+      DAL_Target       : Types.DAL_Level := Types.DAL_C;
+      Standard_Target  : Types.Compliance_Standard := Types.DO_178C;
 
       --  True when --standard=all is given. The assessment runs once at the
       --  shared tier. It emits badges and reports for every compliance

@@ -2680,6 +2680,14 @@ package body Adacovex.Config is
                Ada.Directories.Current_Directory);
          end if;
 
+         --  Remember the spelling the caller used before Target_Path is
+         --  expanded, so the option summary and /api/info can show it beside
+         --  the resolved form.
+         Set_String
+           (Cfg.Target_Input,
+            Cfg.Target_Input_Len,
+            Cfg.Target_Path (1 .. Cfg.Target_Len));
+
          -- Resolve target path to absolute, then derive default manifest
          declare
             Raw : constant String :=

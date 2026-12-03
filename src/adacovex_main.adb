@@ -106,6 +106,83 @@ procedure Adacovex_Main is
    --  scaffold off for every project on the machine.
    Scaffold_Allowed : Boolean := True;
 
+   --  The manifest and SBOM paths as the caller typed them, kept before the
+   --  fields are resolved so the option summary can show both spellings.
+   Manifest_Input     : String (1 .. Max_Path);
+   Manifest_Input_Len : Natural := 0;
+   SBOM_Input         : String (1 .. Max_Path);
+   SBOM_Input_Len     : Natural := 0;
+
+   --  Resolve a bounded path field in place: fold a leading '~', make it
+   --  absolute, and collapse '.' and '..' segments, so every line that
+   --  prints the field names one spelling. A field whose resolved form
+   --  would not fit the buffer is left as it is rather than truncated.
+   --  @param Buf  The path field.
+   --  @param Len  Its used length, updated to the resolved length.
+   procedure Resolve_Path_Field (Buf : in out String; Len : in out Natural) is
+   begin
+      if Len > 0 and then Len <= Buf'Length then
+         declare
+            Norm : constant String :=
+              Adacovex.Paths.Resolve (Buf (Buf'First .. Buf'First + Len - 1));
+         begin
+            if Norm'Length > 0 and then Norm'Length <= Buf'Length then
+               Len := Norm'Length;
+               Buf (Buf'First .. Buf'First + Len - 1) := Norm;
+            end if;
+         end;
+      end if;
+   end Resolve_Path_Field;
+
+   --  The scan phase's option summary: the manifest, the result-cache
+   --  policy, and the scan scope. One block printed under the phase it
+   --  describes, instead of a flat list before the work starts. Only a
+   --  --verbose run prints it; the default run shows the progress line and
+   --  the summary alone.
+   procedure Report_Scan_Options is
+   begin
+      if not Cfg.Verbose then
+         return;
+      end if;
+
+      if Cfg.Manifest_Len > 0 then
+         if Manifest_Input_Len > 0
+           and then Manifest_Input (1 .. Manifest_Input_Len)
+                    /= Cfg.Manifest_Path (1 .. Cfg.Manifest_Len)
+         then
+            Verbose
+              ("  manifest: "
+               & Cfg.Manifest_Path (1 .. Cfg.Manifest_Len)
+               & " (given as "
+               & Manifest_Input (1 .. Manifest_Input_Len)
+               & ")");
+         else
+            Verbose
+              ("  manifest: " & Cfg.Manifest_Path (1 .. Cfg.Manifest_Len));
+         end if;
+      end if;
+
+      if Cfg.Cache_Enabled then
+         Verbose
+           ("  result cache: enabled (cap="
+            & Img (Cfg.Cache_Max_Entries)
+            & ", expiry="
+            & Img (Cfg.Cache_Expiry_Days)
+            & " day(s))");
+      else
+         Verbose ("  result cache: disabled");
+      end if;
+
+      if Cfg.Strict_Mode then
+         Verbose ("  scope: strict (patches from .adacovex/patches/ applied)");
+      else
+         Verbose
+           ("  scope: relaxed (skip list: "
+            & Cfg.Skip_Dirs (1 .. Cfg.Skip_Dir_Ct)
+            & ")");
+      end if;
+   end Report_Scan_Options;
+
    --  Print the detected VCS and any UX recommendation for the target so a
    --  differential run on a legacy VCS is self-explanatory.
    procedure Report_VCS (Target_Dir : String) is
@@ -358,6 +435,7 @@ procedure Adacovex_Main is
       Phase_Total := 5;
       Adacovex.Progress.Draw (Phase, Phase_Total, "scan");
       Phase := Phase + 1;
+      Report_Scan_Options;
       if not Cfg.Strict_Mode then
          SLen := Cfg.Skip_Dir_Ct;
          for I in 1 .. SLen loop
@@ -506,7 +584,7 @@ begin
    --  on a CI runner (`CI`), so raw ANSI escapes never garble CI logs.
    Adacovex.Ansi.Init;
    Use_Color := Adacovex.Ansi.Colour_Enabled;
-   Adacovex.Progress.Init (Cfg.No_Progress);
+   Adacovex.Progress.Init (Cfg.No_Progress, Cfg.Verbose);
    if Cfg.Emit_SVG then
       Phase_Total := Phase_Total + 1;
    end if;
@@ -536,7 +614,20 @@ begin
       end if;
    end;
 
-   Verbose ("target: " & Target (1 .. TLen));
+   --  Resolve the manifest and the SBOM output once, before anything reads
+   --  or prints them, and keep the caller's spelling for the summary. The
+   --  target itself was resolved above, and the proof tree is derived from
+   --  it, so every printed path names one spelling.
+   Manifest_Input_Len := Cfg.Manifest_Len;
+   for I in 1 .. Manifest_Input_Len loop
+      Manifest_Input (I) := Cfg.Manifest_Path (I);
+   end loop;
+   Resolve_Path_Field (Cfg.Manifest_Path, Cfg.Manifest_Len);
+   SBOM_Input_Len := Cfg.SBOM_Out_Len;
+   for I in 1 .. SBOM_Input_Len loop
+      SBOM_Input (I) := Cfg.SBOM_Out (I);
+   end loop;
+   Resolve_Path_Field (Cfg.SBOM_Out, Cfg.SBOM_Out_Len);
 
    --  Configure the on-disk result cache. The directory and the entry
    --  lifetime apply whether or not caching is enabled for this run, so
@@ -548,14 +639,6 @@ begin
    Adacovex.Cache.Set_Cache_Expiry (Cfg.Cache_Expiry_Days);
    if Cfg.Cache_Enabled then
       Adacovex.Cache.Set_Cache_Policy (Cfg.Cache_Max_Entries);
-      Verbose
-        ("result cache: enabled (cap="
-         & Img (Cfg.Cache_Max_Entries)
-         & ", expiry="
-         & Img (Cfg.Cache_Expiry_Days)
-         & " day(s))");
-   else
-      Verbose ("result cache: disabled");
    end if;
 
    --  --cache-clear: remove every entry under the resolved cache root,
@@ -586,13 +669,6 @@ begin
          end if;
          return;
       end;
-   end if;
-
-   Verbose ("strict mode: " & (if Cfg.Strict_Mode then "on" else "off"));
-   if Cfg.Strict_Mode then
-      Verbose ("  patches: .adacovex/patches/ applied");
-   else
-      Verbose ("  skip list: " & Cfg.Skip_Dirs (1 .. Cfg.Skip_Dir_Ct));
    end if;
 
    -- Init mode: write the sample project configuration into the target and
@@ -994,10 +1070,15 @@ begin
    Ada.Text_IO.Put_Line
      (Adacovex.Ansi.Bold
         ("adacovex v" & Adacovex.Version & " -- " & Target (1 .. TLen)));
-   if Cfg.Manifest_Len > 0 then
+   --  The banner names the resolved target. When the caller typed a
+   --  different spelling, show it too, so the summary never hides the input.
+   if Cfg.Target_Input_Len > 0
+     and then Cfg.Target_Input (1 .. Cfg.Target_Input_Len)
+              /= Target (1 .. TLen)
+   then
       Ada.Text_IO.Put_Line
-        (Ada.Text_IO.Standard_Error,
-         "  manifest: " & Cfg.Manifest_Path (1 .. Cfg.Manifest_Len));
+        (Adacovex.Ansi.Dim
+           ("  given as: " & Cfg.Target_Input (1 .. Cfg.Target_Input_Len)));
    end if;
 
    -- Differential mode: compare against a git base ref and exit.
@@ -1068,6 +1149,7 @@ begin
    -- Step 1: Scan source files (strict mode scans everything + applies patches)
    Adacovex.Progress.Draw (Phase, Phase_Total, "scan");
    Phase := Phase + 1;
+   Report_Scan_Options;
    declare
       Skip_List : String (1 .. Max_Path);
       SLen      : Natural := 0;
@@ -1364,7 +1446,7 @@ begin
    end if;
 
    -- Step 5: Render ANSI summary (stdout)
-   Adacovex.Progress.Draw (Phase, Phase_Total, "report");
+   Adacovex.Progress.Draw (Phase, Phase_Total, "render");
    Phase := Phase + 1;
    Adacovex.Renderers.ANSI.Render_Summary
      (Doc_Metrics,
@@ -1581,6 +1663,13 @@ begin
          --  overflow, so the clamp below always holds.
          State.Target_Path :=
            Ada.Strings.Unbounded.To_Unbounded_String (Target (1 .. TLen));
+         --  /api/info carries the caller's spelling beside the resolved
+         --  one, matching the banner and the option summary.
+         State.Target_Input :=
+           Ada.Strings.Unbounded.To_Unbounded_String
+             (if Cfg.Target_Input_Len > 0
+              then Cfg.Target_Input (1 .. Cfg.Target_Input_Len)
+              else Target (1 .. TLen));
          State.Standard_Target := Cfg.Standard_Target;
          State.Cache_Hits := Cache_Hits;
          State.Cache_Misses := Cache_Misses;
