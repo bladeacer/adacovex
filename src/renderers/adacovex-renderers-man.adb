@@ -167,6 +167,11 @@ package body Adacovex.Renderers.Man is
       --  adding a flag to Known_Flags automatically adds a .TP entry
       --  (with a fallback generic line) even before a bespoke
       --  description is added.
+      --
+      --  Ordering rule (R12.4): a canonical option comes first, and each
+      --  alias follows it immediately, in Flag_List order. An alias never
+      --  lands in its own group pass, so `--workers` always sits beside
+      --  `--serve-workers` and `--timezone` beside `--tz`.
       declare
          use type Adacovex.Cli_Help.Option_Group;
          Flags : constant String := Adacovex.Config.Flag_List;
@@ -195,12 +200,45 @@ package body Adacovex.Renderers.Man is
                   declare
                      Flag : constant String := Flags (Start .. Fin - 1);
                   begin
-                     if Adacovex.Cli_Help.Group_Of (Flag) = Group then
+                     if Adacovex.Cli_Help.Group_Of (Flag) = Group
+                       and then Adacovex.Cli_Help.Canonical_Of (Flag) = ""
+                     then
                         App_Option
                           (Buf,
                            Len,
                            "--" & Flag,
                            Adacovex.Cli_Help.Describe (Flag));
+                        --  Then every alias of this option, so the short
+                        --  spelling a reader typed meets the canonical line.
+                        declare
+                           A_Start : Positive := Flags'First;
+                           A_Fin   : Natural;
+                        begin
+                           while A_Start <= Flags'Last loop
+                              A_Fin := A_Start;
+                              while A_Fin <= Flags'Last
+                                and then Flags (A_Fin) /= ' '
+                              loop
+                                 A_Fin := A_Fin + 1;
+                              end loop;
+                              declare
+                                 Alias : constant String :=
+                                   Flags (A_Start .. A_Fin - 1);
+                              begin
+                                 if Adacovex.Cli_Help.Canonical_Of (Alias)
+                                   = Flag
+                                 then
+                                    App_Option
+                                      (Buf,
+                                       Len,
+                                       "--" & Alias,
+                                       Adacovex.Cli_Help.Describe (Alias));
+                                 end if;
+                              end;
+                              exit when A_Fin > Flags'Last;
+                              A_Start := A_Fin + 1;
+                           end loop;
+                        end;
                      end if;
                   end;
                   exit when Fin > Flags'Last;
@@ -344,11 +382,17 @@ package body Adacovex.Renderers.Man is
         (Buf,
          Len,
          "On-disk analysis result cache (platform cache directory).");
+      --  SEE ALSO names only tools that ship a manual page: alr and
+      --  gnatprove do not, so the page points at the two adacovex commands
+      --  that answer the next question instead (R12.4).
       App (Buf, Len, ".SH SEE ALSO");
+      App (Buf, Len, "git(1), hg(1), svn(1), fossil(1), jj(1)");
+      App (Buf, Len, ".PP");
       App
         (Buf,
          Len,
-         "alr(1), gnatprove(1), git(1), hg(1), svn(1), fossil(1), " & "jj(1)");
+         "Run 'adacovex help prove' for the proof options, and "
+         & "'adacovex status' for the toolkit and platform state.");
       App (Buf, Len, "");
       App (Buf, Len, "Project: https://github.com/bladeacer/adacovex");
       return Buf (1 .. Len);

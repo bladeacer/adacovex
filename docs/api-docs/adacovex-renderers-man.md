@@ -75,7 +75,7 @@ type Database_Tool is (No_Tool, Man_DB, Makewhatis);
 
 ### function Render_Page (Version : Standard.String) return Standard.String
 
-> Render the full roff man page for the given version. The page carries Version in the .TH header line and in the VERSION section. Installed_Version can recover it from an installed file.
+> Render the full roff man page for the given version. The page carries Version in the .TH header line and in the VERSION section. Installed_Version can recover it from an installed file. Ordering rule: the OPTIONS section follows the console frame's groups, and inside a group each canonical option comes first with every alias immediately after it, so a reader meets the spelling they typed beside the one the binary names. SEE ALSO lists only tools that ship a manual page (`alr` and `gnatprove` do not) and points at `adacovex help` and `adacovex status` instead.
 
 | Parameter | Description |
 |-----------|-------------|

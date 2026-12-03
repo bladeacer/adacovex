@@ -27,6 +27,13 @@ package Adacovex.Renderers.Man is
    --  Render the full roff man page for the given version.
    --  The page carries Version in the .TH header line and in the VERSION
    --  section. Installed_Version can recover it from an installed file.
+   --
+   --  Ordering rule: the OPTIONS section follows the console frame's groups,
+   --  and inside a group each canonical option comes first with every alias
+   --  immediately after it, so a reader meets the spelling they typed beside
+   --  the one the binary names. SEE ALSO lists only tools that ship a manual
+   --  page (`alr` and `gnatprove` do not) and points at `adacovex help` and
+   --  `adacovex status` instead.
    --  @param Version  adacovex version (for example "1.10.0").
    --  @return Complete man-page source (roff format).
    function Render_Page (Version : String) return String;
