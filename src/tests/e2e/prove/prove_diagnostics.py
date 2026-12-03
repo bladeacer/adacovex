@@ -500,6 +500,45 @@ def check_modes(r: Results, root: Path, debug: bool) -> None:
             "json: the object carries the parsed line")
     r.check('"counterexample":"when ' in json_text,
             "json: the object carries the counterexample")
+    #  Every structured shape carries the same schema (R12.5): the shared
+    #  fields are present in the JSON object, in each JSON Lines record, and
+    #  as the Markdown table's columns.
+    schema: tuple = ("location", "file", "line", "column", "kind",
+                     "category", "message", "solver", "counterexample",
+                     "call_sites", "source", "fix")
+    missing = [key for key in schema if f'"{key}":' not in json_text]
+    r.check(not missing,
+            "json: every schema field is present"
+            + (f" (missing: {', '.join(missing)})" if missing else ""))
+
+    proc = run_prove(broken, extra=["--diagnostics=jsonl"])
+    jsonl_text: str = proc.stdout + proc.stderr
+    if debug:
+        _dump(case, "jsonl", jsonl_text)
+    records: list = [line for line in jsonl_text.splitlines()
+                     if line.startswith('{"prover":')]
+    r.check(len(records) == 1, "jsonl: one finding is one line")
+    missing = [key for key in schema
+               if records and f'"{key}":' not in records[0]]
+    r.check(bool(records) and not missing and records[0].endswith("}"),
+            "jsonl: the line is one closed object with every schema field"
+            + (f" (missing: {', '.join(missing)})" if missing else ""))
+
+    proc = run_prove(broken, extra=["--diagnostics=md"])
+    md_text: str = proc.stdout + proc.stderr
+    if debug:
+        _dump(case, "md", md_text)
+    r.check("### Proof findings" in md_text,
+            "md: the block is a Markdown section")
+    r.check("| File | Line | Column | Check | Category | Message |"
+            " Counterexample | Fix |" in md_text,
+            "md: the table names every schema field")
+    rows: list = [line for line in md_text.splitlines()
+                  if line.startswith("| `prove_diag_index_broken.adb`")]
+    r.check(len(rows) == 1
+            and "| proof |" in rows[0]
+            and "array index check" in rows[0],
+            "md: the row carries the kind and category")
 
     #  Inside GitHub Actions the same finding is also an inline annotation.
     proc = run_prove(broken, env_extra={"GITHUB_ACTIONS": "true"})

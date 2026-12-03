@@ -372,8 +372,9 @@ package body Adacovex_Config_Tests is
             "prove --suppress-warnings=xyz,abc is not an error");
       end;
 
-      --  --diagnostics=json selects the JSON finding detail; text keeps the
-      --  default, and an unknown shape is a loud error.
+      --  --diagnostics selects the JSON, Markdown, or JSON Lines finding
+      --  detail; text keeps the default, and an unknown shape is a loud
+      --  error.
       declare
          Cfg : CLI_Config;
          A   : Testing.Arg_Vectors.Vector;
@@ -382,7 +383,7 @@ package body Adacovex_Config_Tests is
          Add (A, "--diagnostics=json");
          Testing.Parse_Args (A, Cfg);
          R.Check
-           (Cfg.Prove_Diagnostics_Json,
+           (Cfg.Prove_Diagnostics = Diagnostics_Json,
             "prove --diagnostics=json selects the JSON shape");
          R.Check
            (Cfg.Prove_Diagnostics_Explicit,
@@ -398,7 +399,7 @@ package body Adacovex_Config_Tests is
          Add (A, "--diagnostics=text");
          Testing.Parse_Args (A, Cfg);
          R.Check
-           (not Cfg.Prove_Diagnostics_Json,
+           (Cfg.Prove_Diagnostics = Diagnostics_Text,
             "prove --diagnostics=text keeps the prose block");
          R.Check
            (not Cfg.CLI_Error, "prove --diagnostics=text is not an error");
@@ -411,6 +412,23 @@ package body Adacovex_Config_Tests is
          Add (A, "--diagnostics=yaml");
          Testing.Parse_Args (A, Cfg);
          R.Check (Cfg.CLI_Error, "an unknown diagnostics shape is an error");
+      end;
+      declare
+         Cfg : CLI_Config;
+         A   : Testing.Arg_Vectors.Vector;
+      begin
+         Add (A, "prove");
+         Add (A, "--diagnostics=md");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (Cfg.Prove_Diagnostics = Diagnostics_Markdown,
+            "prove --diagnostics=md selects the Markdown table");
+         Add (A, "--diagnostics=jsonl");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (Cfg.Prove_Diagnostics = Diagnostics_Jsonl,
+            "prove --diagnostics=jsonl selects one object per line");
+         R.Check (not Cfg.CLI_Error, "md and jsonl are not errors");
       end;
 
       --  Test 4: CI threshold defaults are "not set" (gates off)

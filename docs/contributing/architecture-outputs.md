@@ -43,7 +43,7 @@ adacovex supports multiple output formats:
 
 ## Testing
 
-adacovex uses a native zero-dependency test framework (`Adacovex.Test_Support`) with 2633 tests across 30 categories. No external test framework ([AUnit](../glossary/ste100/identifiers.md#technical-name-aunit), and more) is required. Test results are written to `docs/test_result.md` in a parseable Markdown table format.
+adacovex uses a native zero-dependency test framework (`Adacovex.Test_Support`) with 2636 tests across 30 categories. No external test framework ([AUnit](../glossary/ste100/identifiers.md#technical-name-aunit), and more) is required. Test results are written to `docs/test_result.md` in a parseable Markdown table format.
 
 ## Complexity check
 
