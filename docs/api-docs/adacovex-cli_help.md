@@ -36,6 +36,16 @@ Group_More);
 
 ## Functions
 
+### function Canonical_Of (Flag : Standard.String) return Standard.String
+
+> The canonical option an alias stands for. A canonical option, and an option the table does not know, returns "". The man page renders each alias immediately after the option it aliases, so a reader who typed the short spelling meets it beside the canonical line. The order rule is stated on `docs/usage/cli-reference.md` as well, so a later option table change keeps it.
+
+| Parameter | Description |
+|-----------|-------------|
+| `Flag` | Option name without its leading dashes. |
+
+**Returns:** The canonical option name, or "" when Flag is canonical.
+
 ### function Describe (Flag : Standard.String) return Standard.String
 
 > The description of one option: its effect, its default, and the option it pairs with. Empty when the table does not know the option.

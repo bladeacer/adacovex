@@ -278,6 +278,33 @@ package body Adacovex.Cli_Help is
       return Desc_Extra (Flag);
    end Describe;
 
+   function Canonical_Of (Flag : String) return String is
+   begin
+      if Flag = "workers" then
+         return "serve-workers";
+      elsif Flag = "svg-path" then
+         return "emit-svg";
+      elsif Flag = "emit-md" or else Flag = "md-path" then
+         return "emit-markdown";
+      elsif Flag = "diff" or else Flag = "base" then
+         return "compare-base";
+      elsif Flag = "delta" then
+         return "coverage-delta";
+      elsif Flag = "spark" then
+         return "require-spark";
+      elsif Flag = "docstrs" then
+         return "require-docstrings";
+      elsif Flag = "tests" then
+         return "require-tests";
+      elsif Flag = "timezone" then
+         return "tz";
+      elsif Flag = "strict" then
+         return "relaxed";
+      else
+         return "";
+      end if;
+   end Canonical_Of;
+
    --  The heading of one group, with its trailing colon.
    --  @param G  Option group.
    --  @return Heading text, for example "Assess:".

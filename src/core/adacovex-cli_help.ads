@@ -53,4 +53,14 @@ package Adacovex.Cli_Help is
    --  @return Description text, or "" for an unknown option.
    function Describe (Flag : String) return String;
 
+   --  The canonical option an alias stands for. A canonical option, and an
+   --  option the table does not know, returns "". The man page renders each
+   --  alias immediately after the option it aliases, so a reader who typed
+   --  the short spelling meets it beside the canonical line. The order rule
+   --  is stated on `docs/usage/cli-reference.md` as well, so a later option
+   --  table change keeps it.
+   --  @param Flag  Option name without its leading dashes.
+   --  @return The canonical option name, or "" when Flag is canonical.
+   function Canonical_Of (Flag : String) return String;
+
 end Adacovex.Cli_Help;
