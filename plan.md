@@ -34,8 +34,8 @@ it in.
 v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
 version spec, SBOM), and its changelog is
 [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work
-in progress carries R12.1-R12.4: 2633/2633 native tests across 30 categories,
-239 CLI e2e checks, 328 prove-e2e checks over 21 committed fixture projects,
+in progress carries R12.1-R12.5: 2636/2636 native tests across 30 categories,
+239 CLI e2e checks, 334 prove-e2e checks over 21 committed fixture projects,
 271 tools tests, and 1060 VCs at Gold.
 
 The debt register holds one open row (D17, configuration keys the flags have
@@ -197,11 +197,11 @@ set.
 block without a copy step.
 
 **Work:**
-- [ ] Extend `--diagnostics` with `md` and `jsonl`. Plain `json` stays the
+- [x] Extend `--diagnostics` with `md` and `jsonl`. Plain `json` stays the
   pretty-printed array, and `jsonl` is one object per line.
-- [ ] Give each format the same fields: check kind, file, line, column, message,
+- [x] Give each format the same fields: check kind, file, line, column, message,
   counterexample, fix hint, and category.
-- [ ] Document the schema on `docs/usage/prove-diagnostics.md`, with one example
+- [x] Document the schema on `docs/usage/prove-diagnostics.md`, with one example
   per format, and add the flag value to `--help`, the man page, and completion.
 
 **Tests:** a prove-e2e check per format over one broken fixture, and a schema

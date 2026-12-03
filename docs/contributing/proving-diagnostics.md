@@ -13,6 +13,8 @@ to change. The contract rules are on
 |------|-------------|--------|----------------|
 | Concise text | default | One framed block, notices and repeats dropped | Compiler-style block after the replay |
 | Concise JSON | `--diagnostics=json` | One framed block, notices and repeats dropped | One JSON object after the replay |
+| Concise Markdown | `--diagnostics=md` | One framed block, notices and repeats dropped | A Markdown table after the replay |
+| Concise JSON Lines | `--diagnostics=jsonl` | One framed block, notices and repeats dropped | One self-contained JSON object per finding line |
 | Verbose | `--verbose` | Raw prover stream, live | None |
 | Quiet | `--quiet` (already the default) | Concise replay with the default suppression set | Compiler-style block |
 | Custom quiet | `--suppress-warnings=SETS` | Concise replay with the named suppression sets | Compiler-style block |
@@ -153,9 +155,35 @@ replay. A script reads it without parsing prose:
 ```
 
 The object carries the prover identity and the unproved total. Each finding
-has its location, parsed file, line and column, kind, solver, counterexample,
-flow and budget flags, call-site count, source excerpt, and fix hint.
-The JSON is one line, so `grep '^{"'` selects it from a run log.
+has its location, parsed file, line and column, kind, category, message,
+solver, counterexample, flow and budget flags, call-site count, source
+excerpt, and fix hint. The JSON is one line, so `grep '^{"'` selects it from
+a run log.
+
+`--diagnostics=jsonl` prints one such object per line, with the prover
+identity and the unproved total repeated on every line so each line is
+self-contained:
+
+```json
+{"prover":"alr:16.1.0","unproved": 1,"location":"prove_diag_index_broken.adb:7:17","file":"prove_diag_index_broken.adb","line": 7,"column": 17,"kind":"array index check","category":"proof","message":"array index check might fail","solver":"CVC5","counterexample":"when I = 1 and T = (2 => 2)","flow":false,"budget":false,"call_sites": 1,"source":"          return T (I);","fix":"state the bound as a subtype constraint or a precondition, so the check follows from the contracts"}
+```
+
+`--diagnostics=md` prints a section a report can embed. The table columns are
+the same fields, in the same order:
+
+```markdown
+### Proof findings
+
+**1 unproved check(s)** (prover alr:16.1.0)
+
+| File | Line | Column | Check | Category | Message | Counterexample | Fix |
+|------|------|--------|-------|----------|---------|----------------|-----|
+| `prove_diag_index_broken.adb` | 7 | 17 | array index check | proof | array index check might fail | when I = 1 and T = (2 => 2) | state the bound as a subtype constraint or a precondition, so the check follows from the contracts |
+```
+
+The category is `proof`, `flow`, or `budget`. The message states the outcome
+in one sentence: `<kind> might fail` for a proof check, the kind itself for a
+flow finding, and `<kind> (the provers gave up)` for a budget finding.
 
 ## What each finding asks you to change
 

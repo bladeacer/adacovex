@@ -268,7 +268,7 @@ Vendored dependencies then participate in the proof without their sources being 
 | `--suppress-warnings=SETS` | on | Hide GNATprove info messages whose tags match the comma-separated suppression-set names (for example `--suppress-warnings=unrolling-inlining,xyz`). A set name `S` suppresses blocks tagged `[info-S]` (or bare `[S]`). The reserved name `all` suppresses every tagged notice, so `--suppress-warnings=all` needs no tag list. `--verbose` always shows every message |
 | `--coverage` | on | Print the proof-coverage summary line after a successful run. It reports statement, subprogram, and VC coverage, and it wins over a config file that sets `[prove] coverage = false` |
 | `--no-coverage` | off | Hide the proof-coverage summary line, for every run shape. `[prove] coverage = false` in the global config file gives the same result without a flag |
-| `--diagnostics=text\|json` | `text` | Shape of the finding detail after the replay. `text` prints the compiler-style block; `json` prints the same facts as one JSON object |
+| `--diagnostics=text\|json\|md\|jsonl` | `text` | Shape of the finding detail after the replay. `text` prints the compiler-style block, `json` one JSON object, `md` a Markdown table, and `jsonl` one JSON object per finding line. Every non-text shape carries the same fields |
 
 A local `prove` run is quiet by default. It captures the gnatprove output
 and replays it once the run finishes. The replay keeps every actionable
@@ -306,8 +306,9 @@ breaking input is a budget finding. `--counterexamples=off` skips the
 search and reports the verdict alone. The solver is the prover set the
 gnatprove summary attributes to the check's category; gnatprove 16.1
 records solvers per summary row, not per SARIF result. `--diagnostics=json`
-prints the same facts as one object. `--verbose` streams the raw prover
-output live without a block, and CI passes it. Shapes and mode rules:
+prints the same facts as one object, `md` as a Markdown table, and `jsonl` as
+one object per finding line. `--verbose` streams the raw prover output live
+without a block, and CI passes it. Shapes and mode rules:
 [Reading a prove failure](../contributing/proving-diagnostics.md).
 
 The concise replay is coloured by severity: errors red, warnings yellow,

@@ -7,6 +7,39 @@ Each finding appears in a [diagnostics block](../glossary/ste100/proof-terms.md#
 This page shows that block for every check kind the tool classifies, generated from the fixture projects, so it cannot drift from the output.
 The contract rules are on [Proving and writing proofs](../contributing/proving.md), and the fix for each check kind is on [Reading a prove failure](../contributing/proving-diagnostics.md).
 
+## Finding formats
+
+`--diagnostics` selects the shape of the finding detail.
+`text` is the default block the rest of this page shows.
+`json` prints one object with a findings array, `jsonl` prints one object per finding line, and `md` prints a Markdown table.
+Every non-text shape carries the same fields: `file`, `line`, `column`, `kind`, `category`, `message`, `counterexample`, and `fix`.
+The category is `proof`, `flow`, or `budget`.
+The message states the outcome in one sentence, and the fix names the change that removes the check.
+
+One JSON object:
+
+```json
+{"prover":"alr:16.1.0","unproved": 1,"findings":[{"location":"prove_diag_index_broken.adb:7:17","file":"prove_diag_index_broken.adb","line": 7,"column": 17,"kind":"array index check","category":"proof","message":"array index check might fail","solver":"CVC5","counterexample":"when I = 1 and T = (2 => 2)","flow":false,"budget":false,"call_sites": 1,"source":"          return T (I);","fix":"state the bound as a subtype constraint or a precondition, so the check follows from the contracts"}]}
+```
+
+One JSON object per line:
+
+```json
+{"prover":"alr:16.1.0","unproved": 1,"location":"prove_diag_index_broken.adb:7:17","file":"prove_diag_index_broken.adb","line": 7,"column": 17,"kind":"array index check","category":"proof","message":"array index check might fail","solver":"CVC5","counterexample":"when I = 1 and T = (2 => 2)","flow":false,"budget":false,"call_sites": 1,"source":"          return T (I);","fix":"state the bound as a subtype constraint or a precondition, so the check follows from the contracts"}
+```
+
+A Markdown block:
+
+```markdown
+### Proof findings
+
+**1 unproved check(s)** (prover alr:16.1.0)
+
+| File | Line | Column | Check | Category | Message | Counterexample | Fix |
+|------|------|--------|-------|----------|---------|----------------|-----|
+| `prove_diag_index_broken.adb` | 7 | 17 | array index check | proof | array index check might fail | when I = 1 and T = (2 => 2) | state the bound as a subtype constraint or a precondition, so the check follows from the contracts |
+```
+
 ## What this page covers
 
 The examples target the Ada 2012 / SPARK 2014 contract specification.
