@@ -106,7 +106,7 @@ steps:
 | `prove-suppress-warnings` | `''` | Comma-separated GNATprove info tags to suppress from prove output (for example `unrolling-inlining,xyz`); a tag `S` suppresses blocks tagged `[info-S]` (or `[S]`). `--verbose` wins |
 | `coverage` | `false` | Force the proof-coverage summary after `prove`, overriding a config file that sets `[prove] coverage = false`; the summary is on by default |
 | `no-coverage` | `false` | Hide the proof-coverage summary after `prove` (the summary is on by default) |
-| `diagnostics` | `''` | Shape of the prove finding detail: `text` (default) or `json` (`--diagnostics`); a JSON run prints the same facts as one object |
+| `diagnostics` | `''` | Shape of the prove finding detail: `text` (default), `json`, `md`, or `jsonl` (`--diagnostics`); `json` prints one object, `md` a table, and `jsonl` one object per finding line, all with the same fields |
 | `fail-on` | `''` | CI policy gate over comma-separated dimensions `spark=LVL`, `docstrings=PCT`, `proof=PCT`, `tests=N`, `coverage=PCT`; a bare dimension reuses its `require-*` threshold (`--fail-on`) |
 
 ### Project configuration

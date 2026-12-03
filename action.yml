@@ -245,7 +245,7 @@ inputs:
     required: false
     default: 'false'
   diagnostics:
-    description: 'Shape of the prove finding detail: text (default) or json (--diagnostics).  A JSON run prints the same facts as one object.'
+    description: 'Shape of the prove finding detail: text (default), json, md, or jsonl (--diagnostics).  json prints one object, md a table, and jsonl one object per finding line; all carry the same fields.'
     required: false
     default: ''
   fail-on:
