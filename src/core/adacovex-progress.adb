@@ -1,5 +1,6 @@
 with Ada.Environment_Variables;
 with Ada.Text_IO;
+with Adacovex.Ansi;
 with System.CRTL;
 
 package body Adacovex.Progress is
@@ -28,12 +29,14 @@ package body Adacovex.Progress is
 
    function Allowed
      (No_Progress  : Boolean;
+      Plain_Output : Boolean;
       CI_Set       : Boolean;
       No_Color_Set : Boolean;
       Is_Terminal  : Boolean) return Boolean is
    begin
       return
         not No_Progress
+        and then not Plain_Output
         and then not CI_Set
         and then not No_Color_Set
         and then Is_Terminal;
@@ -61,7 +64,7 @@ package body Adacovex.Progress is
    --  warning for the env-var reads here, matching Adacovex.Ansi.Init.
    pragma Warnings (Off, "no Global contract available");
 
-   procedure Init (No_Progress : Boolean) is
+   procedure Init (No_Progress : Boolean; Plain_Output : Boolean := False) is
       Columns : Natural := 80;
    begin
       if Ada.Environment_Variables.Exists ("COLUMNS") then
@@ -78,6 +81,7 @@ package body Adacovex.Progress is
       Enabled :=
         Allowed
           (No_Progress,
+           Plain_Output,
            Ada.Environment_Variables.Exists ("CI"),
            Ada.Environment_Variables.Exists ("NO_COLOR"),
            Is_Terminal);
@@ -129,11 +133,24 @@ package body Adacovex.Progress is
    end Render;
 
    procedure Draw (Done, Total : Natural; Label : String) is
-      Line : constant String := Render (Done, Total, Label, Cfg_Width);
-      Pad  : String (1 .. Max_Line - Line'Length) := (others => ' ');
+      Line      : constant String := Render (Done, Total, Label, Cfg_Width);
+      --  The filled cells sit between the opening bracket and the rest of
+      --  the line. Colour wraps exactly that run, so the glyphs a reader
+      --  copies stay ASCII and the padding stays measured on the visible
+      --  text (the escape sequence takes no column).
+      Filled_Ct : constant Natural := Filled (Done, Total, Cfg_Width);
+      Pad       : String (1 .. Max_Line - Line'Length) := (others => ' ');
+      First     : constant Positive := Line'First;
    begin
       if Enabled then
-         Put (ASCII.CR & Line & Pad);
+         Put (ASCII.CR & Line (First .. First));
+         if Filled_Ct > 0 then
+            Put (Adacovex.Ansi.Green (Line (First + 1 .. First + Filled_Ct)));
+            Put (Line (First + Filled_Ct + 1 .. Line'Last));
+         else
+            Put (Line (First + 1 .. Line'Last));
+         end if;
+         Put (Pad);
          Line_Open := True;
       else
          Put_Line (Line);
