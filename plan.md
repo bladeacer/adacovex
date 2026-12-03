@@ -29,14 +29,14 @@ it in.
 | v1.84.0 | planned | Packaging and third-party credit | R18 |
 | v1.85.0 | planned | Release readiness before `v2.0.0` | R19 |
 
-## Status (2026-11-30)
+## Status (2026-12-03)
 
 v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
 version spec, SBOM), and its changelog is
-[`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The tree carries
-2627/2627 native tests across 30 categories, 234 CLI e2e checks, 327
-prove-e2e checks over 21 committed fixture projects, 271 tools tests, and 1060
-VCs at Gold.
+[`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work
+in progress carries R12.1-R12.4: 2633/2633 native tests across 30 categories,
+239 CLI e2e checks, 328 prove-e2e checks over 21 committed fixture projects,
+271 tools tests, and 1060 VCs at Gold.
 
 The debt register holds one open row (D17, configuration keys the flags have
 yet to gain), and `docs/stats/` records the 1.77.0 session at load 3.28.
@@ -179,11 +179,11 @@ input; a CLI e2e check on the banner lines.
 tools that have a manual page.
 
 **Work:**
-- [ ] Render an alias entry immediately after its canonical option, so
+- [x] Render an alias entry immediately after its canonical option, so
   `--workers` follows `--serve-workers` and `--timezone` follows `--tz`.
-- [ ] Drop `alr(1)` and `gnatprove(1)` from SEE ALSO, because neither ships a man
+- [x] Drop `alr(1)` and `gnatprove(1)` from SEE ALSO, because neither ships a man
   page. Point at `adacovex help prove` and `adacovex status` instead.
-- [ ] State the ordering rule in `docs/usage/cli-reference.md` and in the man
+- [x] State the ordering rule in `docs/usage/cli-reference.md` and in the man
   renderer docstring, so a later option table change keeps it.
 
 **Tests:** extend the man renderer tests to assert adjacency and the SEE ALSO

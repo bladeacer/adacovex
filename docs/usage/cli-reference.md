@@ -52,7 +52,9 @@ the footer. The topics are `prove`, `serve`, `status`, `sbom`, `complexity`,
 
 The [man page](../glossary/ste100/tooling-terms.md#technical-name-man-page) carries the full reference: every option states its own
 effect, its default, and the flag it pairs with, so an offline reader never
-needs to return to `--help`.
+needs to return to `--help`. An alias follows the option it aliases
+(`--workers` after `--serve-workers`), and SEE ALSO names only tools with a
+manual page, pointing at `adacovex help prove` and `adacovex status`.
 
 An unknown topic names itself, suggests the nearest known topic or flag, and
 lists the valid topics before the usage summary. A mistyped flag gets the same
