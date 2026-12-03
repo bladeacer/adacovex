@@ -22,7 +22,8 @@ import tempfile
 from pathlib import Path
 
 from cli_support import BIN, Results
-from checks_basic import (check_completion, check_help, check_progress,
+from checks_basic import (check_completion, check_help,
+                          check_paths_and_rhythm, check_progress,
                           check_rejections, check_tier_tokens, check_version)
 from checks_config import (check_cache, check_complexity, check_config_files,
                            check_config_prove, check_init,
@@ -41,6 +42,7 @@ CHECKS = [
     ("help", lambda r, tmp: check_help(r)),
     ("completion", lambda r, tmp: check_completion(r)),
     ("progress", lambda r, tmp: check_progress(r)),
+    ("paths and rhythm", check_paths_and_rhythm),
     ("rejections", lambda r, tmp: check_rejections(r)),
     ("tier tokens", check_tier_tokens),
     ("SBOM shapes", check_sbom_shapes),

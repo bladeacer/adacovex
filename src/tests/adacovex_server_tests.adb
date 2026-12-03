@@ -273,7 +273,16 @@ package body Adacovex_Server_Tests is
       declare
          Payload : constant String :=
            Render_Info_JSON
-             ("/opt/prj", "all", "1.62.0", 8080, 4, Counts, 3, 1, 42);
+             ("/opt/prj",
+              "../prj",
+              "all",
+              "1.62.0",
+              8080,
+              4,
+              Counts,
+              3,
+              1,
+              42);
       begin
          R.Check
            (Payload'Length > 0
@@ -290,6 +299,11 @@ package body Adacovex_Server_Tests is
               (Payload, J ("target") & ": " & J ("/opt/prj"))
             > 0,
             "the payload carries the audited target");
+         R.Check
+           (Ada.Strings.Fixed.Index
+              (Payload, J ("target_input") & ": " & J ("../prj"))
+            > 0,
+            "the payload carries the target as the caller typed it");
          R.Check
            (Ada.Strings.Fixed.Index
               (Payload, J ("standard") & ": " & J ("all"))
@@ -334,7 +348,16 @@ package body Adacovex_Server_Tests is
       declare
          Quoted : constant String :=
            Render_Info_JSON
-             ("/opt/a""b", "do178c", "1.62.0", 8080, 4, Counts, 0, 0, 0);
+             ("/opt/a""b",
+              "/opt/a""b",
+              "do178c",
+              "1.62.0",
+              8080,
+              4,
+              Counts,
+              0,
+              0,
+              0);
       begin
          R.Check
            (Ada.Strings.Fixed.Index

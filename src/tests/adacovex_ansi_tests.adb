@@ -363,19 +363,22 @@ package body Adacovex_ANSI_Tests is
          "a finished run fills the bar");
 
       R.Check
-        (not Adacovex.Progress.Allowed (True, False, False, True),
+        (not Adacovex.Progress.Allowed (True, False, False, False, True),
          "--no-progress never animates");
       R.Check
-        (not Adacovex.Progress.Allowed (False, True, False, True),
+        (not Adacovex.Progress.Allowed (False, True, False, False, True),
+         "--verbose keeps one line per phase");
+      R.Check
+        (not Adacovex.Progress.Allowed (False, False, True, False, True),
          "CI never animates");
       R.Check
-        (not Adacovex.Progress.Allowed (False, False, True, True),
+        (not Adacovex.Progress.Allowed (False, False, False, True, True),
          "NO_COLOR never animates");
       R.Check
-        (not Adacovex.Progress.Allowed (False, False, False, False),
+        (not Adacovex.Progress.Allowed (False, False, False, False, False),
          "a redirected stream never animates");
       R.Check
-        (Adacovex.Progress.Allowed (False, False, False, True),
+        (Adacovex.Progress.Allowed (False, False, False, False, True),
          "a plain terminal animates");
    end Run;
 

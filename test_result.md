@@ -13,7 +13,7 @@
   | IR synthesis                             |  42 |  0 | PASS     |
   | Man page renderer                        |  128 |  0 | PASS     |
   | VCS support                              |  37 |  0 | PASS     |
-  | Server routing                           |  183 |  0 | PASS     |
+  | Server routing                           |  184 |  0 | PASS     |
   | Proof patches                            |  35 |  0 | PASS     |
   | Timezone + ANSI                          |  73 |  0 | PASS     |
   | Complexity check                         |  28 |  0 | PASS     |
@@ -22,7 +22,7 @@
   | Diff reports                             |  36 |  0 | PASS     |
   | Prove runner                             |  120 |  0 | PASS     |
   | SPARK coverage                           |  18 |  0 | PASS     |
-  | ANSI terminal report                     |  48 |  0 | PASS     |
+  | ANSI terminal report                     |  49 |  0 | PASS     |
   | CPU and jobs                             |  24 |  0 | PASS     |
   | HLR/LLR parsing                          |  33 |  0 | PASS     |
   | Completion scripts                       |  24 |  0 | PASS     |
@@ -32,4 +32,4 @@
   | Test support                             |  19 |  0 | PASS     |
   |-----------------------------------------|--------|-------|----------|
 
-  Passed: 2627  Failed: 0  Skipped: 0
+  Passed: 2629  Failed: 0  Skipped: 0

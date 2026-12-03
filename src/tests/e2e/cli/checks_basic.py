@@ -171,3 +171,29 @@ def check_progress(r: Results) -> None:
                 "--no-progress keeps the output free of carriage returns")
         r.check(quiet.stdout.count("] 1/") == 1,
                 "--no-progress starts the bar at phase 1 once")
+
+def check_paths_and_rhythm(r: Results, tmp: Path) -> None:
+    """One resolved path in the banner, and each phase groups its own detail."""
+    root = tmp / "rhythm" / "project"
+    write_documented_project(root, 2)
+    typed = str(root / ".." / "project")
+    proc = run(["--target", typed, "--no-svg", "--no-sbom", "--verbose"])
+    lines = proc.stdout.splitlines()
+    #  Strip any SGR sequence first: colour is off only when the environment
+    #  says so, and a harness may leave TERM set.
+    banner = re.sub(r"\x1b\[[0-9;]*m", "", lines[0]) if lines else ""
+    r.check(banner.startswith("adacovex v") and ".." not in banner
+            and banner.endswith(str(root)),
+            "the banner names the target in one resolved spelling")
+    r.check(f"given as: {typed}" in proc.stdout,
+            "the banner keeps the spelling the caller typed")
+    r.check("\r" not in proc.stdout,
+            "--verbose keeps one line per phase")
+    phases = [line for line in lines
+              if re.match(r"^\[.*\] \d+/\d+ \S+$", line)]
+    labels = [line.rsplit(" ", 1)[-1] for line in phases]
+    r.check("scan" in labels and "render" in labels,
+            "the phase labels start at scan and end at render")
+    r.check(all(f"  {key}:" in proc.stderr
+                for key in ("manifest", "result cache", "scope")),
+            "--verbose groups the scan detail under the scan phase")
