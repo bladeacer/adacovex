@@ -171,7 +171,7 @@ criteria. They are off by default. When set, the assessment fails loudly
 target does not meet the required level:
 
 ```bash
-adacovex --target=. --spark=Gold --docstrs=100 --require-tests=2627 -r 100
+adacovex --target=. --spark=Gold --docstrs=100 --require-tests=2629 -r 100
 ```
 
 - `require-spark` (alias `--spark`) compares the honest assessed [SPARK level](../glossary/ste100/proof-terms.md#technical-name-spark-level)
@@ -206,7 +206,7 @@ The [ANSI](../glossary/ste100/identifiers.md#technical-name-ansi) report shows a
 
 ### `--verbose`
 
-Print pipeline step diagnostics to stderr.
+Print pipeline step diagnostics to stderr, grouped under their phase, and one progress line per phase.
 
 ### `--help` and contextual `help`
 

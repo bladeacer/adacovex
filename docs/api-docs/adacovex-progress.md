@@ -10,9 +10,11 @@ This unit shows how far the run has got in one line:
     [####------] 3/8 compliance
 
 A terminal redraws that line in place. A pipe, a CI log, and a run with
-``--no-progress``, ``CI``, or ``NO_COLOR`` instead print one line per phase,
-so a captured log stays readable and diffable. The glyphs are ASCII in
-every case, so a screen reader and a plain text file read the same text.
+``--no-progress``, ``--verbose``, ``CI``, or ``NO_COLOR`` instead print one line
+per phase, so a captured log stays readable and diffable. The glyphs are
+ASCII in every case, so a screen reader and a plain text file read the
+same text. Colour decorates the filled cells only, and a run that opted
+out of colour prints the bar unchanged.
 
 SPARK split: the width clamp and the fill arithmetic are proved
 (``SPARK_Mode On``). The writer reads the terminal state and writes to
@@ -24,7 +26,7 @@ HLR-PROGRESS: Terminal progress display
 
 ## Functions
 
-### function Allowed (No_Progress : Standard.Boolean; CI_Set : Standard.Boolean; No_Color_Set : Standard.Boolean; Is_Terminal : Standard.Boolean) return Standard.Boolean `[Post]` `[Global]` `[SPARK]`
+### function Allowed (No_Progress : Standard.Boolean; Plain_Output : Standard.Boolean; CI_Set : Standard.Boolean; No_Color_Set : Standard.Boolean; Is_Terminal : Standard.Boolean) return Standard.Boolean `[Post]` `[Global]` `[SPARK]`
 
 > Decide whether a bar may animate for a run. This is the pure, testable core of Init; it never touches the environment.
 
@@ -34,6 +36,7 @@ HLR-PROGRESS: Terminal progress display
 | `Is_Terminal` | True when standard output is a terminal. |
 | `No_Color_Set` | True when NO_COLOR is present. |
 | `No_Progress` | True when --no-progress is given. |
+| `Plain_Output` | True when --verbose asks for one line per phase. |
 
 **Returns:** True when the bar may redraw in place.
 
@@ -88,10 +91,11 @@ HLR-PROGRESS: Terminal progress display
 
 > End the progress line, so the summary starts on its own line. Does nothing when no bar was drawn.
 
-### procedure Init (No_Progress : Standard.Boolean)
+### procedure Init (No_Progress : Standard.Boolean; Plain_Output : Standard.Boolean)
 
-> Resolve progress support once from the environment and the terminal: enabled unless --no-progress, `CI`, or `NO_COLOR` is set, or standard output is not a terminal. Idempotent.
+> Resolve progress support once from the environment and the terminal: enabled unless --no-progress, --verbose, `CI`, or `NO_COLOR` is set, or standard output is not a terminal. Idempotent.
 
 | Parameter | Description |
 |-----------|-------------|
 | `No_Progress` | True when --no-progress is given. |
+| `Plain_Output` | True when --verbose asks for one line per phase. |

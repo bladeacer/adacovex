@@ -131,6 +131,7 @@ script or a hook can poll the state of a live dashboard:
 {
   "version": "<version>",
   "target": "/path/to/project",
+  "target_input": "../project",
   "standard": "all",
   "port": 8080,
   "workers": 4,
@@ -154,7 +155,8 @@ request that asked for it: every worker task updates the shared store.
 | Field | Meaning |
 |-------|---------|
 | `version` | Bundled version of the serving binary |
-| `target` | Audited project path |
+| `target` | Audited project path, resolved to one absolute spelling |
+| `target_input` | The target as the caller typed it (equal to `target` when the spellings match) |
 | `standard` | `do178c` \| `iso26262` \| `iec62304` \| `all` |
 | `port` / `workers` | Bound port and task-pool size of this server |
 | `uptime_seconds` | Seconds since the server started |

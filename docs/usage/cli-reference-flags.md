@@ -16,6 +16,12 @@ home directory first; the shell never expands a tilde inside `--target=...`
 The path roots source scanning, manifest detection, SVG badge output, and
 patch file resolution. Default: the current working directory.
 
+adacovex resolves the target once: it folds `.` and `..` segments and a
+trailing separator, then prints that one spelling in the banner, the manifest
+line, the proof-tree line, and the SBOM line. When the spelling you typed
+differs, the banner adds a dim `given as: ...` line, and `/api/info` reports
+the typed form as `target_input` beside the resolved `target`.
+
 ### `--manifest=PATH`
 
 Shorthand: `-m PATH`. Override the project manifest file. Auto-detected from

@@ -105,6 +105,39 @@ otherwise the platform data root) and refreshes it with `mandb` or
 local client, either as a [tealdeer](../glossary/ste100/identifiers.md#technical-name-tealdeer) custom page or as a page in a base
 client's cache pages tree.
 
+## Progress reporting
+
+`Adacovex.Progress` draws one line per phase: `[####------] 3/8 compliance`.
+The glyphs are ASCII in every case, so a pipe, a screen reader, and a plain
+log file read the same text. A terminal redraws the line in place, and each
+redraw pads to the full line width, so a shorter line never leaves a stale
+tail.
+
+A pipe, `CI`, `NO_COLOR`, `--no-progress`, or `--verbose` prints one line per
+phase instead, so a captured log stays readable and diffable. The bar width
+comes from `COLUMNS` (default 80, clamped to 40..120), and the filled cells
+are coloured through `Adacovex.Ansi` when the run allows colour. Colour is
+decoration: the glyphs carry the information.
+
+**The x/y source.** gnatprove reports `Phase N of M`, not a unit count. The
+spike for R12.1 compared two routes: run gnatprove once per unit (`-u`), which
+gives a true unit count, or keep its phase bar. The per-unit route was
+rejected with the measured floor: on `src/tests/projects/action-project-config`
+a single one-unit gnatprove run at `--level=1 -j1` takes 1083 ms for four
+checks, and `../Ada_CRDT` carries 84 Ada source files, so a per-unit loop
+would pay about 91 s of toolchain start-up on one core before the proof work
+begins. The fixture is already the smallest possible unit, so that figure is
+a floor, not an estimate of solver time.
+
+The prove run instead streams gnatprove's combined output through a pipe,
+copies it byte for byte into the capture file, and renders `Phase N of M` as
+`N/M prove`; the per-unit result cache still reports its `N/M unit(s) hit`
+split. A true unit bar waits until gnatprove's stream exposes units.
+
+The assessment totals are dynamic: only the SVG, Markdown, SBOM, and server
+phases the run will actually reach are counted, so the bar never stops short
+of its own total.
+
 ## Swapping the GNAT compiler (LLVM backend)
 
 adacovex and Alire both default to the GCC-based **GNAT** (`gnat_native`)

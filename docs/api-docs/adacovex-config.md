@@ -13,12 +13,14 @@ HLR-CLI: CLI argument parsing
 
 ```ada
 type CLI_Config is record
-Target_Path     : String (1 .. Types.Max_Path);
-Target_Len      : Natural := 0;
-Manifest_Path   : String (1 .. Types.Max_Path);
-Manifest_Len    : Natural := 0;
-DAL_Target      : Types.DAL_Level := Types.DAL_C;
-Standard_Target : Types.Compliance_Standard := Types.DO_178C;
+Target_Path : String (1 .. Types.Max_Path);
+Target_Len  : Natural := 0;
+Target_Input     : String (1 .. Types.Max_Path);
+Target_Input_Len : Natural := 0;
+Manifest_Path    : String (1 .. Types.Max_Path);
+Manifest_Len     : Natural := 0;
+DAL_Target       : Types.DAL_Level := Types.DAL_C;
+Standard_Target  : Types.Compliance_Standard := Types.DO_178C;
 Standard_All : Boolean := False;
 Standard_Explicit : Boolean := False;
 Serve_Mode        : Boolean := False;

@@ -42,8 +42,10 @@ scan, proof, test, and render run draws a bar such as
 ends. A prove run draws gnatprove's own `Phase N of M` as `N/M prove` while
 the prover works.
 
-A pipe, a CI log, `CI`, `NO_COLOR`, or this flag prints the same phases as
-plain lines, one per line. The glyphs are ASCII in every case.
+A pipe, a CI log, `CI`, `NO_COLOR`, `--verbose`, or this flag prints the same
+phases as plain lines, one per line. The glyphs are ASCII in every case.
+On a terminal that takes colour, the filled cells are coloured and the rest
+stays plain, so no meaning depends on the colour.
 
 ### `--emit-metrics=PATH`
 

@@ -138,6 +138,7 @@ Spark_OK        : Boolean := False;
 Spark_Totals    : Types.Implementation.Spark_Coverage_Totals;
 Spark_Groups    : Types.Implementation.Spark_Group_Vectors.Vector;
 Target_Path     : Ada.Strings.Unbounded.Unbounded_String;
+Target_Input    : Ada.Strings.Unbounded.Unbounded_String;
 Standard_Target : Types.Compliance_Standard := Types.DO_178C;
 Cache_Hits      : Natural := 0;
 Cache_Misses    : Natural := 0;
@@ -149,7 +150,7 @@ end record;
 
 ## Functions
 
-### function Render_Info_JSON (Target_Path : Standard.String; Standard_Label : Standard.String; Version_Text : Standard.String; Port : Standard.Positive; Workers : Standard.Positive; Counts : Adacovex.Server.HTTP.Runtime_Counts; Cache_Hits : Standard.Natural; Cache_Misses : Standard.Natural; Assessment_MS : Standard.Natural) return Standard.String `[Post]` `[Global]`
+### function Render_Info_JSON (Target_Path : Standard.String; Target_Input : Standard.String; Standard_Label : Standard.String; Version_Text : Standard.String; Port : Standard.Positive; Workers : Standard.Positive; Counts : Adacovex.Server.HTTP.Runtime_Counts; Cache_Hits : Standard.Natural; Cache_Misses : Standard.Natural; Assessment_MS : Standard.Natural) return Standard.String `[Post]` `[Global]`
 
 > Render the /api/info payload: the run metadata (bundled version, audited target, selected standard, port, worker count, result-cache counters, and assessment time) and the live counters (uptime, keep-alive connections, and the per-route response counts). NOTE: Render_Info_JSON is deliberately not SPARK_Mode On, like every other JSON renderer of Adacovex.Renderers.HTML. It assembles the server's runtime state with Unbounded_String concatenation, which is outside the proved surface of this package. Route and Route_Path are the proved surface here, and the native suite pins both.
 
@@ -161,7 +162,8 @@ end record;
 | `Counts` | Live counters snapshot. |
 | `Port` | Bound port of this server. |
 | `Standard_Label` | Selected standard slug, or "all". |
-| `Target_Path` | Audited project path. |
+| `Target_Input` | Target as the caller typed it. |
+| `Target_Path` | Audited project path, resolved. |
 | `Version_Text` | Bundled adacovex version. |
 | `Workers` | Worker count of this server. |
 

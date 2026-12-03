@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T13:57:37",
+    "timestamp": "2026-11-30T14:19:34",
     "tools": [
       {"vendor": "bladeacer", "name": "adacovex", "version": "1.77.0"}
     ],
@@ -194,7 +194,7 @@
       "type": "library",
       "bom-ref": "pkg:generic/cargo",
       "name": "cargo",
-      "version": "1.100.0",
+      "version": "1.100.1",
       "purl": "pkg:generic/cargo",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
@@ -293,7 +293,7 @@
       "type": "library",
       "bom-ref": "pkg:generic/perf",
       "name": "perf",
-      "version": "7.3.6-1",
+      "version": "7.3.7-1",
       "purl": "pkg:generic/perf",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
@@ -302,7 +302,7 @@
       "type": "library",
       "bom-ref": "pkg:generic/pnpm",
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.24.0",
       "purl": "pkg:generic/pnpm",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]

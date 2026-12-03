@@ -85,16 +85,16 @@ the scroll buffer. The style is a mix of ffmpeg's steady status line and
 pacman's calm, labelled progress.
 
 **Design:**
-- Add `Adacovex.Progress`, a renderer with no dependency and no terminal
+- [x] Add `Adacovex.Progress`, a renderer with no dependency and no terminal
   control beyond carriage return. It draws
   `[####------] 12/59 unit(s)  proof` in ASCII only, so a pipe, a screen
   reader, and a plain log file all read the same text.
-- Redraw in place only when stdout is a terminal. When stdout is not a
+- [x] Redraw in place only when stdout is a terminal. When stdout is not a
   terminal, or `CI`, `NO_COLOR`, `--quiet`, or `--verbose` is set, print one
   line per phase instead, so a log stays readable and diffable.
-- Keep the bar width from `COLUMNS` (default 80, clamped to 40..120) and pad
+- [x] Keep the bar width from `COLUMNS` (default 80, clamped to 40..120) and pad
   the redraw with spaces, so a shorter line never leaves a stale tail.
-- Colour the filled part with `Adacovex.Ansi`. The glyphs stay ASCII in every
+- [x] Colour the filled part with `Adacovex.Ansi`. The glyphs stay ASCII in every
   case; colour is decoration, never information.
 
 **Where it applies:** the assessment pipeline and the `sbom` pipeline. Each
@@ -102,30 +102,33 @@ phase draws one line (`[####------] 3/8 compliance`) with a dynamic total:
 only the SVG, Markdown, SBOM, and server phases the run will actually reach
 are counted.
 
-**Shipped shape:** `Adacovex.Progress` renders the bar, `--no-progress` and
-`[output] progress` turn it off, and a piped run prints one line per phase.
-The prove loop streams gnatprove's combined output through a pipe
-(`GNAT.Expect`), copies it byte for byte into the capture file, and draws
-`Phase N of M` as `N/M prove`; the replay, findings, and cache below are
-unchanged. A per-unit bar is still not shipped: gnatprove reports phases,
-not units, and one gnatprove run per unit would pay its startup each time.
+**Shipped shape:** `Adacovex.Progress` renders the bar, `--no-progress`,
+`--verbose`, and `[output] progress` turn it off, and a piped run prints one
+line per phase. The filled cells are coloured through `Adacovex.Ansi`, and
+the glyphs stay ASCII. The prove loop streams gnatprove's combined output
+through a pipe (`GNAT.Expect`), copies it byte for byte into the capture
+file, and draws `Phase N of M` as `N/M prove`; the replay, findings, and
+cache below are unchanged. A per-unit bar is still not shipped: gnatprove
+reports phases, not units, and the spike measured the per-unit route out.
 
 **The x/y source needs a spike first.** gnatprove reports `Phase N of M`, not
 a unit count, so live unit progress needs one of two routes:
-- run gnatprove once per unit (`-u`), which the per-unit cache already models
-  and which gives a true `x/y` at the cost of repeated startup; or
-- read `Phase N of M` for a phase bar now, and add the unit bar when
-  gnatprove's stream exposes units.
+- [ ] run gnatprove once per unit (`-u`), which the per-unit cache already models
+  and which gives a true `x/y` at the cost of repeated startup (rejected: the
+  measured start-up floor makes an 84-unit project pay about 91 s before it
+  proves anything); or
+- [x] read `Phase N of M` for a phase bar now, and add the unit bar when
+  gnatprove's stream exposes units (chosen; see the spike below).
 
 The spike measures both shapes on `../Ada_CRDT` and on a small fixture, then
 picks one. The answer is recorded in `docs/contributing/architecture-pipeline.md`
 and the plan's decision list.
 
 **Work:**
-- Unit `Adacovex.Progress` with contracts, plus tests for the width, the
+- [x] Unit `Adacovex.Progress` with contracts, plus tests for the width, the
   non-terminal fallback, and the padding.
-- Wire `prove`, the scan, and the SBOM walk to it.
-- One `--no-progress` escape hatch, wired through the config parser, the
+- [x] Wire `prove`, the scan, and the SBOM walk to it.
+- [x] One `--no-progress` escape hatch, wired through the config parser, the
   action input, the docs input table, and the configuration key table.
 
 **Tests:** native renderer tests; a CLI e2e check that a piped run has no
@@ -140,11 +143,11 @@ the ffmpeg tradition of "one banner, then status", and the pacman tradition of
 "a short label, then the detail".
 
 **Work:**
-- Keep the version banner, then one labelled line per phase (`scan`,
+- [x] Keep the version banner, then one labelled line per phase (`scan`,
   `proof`, `tests`, `compliance`, `render`), then the summary block.
-- Put the cache and option lines under the phase they belong to, not in one
+- [x] Put the cache and option lines under the phase they belong to, not in one
   flat list before the work starts.
-- Normalise the `filtered:` and `duplicates:` footers to one phrasing that
+- [x] Normalise the `filtered:` and `duplicates:` footers to one phrasing that
   states what was hidden and how to see it.
 
 **Tests:** snapshot tests for the banner and phase labels; `surface-parity`
@@ -158,12 +161,12 @@ keeps the usage block honest.
 never `/home/data/Desktop/projects/adacovex/../Ada_CRDT/alire.toml`.
 
 **Work:**
-- Resolve `..` segments and a trailing slash once, when the target is read,
+- [x] Resolve `..` segments and a trailing slash once, when the target is read,
   and print the resolved form in the manifest, project, proof-tree, and SBOM
   lines.
-- Keep the user's input in the option summary, so a reader can still see what
+- [x] Keep the user's input in the option summary, so a reader can still see what
   they typed.
-- Add the canonical form to the JSON API payload, beside the input form.
+- [x] Add the canonical form to the JSON API payload, beside the input form.
 
 **Tests:** path helper tests for `..`, a repeated separator, and a relative
 input; a CLI e2e check on the banner lines.
@@ -176,11 +179,11 @@ input; a CLI e2e check on the banner lines.
 tools that have a manual page.
 
 **Work:**
-- Render an alias entry immediately after its canonical option, so
+- [ ] Render an alias entry immediately after its canonical option, so
   `--workers` follows `--serve-workers` and `--timezone` follows `--tz`.
-- Drop `alr(1)` and `gnatprove(1)` from SEE ALSO, because neither ships a man
+- [ ] Drop `alr(1)` and `gnatprove(1)` from SEE ALSO, because neither ships a man
   page. Point at `adacovex help prove` and `adacovex status` instead.
-- State the ordering rule in `docs/usage/cli-reference.md` and in the man
+- [ ] State the ordering rule in `docs/usage/cli-reference.md` and in the man
   renderer docstring, so a later option table change keeps it.
 
 **Tests:** extend the man renderer tests to assert adjacency and the SEE ALSO
@@ -194,11 +197,11 @@ set.
 block without a copy step.
 
 **Work:**
-- Extend `--diagnostics` with `md` and `jsonl`. Plain `json` stays the
+- [ ] Extend `--diagnostics` with `md` and `jsonl`. Plain `json` stays the
   pretty-printed array, and `jsonl` is one object per line.
-- Give each format the same fields: check kind, file, line, column, message,
+- [ ] Give each format the same fields: check kind, file, line, column, message,
   counterexample, fix hint, and category.
-- Document the schema on `docs/usage/prove-diagnostics.md`, with one example
+- [ ] Document the schema on `docs/usage/prove-diagnostics.md`, with one example
   per format, and add the flag value to `--help`, the man page, and completion.
 
 **Tests:** a prove-e2e check per format over one broken fixture, and a schema
@@ -212,11 +215,11 @@ test that every field is present.
 fixes it, not only when a fixture happens to be covered.
 
 **Work:**
-- Audit `Fix_Hint` against the diagnostics matrix and add the missing kinds.
-- Print the counterexample in the diagnostics block whenever the prover
+- [ ] Audit `Fix_Hint` against the diagnostics matrix and add the missing kinds.
+- [ ] Print the counterexample in the diagnostics block whenever the prover
   supplies one, and say plainly when the run had no counterexample to search
   for (for example a flow error).
-- Cover the `../Ada_CRDT` dogfood run: the four warnings it prints today
+- [ ] Cover the `../Ada_CRDT` dogfood run: the four warnings it prints today
   (`Ctx` set but not used, statement has no effect, unreachable statement) each
   get a hint and an example, and each is classified instead of falling through
   to the generic message.
@@ -233,15 +236,15 @@ the manual, online or offline, shows the manual's own 404 page with a link
 home.
 
 **Work:**
-- Resolve every version ref from the published releases, version-sorted, in
+- [ ] Resolve every version ref from the published releases, version-sorted, in
   the action's download step and in `install.sh`; use an exact `vX.Y.Z` as
   given and never let `/releases/latest` order decide a floating ref.
   `install.sh` also takes `vMAJOR` / `vMAJOR.MINOR` and names the release
   asset correctly.
-- Move a floating release tag only forward in `release.yml`, so a maintenance
+- [ ] Move a floating release tag only forward in `release.yml`, so a maintenance
   release or a re-run cannot pull `latest`, `vMAJOR`, or `vMAJOR.MINOR` back
   to an older version.
-- Copy `docs/_extra/404.html` into the Sphinx build root through
+- [ ] Copy `docs/_extra/404.html` into the Sphinx build root through
   `html_extra_path`, bundle it, and return it with a 404 status for a missing
   `/docs/...` page. Its link cuts back to the manual root at any address
   depth.
@@ -262,14 +265,14 @@ page and that its home link points at `/docs/`; a native check that
 a path by hand.
 
 **Work:**
-- Add the strategies: latest major, latest minor, latest patch, and a pinned
+- [ ] Add the strategies: latest major, latest minor, latest patch, and a pinned
   version (`=x.y.z`). State the precedence: CLI flag, then project file, then
   global file, then the built-in default.
-- Cover gnatprove and the Ada dependency set first. Keep another language's
+- [ ] Cover gnatprove and the Ada dependency set first. Keep another language's
   ecosystem out of scope for now, and say so on the configuration page.
-- Pin the actual resolution in the run banner and the SBOM, so a report states
+- [ ] Pin the actual resolution in the run banner and the SBOM, so a report states
   the version that was used and the rule that chose it.
-- Record a request for calendar versioning and for an LTS channel as low
+- [ ] Record a request for calendar versioning and for an LTS channel as low
   priority, with no release assigned. Neither has a definition adacovex can
   check today.
 
@@ -283,11 +286,11 @@ path for an unknown strategy.
 **Goal:** A generated tree is skipped because git already says it is ignored.
 
 **Work:**
-- Read the target's `.gitignore` patterns when `--skip-dir` is not set, and
+- [ ] Read the target's `.gitignore` patterns when `--skip-dir` is not set, and
   apply them to the scan walk.
-- Add one opt-out (`--no-gitignore`) and one configuration key. The precedence
+- [ ] Add one opt-out (`--no-gitignore`) and one configuration key. The precedence
   is explicit `--skip-dir`, then `.gitignore`, then the built-in defaults.
-- Keep the system-tool scan on its own rule: a generated build tree is skipped
+- [ ] Keep the system-tool scan on its own rule: a generated build tree is skipped
   by the build-system predicate, whatever `.gitignore` says.
 
 **Tests:** fixture projects with a `.gitignore`; cache-key tests for a changed
@@ -300,9 +303,9 @@ ignore file; portability tests stay green.
 **Goal:** A new key, flag, or action input cannot land in one surface only.
 
 **Work:**
-- Extend `config-parity-check` to assert that a key with a CLI mirror also has
+- [ ] Extend `config-parity-check` to assert that a key with a CLI mirror also has
   an action input when the flag has one, and a row in the CI input table.
-- Close D17 where a key is cheap to add, and keep the rest on the documented
+- [ ] Close D17 where a key is cheap to add, and keep the rest on the documented
   reason list.
 
 **Tests:** extend the gate and its unit tests.
@@ -319,13 +322,13 @@ ignore file; portability tests stay green.
 wrote.
 
 **Work:**
-- Group the fixture projects under `src/tests/projects/contract-errors/` into
+- [ ] Group the fixture projects under `src/tests/projects/contract-errors/` into
   families: preconditions, postconditions, quantifiers, ghost code, arrays and
   access types, floating point, modular types, discriminants, and expression
   functions.
-- Give each family a README that states the contracts it covers and the checks
+- [ ] Give each family a README that states the contracts it covers and the checks
   it expects.
-- Generate variants programmatically from one template per family, so a new
+- [ ] Generate variants programmatically from one template per family, so a new
   kind costs a row, not a project.
 
 **Tests:** `prove_diagnostics.py` gains a family run; `test-layout-check` keeps
@@ -339,11 +342,11 @@ every fixture project complete.
 then proves again and reports whether the warning is gone.
 
 **Work:**
-- Fix `statement has no effect` and `this statement is never reached` only.
+- [ ] Fix `statement has no effect` and `this statement is never reached` only.
   Each fix is a source edit with a stated rationale, and nothing else changes.
-- Re-run the affected unit after the edit. A warning that survives is reported
+- [ ] Re-run the affected unit after the edit. A warning that survives is reported
   as not fixed, and the edit is rolled back unless `--keep-fix` is given.
-- Never fix a file the user did not opt into: the default report names the
+- [ ] Never fix a file the user did not opt into: the default report names the
   files and the exit code stays 1.
 
 **Tests:** a fixture pair per warning; an end-to-end check that the fix lands,
@@ -356,10 +359,10 @@ the warning disappears, and a second run is clean.
 **Goal:** Every way to enable a counterexample is documented with its output.
 
 **Work:**
-- Document `--counterexamples=on|off`, its cache-identity effect, and one
+- [ ] Document `--counterexamples=on|off`, its cache-identity effect, and one
   worked block per supported contract kind.
-- Add the page to the diagnostics coverage gate, so a removed example fails CI.
-- Audit the contextual help and the man page for the flag: one description,
+- [ ] Add the page to the diagnostics coverage gate, so a removed example fails CI.
+- [ ] Audit the contextual help and the man page for the flag: one description,
   one default, one related flag.
 
 **Tests:** `diagnostics-coverage-check` and `docs-coverage-check`.
@@ -376,13 +379,13 @@ the warning disappears, and a second run is clean.
 it, without copying another tool.
 
 **Work:**
-- Write the compatibility suite from published specifications and from the
+- [ ] Write the compatibility suite from published specifications and from the
   fixture projects, never from syft's source.
-- Add one fixture project per ecosystem: npm, Python, Cargo, Go, Composer,
+- [ ] Add one fixture project per ecosystem: npm, Python, Cargo, Go, Composer,
   Gem, Pub, Cran, Hackage, Opam, NuGet, Maven, and Swift.
-- Compare the generated SBOM with the expected component list, licence
+- [ ] Compare the generated SBOM with the expected component list, licence
   expression, scope, and PURL for each fixture.
-- Publish the support table on `docs/usage/sbom.md`, with the fixture that
+- [ ] Publish the support table on `docs/usage/sbom.md`, with the fixture that
   backs each row.
 
 **Tests:** the new parity suite in `just test` (native) or `just tools-check`,
@@ -395,10 +398,10 @@ whichever owns the fixture walk.
 **Goal:** The tree carries no dead unit, no unused flag, and no stray artefact.
 
 **Work:**
-- Sweep for unused subprograms, unused constants, and private operations, and
+- [ ] Sweep for unused subprograms, unused constants, and private operations, and
   remove them with the proof and the suite kept green.
-- Remove stale generated artefacts and any file the docs no longer link.
-- Add a cheap gate for an unused public subprogram, if the compiler warnings
+- [ ] Remove stale generated artefacts and any file the docs no longer link.
+- [ ] Add a cheap gate for an unused public subprogram, if the compiler warnings
   cannot cover it.
 
 **Tests:** the full suite plus `just complexity-check`.
@@ -415,12 +418,12 @@ whichever owns the fixture walk.
 by the shape of the question.
 
 **Work:**
-- Map every page to one Diataxis kind, then move and rename pages into the
+- [ ] Map every page to one Diataxis kind, then move and rename pages into the
   four sections. Keep `docs/compliance/` and `docs/badges/` where they are,
   because their paths are published artefacts.
-- Keep every old URL working with a redirect or a stub page that links to the
+- [ ] Keep every old URL working with a redirect or a stub page that links to the
   new home, so a bookmarked link never dies.
-- State the map on `docs/index.md` and on the site-transparency page.
+- [ ] State the map on `docs/index.md` and on the site-transparency page.
 
 **Tests:** `docs-tree`, `link-check`, `book-links-check`, `docs-coverage-check`.
 
@@ -433,12 +436,12 @@ credits surfaces, and the two pages cite each other instead of repeating the
 text.
 
 **Work:**
-- Add Diataxis (Daniele Procida, CC BY-SA 4.0) to `docs/CREDITS.md` and
+- [ ] Add Diataxis (Daniele Procida, CC BY-SA 4.0) to `docs/CREDITS.md` and
   `docs/THIRD_PARTY_NOTICES.md`, with a link to the shallow clone reference
   `../diataxis-documentation-framework` only in the contributor note.
-- Make one page the full record and the other a short link, so the two cannot
+- [ ] Make one page the full record and the other a short link, so the two cannot
   drift.
-- Keep the licence text out of the manual bundle only if the licence permits
+- [ ] Keep the licence text out of the manual bundle only if the licence permits
   it; otherwise bundle the notice.
 
 **Tests:** `check-docs.py` for the attribution block; `book-links-check`.
@@ -452,8 +455,8 @@ that opens in one paragraph and closes in the next, which renders as two
 fragments.
 
 **Work:**
-- Repair the spans the audit found in the older changelogs.
-- Add the check to `tools/check-docs.py`: a paragraph with an odd number of
+- [ ] Repair the spans the audit found in the older changelogs.
+- [ ] Add the check to `tools/check-docs.py`: a paragraph with an odd number of
   backticks outside a fenced block fails, and `--fix` joins the two halves.
 
 **Tests:** the new check over the docs and the changelogs.
@@ -466,9 +469,9 @@ fragments.
 and its effect.
 
 **Work:**
-- Extend `docs-coverage-check` to a help audit: every `Known_Flags` entry has
+- [ ] Extend `docs-coverage-check` to a help audit: every `Known_Flags` entry has
   a description, a default, and a related flag in the one option table.
-- Add the check to `just check` and the CI quality job.
+- [ ] Add the check to `just check` and the CI quality job.
 
 **Tests:** the gate itself and its unit tests.
 
@@ -483,12 +486,12 @@ and its effect.
 **Goal:** A warm `prove` spends its time in the proof, not in a second walk.
 
 **Work:**
-- Measure the coverage step against the full warm run, and record the split on
+- [ ] Measure the coverage step against the full warm run, and record the split on
   `docs/contributing/perf/prove-timing.md`.
-- Serve the coverage summary from the proof cache when the inputs are
+- [ ] Serve the coverage summary from the proof cache when the inputs are
   unchanged, so a cache hit does not re-walk the tree.
-- Keep the stat count at or below the 19 241 recorded for 1.77.0.
-- Start from [`docs/stats/syscall-detail.md`](docs/stats/syscall-detail.md),
+- [ ] Keep the stat count at or below the 19 241 recorded for 1.77.0.
+- [ ] Start from [`docs/stats/syscall-detail.md`](docs/stats/syscall-detail.md),
   which records the warm profile at the time of R12.1: 19 426 `newfstatat`
   calls, 535 of them the repeated macOS platform probe, and the per-directory
   repeats that the walkers still make.
@@ -503,11 +506,11 @@ and its effect.
 precondition and no missing postcondition.
 
 **Work:**
-- Review the public subprogram contracts for a redundant precondition, a
+- [ ] Review the public subprogram contracts for a redundant precondition, a
   missing postcondition, a weak loop invariant, and an over-wide `Global`.
-- Write the findings and the fixes on `docs/contributing/proving.md`, one
+- [ ] Write the findings and the fixes on `docs/contributing/proving.md`, one
   example per flaw.
-- Keep the VC count and the proof time in the same change; a contract change
+- [ ] Keep the VC count and the proof time in the same change; a contract change
   that adds no VCs is either redundant or untested.
 
 **Tests:** `just prove` with 0 unproved and 0 justified VCs.
@@ -519,11 +522,11 @@ precondition and no missing postcondition.
 **Goal:** A fresh clone runs the gate set in a time a contributor accepts.
 
 **Work:**
-- Time every gate on a fresh tree and record the table on
+- [ ] Time every gate on a fresh tree and record the table on
   `docs/contributing/perf/check-pipeline.md`.
-- Remove a repeated full build, a repeated Sphinx run, and any gate that walks
+- [ ] Remove a repeated full build, a repeated Sphinx run, and any gate that walks
   the tree twice.
-- Keep the warm pipeline under the recorded figure and the stat count flat.
+- [ ] Keep the warm pipeline under the recorded figure and the stat count flat.
 
 **Tests:** the gate timings themselves; `just perf-report`.
 
@@ -538,11 +541,11 @@ precondition and no missing postcondition.
 **Goal:** A user without Alire can run adacovex from one file.
 
 **Work:**
-- Add an AppImage job that calls `mgrojo/alr2appimage-action`, not a
+- [ ] Add an AppImage job that calls `mgrojo/alr2appimage-action`, not a
   hand-written recipe.
-- Credit the action (MIT) and `alr2appimage` (GPLv3) in `docs/CREDITS.md` and
+- [ ] Credit the action (MIT) and `alr2appimage` (GPLv3) in `docs/CREDITS.md` and
   `docs/THIRD_PARTY_NOTICES.md`, because the action calls the tool.
-- Publish the AppImage beside the tarballs, with its checksum and its
+- [ ] Publish the AppImage beside the tarballs, with its checksum and its
   attestation, and name the release asset on the installation page.
 
 **Tests:** the workflow builds the AppImage on a tag; the docs gates cover the
@@ -560,12 +563,12 @@ new links.
 certification authority still has to decide.
 
 **Work:**
-- Check the DAL, ASIL, and class criteria against the published standards and
+- [ ] Check the DAL, ASIL, and class criteria against the published standards and
   the authority guidance, and record the sources beside each claim.
-- Clarify the role in the usage pages and the README: adacovex prepares a
+- [ ] Clarify the role in the usage pages and the README: adacovex prepares a
   codebase for assessment. It does not certify, and it cannot state a level
   above what one tool can show.
-- State the ceiling: a self-check cannot establish DAL-A or DAL-B, and the
+- [ ] State the ceiling: a self-check cannot establish DAL-A or DAL-B, and the
   pages say so before they show a badge.
 
 **Tests:** docs gates, plus a review note in `docs/contributing/debt.md` for
@@ -578,11 +581,11 @@ the claim the team cannot support yet.
 **Goal:** `v2.0.0` starts with its breaking work already listed.
 
 **Work:**
-- Record the certification-scope change, any compliance verdict wording, and
+- [ ] Record the certification-scope change, any compliance verdict wording, and
   the deprecations that need a major version.
-- Record the standard levels each claim can support, and which one needs an
+- [ ] Record the standard levels each claim can support, and which one needs an
   external assessor.
-- Name the release that removes each deprecated form and the replacement.
+- [ ] Name the release that removes each deprecated form and the replacement.
 
 **Tests:** none; the list is the record.
 
@@ -632,8 +635,13 @@ badge change, and the removal of the higher-level claim ship in `v2.0.0`.
 3. R9: configuration parity is a CI gate before 2.0.0.
 4. R11: the release trusts no green `main`. It re-runs the quality gates and a
    pre-release coverage delta on the tagged tree.
-5. R12.1: the progress bar is ASCII only. Colour decorates it, and a
-   non-terminal stream gets one line per phase.
+5. R12.1: the progress bar is ASCII only, and it draws gnatprove's phase
+   count rather than a unit count. Colour decorates the filled cells, and a
+   non-terminal stream, `--verbose`, `--no-progress`, `CI`, or `NO_COLOR`
+   gets one line per phase. The per-unit route was rejected on the measured
+   start-up floor: one one-unit gnatprove run at `--level=1 -j1` takes
+   1083 ms on the smallest fixture, so the 84 source files of `../Ada_CRDT`
+   would pay about 91 s of start-up before the proof work begins.
 6. R13.2: explicit `--skip-dir` wins over `.gitignore`, which wins over the
    built-in defaults.
 7. R15.1: the SBOM parity suite is a clean-room implementation from the
