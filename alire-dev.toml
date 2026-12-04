@@ -42,7 +42,7 @@ ISO 26262 / IEC 62304), and interactive dashboards.
   (per-project manifest, PATH, cached toolchain, or download), so the covex
   crate installs and builds with no toolkit beyond the GNAT compiler
 """
-version = "1.77.0"
+version = "1.78.0"
 project-files = ["adacovex.gpr"]
 
 authors = ["bladeacer"]
@@ -53,6 +53,6 @@ website = "https://github.com/bladeacer/adacovex"
 tags = ["ada", "spark", "formal-verify", "cli", "gnatprove", "sbom", "tests", "code-coverage", "do-178c", "compliance", "developer-tools"]
 
 [[depends-on]]
-gnatprove = "^16.1.0"
+gnatprove = "~16.1.0"
 gnatdoc_bin = "^26.0.0"
 gnatformat_bin = "^26.0.0"
