@@ -290,6 +290,10 @@ a path by hand.
   carries the output, SARIF, unit (`-u`), and option features the code reads.
   The parser tests carry shapes from 15.1.0 and 16.1.0, so the floor is no
   newer than 15.1.0.
+- [ ] Compare the 16.2.0 solver against 16.1.0 with a paired
+  `prove --no-cache` run on one box, and record the wall time and the VC count
+  for both. Adopt 16.2.0 only when it wins the pairing and a stable
+  `gnat_native` 16.2.0 resolves for local and CI use.
 
 **Tests:** native config tests per strategy and precedence; a CLI e2e reject
 path for an unknown strategy.
