@@ -455,7 +455,7 @@ package body Adacovex.Prove_Output is
             then
                Warning := True;
                return "assigned value never read";
-            elsif Index (M, "no effect") > 0 then
+            elsif Index (M, "statement has no effect") > 0 then
                Warning := True;
                return "statement has no effect";
             elsif Index (M, "never reached") > 0
