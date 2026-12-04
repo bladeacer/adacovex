@@ -1,0 +1,6 @@
+# Expected diagnostics for this contract-error fixture.
+# kind is the warning the block must name; warning = true means the proof
+# stays green and the finding prints with warning severity.
+kind = "unreachable statement"
+compile_error = false
+warning = true

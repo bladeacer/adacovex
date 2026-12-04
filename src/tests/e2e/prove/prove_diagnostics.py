@@ -98,6 +98,7 @@ CASE_ORDER: Tuple[str, ...] = (
     "invariant_entry", "termination", "flow", "access", "predicate",
     "floating_point", "subtype_conversion", "modular", "ghost_lemma",
     "aliasing", "typo_attribute", "typo_identifier",
+    "assigned_value", "statement_no_effect", "unreachable_statement",
 )
 
 
@@ -112,18 +113,22 @@ class Case(NamedTuple):
     fixed: Path
     #  How a no-block case stops the run, for example "flow error".
     shape: str = "compile error"
+    #  True when the case is a proof warning: the broken variant proves and
+    #  prints a `warning:` finding instead of an `error:` one.
+    warning: bool = False
 
 
-def _case_metadata(path: Path) -> Tuple[str, bool, str]:
+def _case_metadata(path: Path) -> Tuple[str, bool, str, bool]:
     """Read the expected kind and shape from a case's `case.toml`.
 
     @param path  The case metadata file.
     @return The check kind (empty when no block appears), the compile flag,
-    and the stop shape a no-block case prints.
+    the stop shape a no-block case prints, and the warning flag.
     """
     kind: str = ""
     compile_error: bool = False
     shape: str = ""
+    warning: bool = False
     for raw in path.read_text(encoding="utf-8").splitlines():
         line: str = raw.split("#", 1)[0].strip()
         if not line or "=" not in line:
@@ -133,9 +138,11 @@ def _case_metadata(path: Path) -> Tuple[str, bool, str]:
             kind = value.strip().strip('"')
         elif key == "compile_error":
             compile_error = value.lower() == "true"
+        elif key == "warning":
+            warning = value.lower() == "true"
         elif key == "shape":
             shape = value.strip().strip('"')
-    return kind, compile_error, shape or "compile error"
+    return kind, compile_error, shape or "compile error", warning
 
 
 def load_cases() -> Tuple[Case, ...]:
@@ -159,8 +166,9 @@ def load_cases() -> Tuple[Case, ...]:
         if not meta.is_file() or not broken.is_dir() or not fixed.is_dir():
             raise SystemExit(
                 f"error: {base} needs case.toml, broken/, and fixed/")
-        kind, compile_error, shape = _case_metadata(meta)
-        cases.append(Case(name, kind, compile_error, broken, fixed, shape))
+        kind, compile_error, shape, warning = _case_metadata(meta)
+        cases.append(
+            Case(name, kind, compile_error, broken, fixed, shape, warning))
     return tuple(cases)
 
 
@@ -248,8 +256,10 @@ def finding_kinds(block: str) -> List[str]:
     """
     kinds: List[str] = []
     for line in block.splitlines():
-        if ": error: " in line:
-            kinds.append(line.split(": error: ", 1)[1])
+        for marker in (": error: ", ": warning: "):
+            if marker in line:
+                kinds.append(line.split(marker, 1)[1])
+                break
     return kinds
 
 
@@ -334,8 +344,10 @@ def render_example(case: Case, text: str) -> str:
     """
     label: str = case.kind if case.kind else case.shape
     if case.kind:
-        body: str = diagnostics_block(text)
-        lead: str = "The broken variant fails the check."
+        body = diagnostics_block(text)
+        lead = ("The broken variant proves, but it prints a proof warning."
+                if case.warning else
+                "The broken variant fails the check.")
     else:
         body = compile_error_excerpt(text)
         lead = "The broken variant stops before the proof, so it prints no block."
@@ -591,6 +603,7 @@ def check_case(r: Results, root: Path, case: Case, debug: bool,
         _dump(case, "broken", text)
     check_example(r, case, sections, text)
     if case.kind:
+        severity: str = "warning" if case.warning else "error"
         r.check(block != "",
                 f"{case.name}: the broken variant renders a diagnostics block")
         r.check(any(case.kind in kind for kind in finding_kinds(block)),
@@ -599,13 +612,21 @@ def check_case(r: Results, root: Path, case: Case, debug: bool,
                 f"{case.name}: the block names the prover identity")
         r.check(
             re.search(rf"prove_diag_{case.name}_broken\.[a-z]+:\d+:\d+:"
-                      " error: ", block) is not None,
+                      f" {severity}: ", block) is not None,
             f"{case.name}: the block states a file:line:col location")
         r.check(any(line.strip().startswith("fix:")
                     for line in block.splitlines()),
                 f"{case.name}: the block carries a fix hint")
-        r.check(": error: " in block,
-                f"{case.name}: the block uses the compiler diagnostic prefix")
+        r.check(f": {severity}: " in block,
+                f"{case.name}: the block uses the {severity} severity prefix")
+        if case.warning:
+            r.check("unproved check(s)" in block and "warning(s)" in block,
+                    f"{case.name}: the block counts the warning apart from"
+                    " unproved checks")
+            r.check(proc.returncode == 0,
+                    f"{case.name}: a proof warning leaves the run green")
+            r.check("all checks proved" in text,
+                    f"{case.name}: the broken variant still proves")
         r.check(repeated_findings(block) == [],
                 f"{case.name}: the block names each finding once")
         r.check(repeated_diagnostics(text) == [],

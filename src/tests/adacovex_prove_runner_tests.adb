@@ -847,10 +847,19 @@ package body Adacovex_Prove_Runner_Tests is
          Ada.Text_IO.Put_Line (F, "--> unit.adb:9:07");
          Ada.Text_IO.Put_Line (F, "warning: this statement is never reached");
          Ada.Text_IO.Put_Line (F, "--> unit.adb:11:10");
+         --  A subprogram-level no-effect warning is a different message, so
+         --  it is not classified as a statement warning.
+         Ada.Text_IO.Put_Line
+           (F,
+            "unit.adb:20:10: warning: subprogram ""Touch"" has no"
+            & " effect");
          Ada.Text_IO.Close (F);
          Adacovex.Prove.Collect_Failures (Warn_Path, Stats);
          R.Check (Stats.Unproved = 1, "a warning is never an unproved check");
-         R.Check (Stats.Warnings = 3, "all three proof warnings are counted");
+         R.Check
+           (Stats.Warnings = 3,
+            "the three statement warnings are counted, and the"
+            & " subprogram warning is not");
          R.Check (Stats.Count = 4, "the block names failures and warnings");
          R.Check
            (Stats.Items (2).Warning
