@@ -10,5 +10,7 @@ is
 
    --  Exchange a value with a distinct local value.
    --  @param V  Value to exchange, which must be non-zero.
-   procedure Both (V : in out Integer) with Pre => V /= 0;
+   --  @param Seen  The exchanged value, read back so the call's result is used.
+   procedure Both (V : in out Integer; Seen : out Integer)
+     with Pre => V /= 0;
 end Prove_Diag_Aliasing_Fixed;

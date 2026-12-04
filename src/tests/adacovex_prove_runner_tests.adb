@@ -759,6 +759,12 @@ package body Adacovex_Prove_Runner_Tests is
             R.Check
               (Has_Text (D, "prove_diag_broken.adb:12:14: error: index check"),
                "the block pairs the location with its kind");
+            R.Check
+              (Has_Text
+                 (D,
+                  "counterexample: none (flow analysis names no"
+                  & " failing input)"),
+               "a flow finding states that it has no failing input");
          end;
       end;
 
@@ -802,13 +808,96 @@ package body Adacovex_Prove_Runner_Tests is
          Write_Repeated_Capture (Repeat_Path);
          Adacovex.Prove.Collect_Failures (Repeat_Path, Stats);
          R.Check (Stats.Unproved = 1, "a repeated finding is counted once");
-         R.Check (Stats.Count = 1, "a repeated finding is named once");
+         R.Check
+           (Stats.Warnings = 1,
+            "the repeated warning is counted once and never as unproved");
+         R.Check (Stats.Count = 2, "each distinct finding is named once");
          R.Check
            (Count_Text
               (Adacovex.Prove.Diagnostics_Text ("", Stats),
                "crdt-lms.adb:160:09: error: index check")
             = 1,
             "the block lists the repeated finding once");
+         R.Check
+           (Count_Text
+              (Adacovex.Prove.Diagnostics_Text ("", Stats),
+               "crdt-lms.adb:155:07: warning: assigned value never read")
+            = 1,
+            "the block lists the repeated warning once, with warning severity");
+      end;
+
+      --  A proof warning is classified and hinted like a failure, but it
+      --  never counts as unproved. The three shapes the Ada_CRDT dogfood
+      --  run prints each get their own kind and hint, and a finding with no
+      --  counterexample states why in plain words.
+      declare
+         Warn_Path : constant String := Fixture_Dir & "/warnings.txt";
+         Stats     : Adacovex.Prove.Failure_Stats;
+         F         : Ada.Text_IO.File_Type;
+      begin
+         Fixture ("replay.gpr");
+         Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Warn_Path);
+         Ada.Text_IO.Put_Line
+           (F, "unit.adb:2:09: medium: postcondition might fail");
+         Ada.Text_IO.Put_Line
+           (F,
+            "unit.adb:4:21: warning: ""Ctx"" is set by ""Final"""
+            & " but not used after the call");
+         Ada.Text_IO.Put_Line (F, "warning: statement has no effect");
+         Ada.Text_IO.Put_Line (F, "--> unit.adb:9:07");
+         Ada.Text_IO.Put_Line (F, "warning: this statement is never reached");
+         Ada.Text_IO.Put_Line (F, "--> unit.adb:11:10");
+         Ada.Text_IO.Close (F);
+         Adacovex.Prove.Collect_Failures (Warn_Path, Stats);
+         R.Check (Stats.Unproved = 1, "a warning is never an unproved check");
+         R.Check (Stats.Warnings = 3, "all three proof warnings are counted");
+         R.Check (Stats.Count = 4, "the block names failures and warnings");
+         R.Check
+           (Stats.Items (2).Warning
+            and then To_String (Stats.Items (2).Kind)
+                     = "assigned value never read",
+            "an unused out parameter is classified as an assigned value");
+         R.Check
+           (Stats.Items (3).Warning
+            and then To_String (Stats.Items (3).Kind)
+                     = "statement has no effect",
+            "a statement with no effect keeps its own kind");
+         R.Check
+           (Stats.Items (4).Warning
+            and then To_String (Stats.Items (4).Kind)
+                     = "unreachable statement",
+            "an unreachable statement keeps its own kind");
+         declare
+            D : constant String :=
+              Adacovex.Prove.Diagnostics_Text ("16.1.0", Stats);
+         begin
+            R.Check
+              (Has_Text (D, "1 unproved check(s); 3 warning(s)"),
+               "the block counts warnings apart from unproved checks");
+            R.Check
+              (Has_Text
+                 (D, "unit.adb:4:21: warning: assigned value" & " never read"),
+               "a warning line carries the warning severity");
+            R.Check
+              (Has_Text
+                 (D, "counterexample: none (the prover supplied" & " none)"),
+               "a finding with no counterexample says so plainly");
+            R.Check
+              (Has_Text
+                 (D,
+                  "counterexample: none (a proof warning names"
+                  & " no failing input)"),
+               "a warning states why it has no counterexample");
+            R.Check
+              (Has_Text (D, "read the value the call writes"),
+               "an unused assigned value gets its own fix hint");
+            R.Check
+              (Has_Text (D, "remove the statement, or make it change"),
+               "a statement with no effect gets its own fix hint");
+            R.Check
+              (Has_Text (D, "remove the unreachable statement"),
+               "an unreachable statement gets its own fix hint");
+         end;
       end;
 
       --  A counterexample arrives as `+ e.g. when ...` plus `and ...`
