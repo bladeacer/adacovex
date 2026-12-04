@@ -118,9 +118,10 @@ The replay holds the prover's own detail: the check kind, the `-->` location,
 the source excerpt, and the sub-messages. The diagnostics block adds the
 unproved count, the prover identity, and one compiler-style line per finding.
 
-A finding line reads `file:line:col: error: <kind>`. The lines under it name
-the solver set, the counterexample, the source excerpt with a caret ruler,
-and one fix hint.
+A finding line reads `file:line:col: error: <kind>`, or `warning: <kind>` for
+a classified proof warning. The lines under it name the solver set, the
+counterexample (or `none` with the reason there is none), the source excerpt
+with a caret ruler, and one fix hint.
 
 `prove` asks gnatprove for counterexamples by default
 (`--counterexamples=on`), so a failed check states the input that breaks it.
@@ -197,6 +198,10 @@ a later language version is out of scope for now.
   printed, and a broken/fixed fixture pair proves the block and the hint.
 - **Hinted** -- the check kind is classified and gets a specific hint, but no
   fixture pair exists yet. No row uses it today.
+- **Warning** -- the message is a proof warning, not an unproved check. It is
+  classified and hinted, the run stays green, and the block prints it with a
+  `warning:` severity. A warning leaves the proof proved, so it has no
+  broken/fixed fixture pair; its examples are on the dogfood section below.
 - **Fallback** -- the message is reported with its location and the generic
   "add the precondition, loop invariant, or postcondition" hint. The check is
   not classified yet.
@@ -231,6 +236,9 @@ analysis, and `none` means the run stopped before any check was analysed.
 | `modular` | range check (modular narrowing) | modular, range | yes | Supported | `modular` |
 | `floating_point` | float overflow check | floating, float | yes | Supported | `floating_point` |
 | `aliasing` | flow error (aliasing) | aliasing, ownership | n/a | Supported (flow-error shape) | `aliasing` |
+| `assigned_value` | assigned value never read (warning) | assigned | n/a | Warning | - |
+| `statement_no_effect` | statement has no effect (warning) | effect | n/a | Warning | - |
+| `unreachable_statement` | unreachable statement (warning) | unreachable | n/a | Warning | - |
 <!-- diagnostic-matrix:end -->
 
 A **Fallback** row is not a promise. It is the current boundary: the message
@@ -239,7 +247,11 @@ name the check or a fix for it. Treat a fallback finding as a gap to record,
 not as a diagnosis you can act on without reading `--verbose`.
 
 No row is Fallback or Hinted today.
-Every classified kind has a specific hint and a fixture pair that prints it.
+Every classified check has a specific hint and a fixture pair that prints it.
+The three Warning rows are the shape the Ada_CRDT dogfood run prints: an out
+parameter nothing reads, a statement the compiler inlined away, and a
+statement the flow analysis proved unreachable.
+
 The 1.74.0 release added the postcondition, assertion, range, discriminant,
 pointer dereference, predicate, float overflow, subtype conversion, modular,
 lemma, and aliasing pairs.
@@ -314,7 +326,8 @@ Rerun with a larger `--steps` before you change the contracts. `--steps`
 defaults to 10000, and a larger value costs proof time. Raise it for one run
 rather than for the whole project.
 
-The block marks such a finding as `(provers gave up)`, and its fix hint raises
+The block marks such a finding as `(provers gave up)`, its counterexample line
+reads `none (the provers gave up before searching)`, and its fix hint raises
 `--steps` instead of naming a contract.
 
 ## Seeing the before and after yourself
@@ -339,9 +352,35 @@ script as a gate, and it skips itself when no gnatprove is resolvable.
 
 The sibling `../Ada_CRDT` crate is the second target the diagnostics are tested on, and `just run-ada-crdt` runs it in strict mode. The run below is the complete level-4 output of 2026-11-24, and it is a clean prover result: 1107 VCs with none unproved and none justified, over 43 analysed units. The assessment grades the tree Gold and [DAL](../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal)-C Achieved, docstring coverage is complete at 273 of 273 subprograms, and all 10 441 native tests pass.
 
-A clean run produces no findings block, because the block exists to explain an unproved check. The replay still reports what it filtered: 4 informational notices hidden, 11 repeated diagnostic lines shown once, and 6 warning lines over 2 distinct messages.
+The run is clean, but it is not silent: it still prints a diagnostics block
+for the proof warnings. A warning is classified and hinted, it prints with a
+`warning:` severity, and it never counts as an unproved check or changes the
+exit code. The run counts 11 distinct warnings, one per source location,
+names the first 8, and states that 3 more follow. The replay also reports
+what it filtered: 4 informational notices hidden, 11 repeated diagnostic
+lines shown once, and 6 warning lines over 3 distinct messages.
 
-The actionable warnings are real contract hints, and both point at the SHA-256 helper's output parameter: `"Ctx" is set by "Final" but not used after the call` at `crdt-security-hmac.adb:54:21` and at `crdt-security-lms.adb:190:24`. The third message, `statement has no effect` at `crdt-security-lms.adb:155:07`, repeats through two inlined call sites. None of the three is a finding: the check that owns each line is proved, and the message is a proof warning about the call's shape.
+The three warnings are real contract hints. `"Ctx" is set by "Final" but not
+used after the call` at `crdt-security-hmac.adb:54:21` and at
+`crdt-security-lms.adb:190:24` is classified as `assigned value never read`,
+and its hint is `read the value the call writes; an out parameter whose result
+nothing reads is dead, so use it or make the parameter in`. `statement has no
+effect` at `crdt-security-lms.adb:155:07` repeats through two inlined call
+sites, and its hint is `remove the statement, or make it change a value the
+code reads; the compiler inlined it away`. `this statement is never reached`
+at `crdt-security-lms.adb:255:10` is classified as `unreachable statement`,
+and its hint is `remove the unreachable statement, or change the condition
+above it so the branch can run`.
+
+None of the three has a counterexample, because none names a failing input.
+The block says so rather than staying silent: `counterexample: none (a proof
+warning names no failing input)`.
+
+The first two warnings are also real defects in the audited library, not
+tooling noise. An `out` parameter that the caller never reads leaves the
+SHA-256 context's final block unused, and a statement with no effect means a
+parameter was dropped at the call site. The 1.80.0 release adds the autofix
+for the last two classes.
 
 The dogfood run found one gap, and it is fixed: `--suppress-warnings=all` was matched as a tag name, so it suppressed nothing and said so nowhere. The reserved name `all` now hides every tagged informational block, and a regression test in `adacovex_prove_runner_tests` pins it. `--verbose` still streams the raw output, and the default quiet replay still keeps every actionable line.
 

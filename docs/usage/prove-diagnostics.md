@@ -13,8 +13,15 @@ The contract rules are on [Proving and writing proofs](../contributing/proving.m
 `text` is the default block the rest of this page shows.
 `json` prints one object with a findings array, `jsonl` prints one object per finding line, and `md` prints a Markdown table.
 Every non-text shape carries the same fields: `file`, `line`, `column`, `kind`, `category`, `message`, `counterexample`, and `fix`.
-The category is `proof`, `flow`, or `budget`.
+The category is `proof`, `flow`, `budget`, or `warning`.
 The message states the outcome in one sentence, and the fix names the change that removes the check.
+
+The block also reports a proof warning it can classify, such as an `out` parameter that nothing reads.
+A warning prints with `warning:` instead of `error:`, the category is `warning`, and the run stays green.
+
+Every finding states its counterexample.
+When the prover found none, the field reads `none` and names the reason, for example `none (flow analysis names no failing input)`.
+A warning and a flow finding name no single breaking input, and a check the provers gave up on says so.
 
 One JSON object:
 
@@ -112,11 +119,13 @@ The broken variant fails the check. The fixed variant, `prove_diag_division_fixe
       fix: state the divisor is non-zero as a precondition, so the division check follows
     prove_diag_division_broken.adb:7:16: error: overflow check
       solver: CVC5
+      counterexample: none (the prover supplied none)
             return X / Y;
                      ^
       fix: state the bound as a subtype constraint or a precondition, so the check follows from the contracts
     prove_diag_division_broken.ads:11:36: error: divide by zero
       solver: CVC5
+      counterexample: none (the prover supplied none)
                 Post => Ratio'Result = X / Y;
                                          ^
       fix: state the divisor is non-zero as a precondition, so the division check follows
@@ -195,10 +204,12 @@ The broken variant fails the check. The fixed variant, `prove_diag_invariant_fix
   proof:      2 unproved check(s) (prover alr:16.1.0)
     prove_diag_invariant_broken.adb:9:25: error: overflow check (provers gave up)
       solver: CVC5
+      counterexample: none (the provers gave up before searching)
                Total := Total + I;
                               ^
       fix: the provers gave up before completing the proof; raise the proof budget with --steps=<N> (10000 by default)
     prove_diag_invariant_broken.ads:10:19: error: postcondition
+      counterexample: none (the prover supplied none)
                 Post => Sum_To'Result = N * (N + 1) / 2;
                         ^
       fix: add the missing fact to the loop invariant or the postcondition it derives from
@@ -225,6 +236,7 @@ The broken variant fails the check. The fixed variant, `prove_diag_termination_f
 ```
   proof:      1 unproved check(s) (prover alr:16.1.0)
     prove_diag_termination_broken.adb:8:31: error: loop variant (provers gave up)
+      counterexample: none (the provers gave up before searching)
                pragma Loop_Variant (Decreases => X);
                                     ^
       fix: the provers gave up before completing the proof; raise the proof budget with --steps=<N> (10000 by default)
@@ -242,6 +254,7 @@ The broken variant fails the check. The fixed variant, `prove_diag_flow_fixed`, 
                      ^
       fix: state the bound as a subtype constraint or a precondition, so the check follows from the contracts
     prove_diag_flow_broken.adb:8:18: error: initialization (flow analysis)
+      counterexample: none (flow analysis names no failing input)
             return X + Offset;
                        ^
       fix: initialise the object before its first read, and declare its Global aspect
@@ -254,6 +267,7 @@ The broken variant fails the check. The fixed variant, `prove_diag_access_fixed`
 ```
   proof:      1 unproved check(s) (prover alr:16.1.0)
     prove_diag_access_broken.adb:7:09: error: pointer dereference check
+      counterexample: none (the prover supplied none)
             P.all := V;
               ^
       fix: state that the access value is not null as a precondition, or guard the dereference
@@ -266,6 +280,7 @@ The broken variant fails the check. The fixed variant, `prove_diag_predicate_fix
 ```
   proof:      1 unproved check(s) (prover alr:16.1.0)
     prove_diag_predicate_broken.adb:7:12: error: predicate check (provers gave up)
+      counterexample: none (the provers gave up before searching)
             X := 100;
                  ^
       fix: the provers gave up before completing the proof; raise the proof budget with --steps=<N> (10000 by default)

@@ -33,10 +33,11 @@ it in.
 
 v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
 version spec, SBOM), and its changelog is
-[`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work
-in progress carries R12.1-R12.5: 2636/2636 native tests across 30 categories,
-239 CLI e2e checks, 334 prove-e2e checks over 21 committed fixture projects,
-271 tools tests, and 1060 VCs at Gold.
+[`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work is
+complete and recorded in [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md):
+R12.1-R12.7, 2652/2652 native tests across 30 categories, 239 CLI e2e checks,
+334 prove-e2e checks over 21 committed fixture projects, 271 tools tests, and
+1060 VCs at Gold.
 
 The debt register holds one open row (D17, configuration keys the flags have
 yet to gain), and `docs/stats/` records the 1.77.0 session at load 3.28.
@@ -215,14 +216,24 @@ test that every field is present.
 fixes it, not only when a fixture happens to be covered.
 
 **Work:**
-- [ ] Audit `Fix_Hint` against the diagnostics matrix and add the missing kinds.
-- [ ] Print the counterexample in the diagnostics block whenever the prover
+- [x] Audit `Fix_Hint` against the diagnostics matrix and add the missing kinds.
+- [x] Print the counterexample in the diagnostics block whenever the prover
   supplies one, and say plainly when the run had no counterexample to search
   for (for example a flow error).
-- [ ] Cover the `../Ada_CRDT` dogfood run: the four warnings it prints today
+- [x] Cover the `../Ada_CRDT` dogfood run: the four warnings it prints today
   (`Ctx` set but not used, statement has no effect, unreachable statement) each
   get a hint and an example, and each is classified instead of falling through
   to the generic message.
+
+**Shipped shape:** a proof warning is now a finding. The pass classifies
+`assigned value never read`, `statement has no effect`, and `unreachable
+statement`, prints each with a `warning:` severity and its own hint, and never
+counts one as unproved or changes the exit code. Every finding states its
+counterexample, or `none (<reason>)` when the prover supplied none, the run
+went to flow analysis, or the provers gave up. The matrix gains three Warning
+rows (no fixture pair, because a warning leaves the proof green) and the
+dogfood section prints all three hints. The Ada_CRDT run now reports 11
+distinct warnings over 8 named findings.
 
 **Tests:** prove-e2e per new hint; `diagnostics-coverage-check`.
 
@@ -236,15 +247,15 @@ the manual, online or offline, shows the manual's own 404 page with a link
 home.
 
 **Work:**
-- [ ] Resolve every version ref from the published releases, version-sorted, in
+- [x] Resolve every version ref from the published releases, version-sorted, in
   the action's download step and in `install.sh`; use an exact `vX.Y.Z` as
   given and never let `/releases/latest` order decide a floating ref.
   `install.sh` also takes `vMAJOR` / `vMAJOR.MINOR` and names the release
   asset correctly.
-- [ ] Move a floating release tag only forward in `release.yml`, so a maintenance
+- [x] Move a floating release tag only forward in `release.yml`, so a maintenance
   release or a re-run cannot pull `latest`, `vMAJOR`, or `vMAJOR.MINOR` back
   to an older version.
-- [ ] Copy `docs/_extra/404.html` into the Sphinx build root through
+- [x] Copy `docs/_extra/404.html` into the Sphinx build root through
   `html_extra_path`, bundle it, and return it with a 404 status for a missing
   `/docs/...` page. Its link cuts back to the manual root at any address
   depth.
