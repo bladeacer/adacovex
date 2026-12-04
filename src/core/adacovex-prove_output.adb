@@ -107,6 +107,18 @@ package body Adacovex.Prove_Output is
          return
            "add a Loop_Variant that moves towards the loop exit on every"
            & " iteration";
+      elsif Index (Kind, "assigned") > 0 then
+         return
+           "read the value the call writes; an out parameter whose result"
+           & " nothing reads is dead, so use it or make the parameter in";
+      elsif Index (Kind, "effect") > 0 then
+         return
+           "remove the statement, or make it change a value the code reads;"
+           & " the compiler inlined it away";
+      elsif Index (Kind, "unreachable") > 0 then
+         return
+           "remove the unreachable statement, or change the condition above"
+           & " it so the branch can run";
       elsif Index (Kind, "initializ") > 0 then
          return
            "initialise the object before its first read, and declare its"
@@ -314,6 +326,7 @@ package body Adacovex.Prove_Output is
       Cand_Kind    : Unbounded_String := Null_Unbounded_String;
       Cand_Loc     : Unbounded_String := Null_Unbounded_String;
       Cand_Flow    : Boolean := False;
+      Cand_Warning : Boolean := False;
       Cand_Budget  : Boolean := False;
       --  The counterexample phrase gnatprove printed for the open finding,
       --  assembled from its `+ e.g. when ...` first line and the `and ...`
@@ -415,13 +428,44 @@ package body Adacovex.Prove_Output is
          return T;
       end Without_Inlined;
 
-      --  The check kind when Msg reports an unproved check or a flow
-      --  finding, and "" when it reports something else. Flow is set for an
-      --  object that is read before its first write.
-      function Failure_Kind (Msg : String; Flow : out Boolean) return String is
+      --  True when Msg carries the warning severity word, before the word is
+      --  stripped for the kind match.
+      --  @param Msg  Message text as the stream printed it.
+      --  @return True for a `warning:` message.
+      function Is_Warning_Message (Msg : String) return Boolean is
+         T : constant String := Trim (Msg, Ada.Strings.Both);
+      begin
+         return Starts (T, "warning:");
+      end Is_Warning_Message;
+
+      --  The check kind when Msg reports an unproved check, a flow finding,
+      --  or a proof warning, and "" when it reports something else. Flow is
+      --  set for an object that is read before its first write, and Warning
+      --  for a call-shape warning that is classified but proves nothing.
+      function Failure_Kind
+        (Msg : String; Flow : out Boolean; Warning : out Boolean) return String
+      is
          M : constant String := Without_Inlined (Without_Severity (Msg));
       begin
          Flow := False;
+         Warning := False;
+         if Is_Warning_Message (Msg) then
+            if Index (M, "is set by") > 0
+              and then Index (M, "but not used") > 0
+            then
+               Warning := True;
+               return "assigned value never read";
+            elsif Index (M, "no effect") > 0 then
+               Warning := True;
+               return "statement has no effect";
+            elsif Index (M, "never reached") > 0
+              or else Index (M, "unreachable") > 0
+            then
+               Warning := True;
+               return "unreachable statement";
+            end if;
+            return "";
+         end if;
          if Index (M, "might fail") > 0 then
             return Before (M, "might fail");
          elsif Index (M, "cannot be proved") > 0 then
@@ -477,13 +521,18 @@ package body Adacovex.Prove_Output is
          if Have_Cand then
             Idx := Seen_Index (Loc, Kind);
             if Idx = 0 then
-               Stats.Unproved := Stats.Unproved + 1;
+               if Cand_Warning then
+                  Stats.Warnings := Stats.Warnings + 1;
+               else
+                  Stats.Unproved := Stats.Unproved + 1;
+               end if;
                if Stats.Count < Max_Failure_Items then
                   Stats.Count := Stats.Count + 1;
                   Stats.Items (Stats.Count) :=
                     (Location       => Cand_Loc,
                      Kind           => To_Unbounded_String (Kind),
                      Flow           => Cand_Flow,
+                     Warning        => Cand_Warning,
                      --  A counterexample is proof that the solver
                      --  completed this check: the `+ provers gave up` line
                      --  that follows it belongs to a sibling sub-block of
@@ -491,7 +540,9 @@ package body Adacovex.Prove_Output is
                      --  needs the precondition), so it never turns this
                      --  finding into a budget failure.
                      Budget         =>
-                       Cand_Budget and then Length (Cand_CE) = 0,
+                       (not Cand_Warning)
+                       and then Cand_Budget
+                       and then Length (Cand_CE) = 0,
                      Solver         => Null_Unbounded_String,
                      Counterexample => Cand_CE,
                      Call_Sites     => 1);
@@ -515,6 +566,7 @@ package body Adacovex.Prove_Output is
          Cand_Kind := Null_Unbounded_String;
          Cand_Loc := Null_Unbounded_String;
          Cand_Flow := False;
+         Cand_Warning := False;
          Cand_Budget := False;
          Cand_CE := Null_Unbounded_String;
          Cand_CE_Open := False;
@@ -524,7 +576,8 @@ package body Adacovex.Prove_Output is
       --  message (the single-line shape gnatprove uses for flow findings).
       procedure Add_Line (Loc : String; Msg : String) is
          Flow : Boolean;
-         Kind : constant String := Failure_Kind (Msg, Flow);
+         Warn : Boolean;
+         Kind : constant String := Failure_Kind (Msg, Flow, Warn);
       begin
          if Kind'Length > 0 then
             Finalize;
@@ -532,6 +585,7 @@ package body Adacovex.Prove_Output is
             Cand_Kind := To_Unbounded_String (Kind);
             Cand_Loc := To_Unbounded_String (Loc);
             Cand_Flow := Flow;
+            Cand_Warning := Warn;
             Cand_Budget := False;
             Cand_CE := Null_Unbounded_String;
             Cand_CE_Open := False;
@@ -540,12 +594,14 @@ package body Adacovex.Prove_Output is
    begin
       Stats :=
         (Unproved => 0,
+         Warnings => 0,
          Count    => 0,
          Items    =>
            (others =>
               (Location       => Null_Unbounded_String,
                Kind           => Null_Unbounded_String,
                Flow           => False,
+               Warning        => False,
                Budget         => False,
                Solver         => Null_Unbounded_String,
                Counterexample => Null_Unbounded_String,
@@ -599,13 +655,15 @@ package body Adacovex.Prove_Output is
                      Finalize;
                      declare
                         Flow : Boolean;
-                        Kind : constant String := Failure_Kind (L, Flow);
+                        Warn : Boolean;
+                        Kind : constant String := Failure_Kind (L, Flow, Warn);
                      begin
                         if Kind'Length > 0 then
                            Have_Cand := True;
                            Cand_Kind := To_Unbounded_String (Kind);
                            Cand_Loc := Null_Unbounded_String;
                            Cand_Flow := Flow;
+                           Cand_Warning := Warn;
                            Cand_Budget := False;
                            Cand_CE := Null_Unbounded_String;
                            Cand_CE_Open := False;
@@ -811,6 +869,23 @@ package body Adacovex.Prove_Output is
       end if;
    end Append_Excerpt;
 
+   --  Why a finding carries no counterexample, stated plainly so a reader
+   --  never mistakes an absent input for a missing line.
+   --  @param It  Finding.
+   --  @return The reason phrase for the `counterexample: none` line.
+   function No_Counterexample_Reason (It : Prove_Failure) return String is
+   begin
+      if It.Warning then
+         return "a proof warning names no failing input";
+      elsif It.Budget then
+         return "the provers gave up before searching";
+      elsif It.Flow then
+         return "flow analysis names no failing input";
+      else
+         return "the prover supplied none";
+      end if;
+   end No_Counterexample_Reason;
+
    function Diagnostics_Text
      (Prover : String; Stats : Failure_Stats; Source_Root : String := "")
       return String
@@ -819,7 +894,7 @@ package body Adacovex.Prove_Output is
 
       R : Unbounded_String := Null_Unbounded_String;
    begin
-      if Stats.Unproved = 0 then
+      if Stats.Unproved = 0 and then Stats.Warnings = 0 then
          return "";
       end if;
       Append
@@ -827,6 +902,9 @@ package body Adacovex.Prove_Output is
          "  proof:     "
          & Natural'Image (Stats.Unproved)
          & " unproved check(s)");
+      if Stats.Warnings > 0 then
+         Append (R, ";" & Natural'Image (Stats.Warnings) & " warning(s)");
+      end if;
       if Prover'Length > 0 then
          Append (R, " (prover " & Prover & ")");
       end if;
@@ -836,7 +914,12 @@ package body Adacovex.Prove_Output is
             It  : constant Prove_Failure := Stats.Items (I);
             Loc : constant String := To_String (It.Location);
          begin
-            Append (R, "    " & Loc & ": error: " & To_String (It.Kind));
+            Append
+              (R,
+               "    "
+               & Loc
+               & (if It.Warning then ": warning: " else ": error: ")
+               & To_String (It.Kind));
             if It.Budget then
                Append (R, " (provers gave up)");
             elsif It.Flow then
@@ -854,13 +937,13 @@ package body Adacovex.Prove_Output is
             if Length (It.Solver) > 0 then
                Append (R, "      solver: " & To_String (It.Solver) & ASCII.LF);
             end if;
-            if Length (It.Counterexample) > 0 then
-               Append
-                 (R,
-                  "      counterexample: "
-                  & To_String (It.Counterexample)
-                  & ASCII.LF);
-            end if;
+            Append
+              (R,
+               "      counterexample: "
+               & (if Length (It.Counterexample) > 0
+                  then To_String (It.Counterexample)
+                  else "none (" & No_Counterexample_Reason (It) & ")")
+               & ASCII.LF);
             Append_Excerpt (R, Source_Excerpt (Source_Root, Loc));
             Append
               (R,
@@ -874,11 +957,11 @@ package body Adacovex.Prove_Output is
                & ASCII.LF);
          end;
       end loop;
-      if Stats.Unproved > Stats.Count then
+      if Stats.Unproved + Stats.Warnings > Stats.Count then
          Append
            (R,
             "    ... "
-            & Natural'Image (Stats.Unproved - Stats.Count)
+            & Natural'Image (Stats.Unproved + Stats.Warnings - Stats.Count)
             & " more (--verbose lists every check)"
             & ASCII.LF);
       end if;
@@ -956,7 +1039,9 @@ package body Adacovex.Prove_Output is
    --  @return "proof", "flow", or "budget".
    function Category_Of (It : Prove_Failure) return String is
    begin
-      if It.Budget then
+      if It.Warning then
+         return "warning";
+      elsif It.Budget then
          return "budget";
       elsif It.Flow then
          return "flow";
@@ -973,7 +1058,9 @@ package body Adacovex.Prove_Output is
       use Ada.Strings.Unbounded;
       K : constant String := To_String (It.Kind);
    begin
-      if It.Budget then
+      if It.Warning then
+         return K & " (proof warning)";
+      elsif It.Budget then
          return K & " (the provers gave up)";
       elsif It.Flow then
          return K;
@@ -997,6 +1084,20 @@ package body Adacovex.Prove_Output is
          return Fix_Hint (To_String (It.Kind));
       end if;
    end Fix_Of;
+
+   --  The counterexample a structured format carries. A finding with none
+   --  states the same reason the text block prints, so no format leaves the
+   --  field silent.
+   --  @param It  Finding.
+   --  @return The counterexample phrase, or `none (<reason>)`.
+   function Counterexample_Of (It : Prove_Failure) return String is
+      use Ada.Strings.Unbounded;
+   begin
+      if Length (It.Counterexample) > 0 then
+         return To_String (It.Counterexample);
+      end if;
+      return "none (" & No_Counterexample_Reason (It) & ")";
+   end Counterexample_Of;
 
    --  One Markdown table cell: a pipe is escaped so it cannot split the row,
    --  and a line break becomes a space so the row stays on one line.
@@ -1052,7 +1153,7 @@ package body Adacovex.Prove_Output is
       Append (R, ",""message"":" & Json_String (Message_Of (It)));
       Append (R, ",""solver"":" & Json_String (To_String (It.Solver)));
       Append (R, ",""counterexample"":");
-      Append (R, Json_String (To_String (It.Counterexample)));
+      Append (R, Json_String (Counterexample_Of (It)));
       Append (R, ",""flow"":" & (if It.Flow then "true" else "false"));
       Append (R, ",""budget"":" & (if It.Budget then "true" else "false"));
       Append (R, ",""call_sites"":" & Natural'Image (It.Call_Sites));
@@ -1069,13 +1170,14 @@ package body Adacovex.Prove_Output is
 
       R : Unbounded_String := Null_Unbounded_String;
    begin
-      if Stats.Unproved = 0 then
+      if Stats.Unproved = 0 and then Stats.Warnings = 0 then
          return "";
       end if;
       Append (R, "{""prover"":");
       Append (R, Json_String (Prover));
       Append (R, ",""unproved"":");
       Append (R, Natural'Image (Stats.Unproved));
+      Append (R, ",""warnings"":" & Natural'Image (Stats.Warnings));
       Append (R, ",""findings"":[");
       for I in 1 .. Stats.Count loop
          if I > 1 then
@@ -1095,7 +1197,7 @@ package body Adacovex.Prove_Output is
 
       R : Unbounded_String := Null_Unbounded_String;
    begin
-      if Stats.Unproved = 0 then
+      if Stats.Unproved = 0 and then Stats.Warnings = 0 then
          return "";
       end if;
       for I in 1 .. Stats.Count loop
@@ -1112,6 +1214,7 @@ package body Adacovex.Prove_Output is
                Append (R, "{""prover"":");
                Append (R, Json_String (Prover));
                Append (R, ",""unproved"":" & Img (Stats.Unproved));
+               Append (R, ",""warnings"":" & Img (Stats.Warnings));
                Append (R, ",");
                Append (R, One (One'First + 1 .. One'Last));
             end;
@@ -1129,11 +1232,14 @@ package body Adacovex.Prove_Output is
 
       R : Unbounded_String := Null_Unbounded_String;
    begin
-      if Stats.Unproved = 0 then
+      if Stats.Unproved = 0 and then Stats.Warnings = 0 then
          return "";
       end if;
       Append (R, "### Proof findings" & ASCII.LF & ASCII.LF);
       Append (R, "**" & Img (Stats.Unproved) & " unproved check(s)**");
+      if Stats.Warnings > 0 then
+         Append (R, " and " & Img (Stats.Warnings) & " warning(s)");
+      end if;
       if Prover'Length > 0 then
          Append (R, " (prover " & Prover & ")");
       end if;
@@ -1155,7 +1261,6 @@ package body Adacovex.Prove_Output is
             File_Part : Unbounded_String;
             Line      : Natural;
             Col       : Natural;
-            Cx        : constant String := To_String (It.Counterexample);
          begin
             Split_Location (Loc, File_Part, Line, Col);
             Append (R, "| `" & Md_Cell (To_String (File_Part)) & "` ");
@@ -1164,17 +1269,16 @@ package body Adacovex.Prove_Output is
             Append (R, "| " & Md_Cell (To_String (It.Kind)) & " ");
             Append (R, "| " & Category_Of (It) & " ");
             Append (R, "| " & Md_Cell (Message_Of (It)) & " ");
-            Append
-              (R, "| " & (if Cx'Length > 0 then Md_Cell (Cx) else "--") & " ");
+            Append (R, "| " & Md_Cell (Counterexample_Of (It)) & " ");
             Append (R, "| " & Md_Cell (Fix_Of (It)) & " |" & ASCII.LF);
          end;
       end loop;
-      if Stats.Unproved > Stats.Count then
+      if Stats.Unproved + Stats.Warnings > Stats.Count then
          Append
            (R,
             ASCII.LF
             & "... "
-            & Img (Stats.Unproved - Stats.Count)
+            & Img (Stats.Unproved + Stats.Warnings - Stats.Count)
             & " more (--verbose lists every check)"
             & ASCII.LF);
       end if;
@@ -1289,7 +1393,9 @@ package body Adacovex.Prove_Output is
                 (To_String (Stats.Items (I).Location),
                  To_String (Stats.Items (I).Kind));
          begin
-            if L'Length > 0 then
+            --  A warning is not a failed check, so it never becomes an
+            --  error annotation on the pull request.
+            if L'Length > 0 and then not Stats.Items (I).Warning then
                Ada.Text_IO.Put_Line (L);
             end if;
          end;

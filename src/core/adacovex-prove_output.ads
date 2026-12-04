@@ -34,6 +34,11 @@ package Adacovex.Prove_Output is
       --  True for a flow-analysis finding (an uninitialized object), False
       --  for a prover check.
       Flow           : Boolean := False;
+      --  True when the line is a proof warning the prover printed instead of
+      --  an unproved check (for example an output parameter nothing reads).
+      --  A warning is classifiable and carries a fix hint, but it never
+      --  counts as unproved and never fails the run.
+      Warning        : Boolean := False;
       --  True when the prover gave up instead of finding a counterexample:
       --  the proof ran out of budget, so a larger --steps is the next step
       --  and the code may well be correct.
@@ -60,13 +65,17 @@ package Adacovex.Prove_Output is
    type Failure_Array is array (1 .. Max_Failure_Items) of Prove_Failure;
 
    --  Counts gathered by one diagnostics pass over a captured gnatprove
-   --  output file. Unproved is every unproved finding the stream carried and
-   --  Count is how many of them Items names, so a reader sees both the scale
+   --  output file. Unproved is every unproved finding the stream carried,
+   --  Warnings is every classified proof warning, and Count is how many
+   --  findings of either kind Items names, so a reader sees both the scale
    --  of the failure and the first locations to fix.
    type Failure_Stats is record
       --  Distinct unproved findings seen in the stream; a repeated finding
       --  counts once.
       Unproved : Natural := 0;
+      --  Distinct proof warnings seen in the stream. A warning is reported
+      --  and hinted but never counted as unproved.
+      Warnings : Natural := 0;
       --  Entries filled in Items (<= Max_Failure_Items).
       Count    : Natural := 0;
       --  The first findings, in stream order.
@@ -85,8 +94,11 @@ package Adacovex.Prove_Output is
    --     unit.adb:31:05: "X" is not initialized
    --
    --  so the pass keeps the location, strips the optional severity word, and
-   --  derives the kind from the message. Every other line is ignored: a line
-   --  without a `file:line:column` prefix is not a finding, and a finding
+   --  derives the kind from the message. A proof warning that names a
+   --  call-shape problem (an assigned value nothing reads, a statement with
+   --  no effect, or an unreachable statement) is collected too, marked as a
+   --  warning, and hinted like a failure. Every other line is ignored: a line
+   --  without a `file:line:column` prefix is not a finding, and a message
    --  that reports a proof outcome rather than a failure is not one to act
    --  on. A check counts once per source location and check kind once the
    --  `, in call inlined at ...` suffix is removed: the prover can report one
@@ -102,11 +114,12 @@ package Adacovex.Prove_Output is
    procedure Collect_Failures
      (Path : String; Stats : out Failure_Stats; Summary_Path : String := "");
 
-   --  Render the diagnostics block for a proof run that left unproved checks:
-   --  how many, which prover produced them, the first check locations with
-   --  their kinds, and a one-line fix hint derived from the first check's
-   --  kind. It is empty when the run left no finding, so a clean run prints
-   --  nothing. Lines end with a line feed and the last line is the hint, so
+   --  Render the diagnostics block for a proof run that left unproved checks
+   --  or classified proof warnings: how many of each, which prover produced
+   --  them, the first check locations with their kinds, the counterexample
+   --  or the plain reason there is none, and a one-line fix hint derived
+   --  from the check's kind. It is empty when the run left no finding, so a
+   --  clean run prints nothing. Lines end with a line feed and the last line is the hint, so
    --  the caller can print the result as one block.
    --  @param Prover  The resolved prover identity (version or path), or ""
    --  when it is not known.
@@ -120,10 +133,10 @@ package Adacovex.Prove_Output is
 
    --  Render the same findings as one JSON object, so a CI job or a script
    --  can read the facts without parsing prose. It carries the prover
-   --  identity, the unproved count, and one entry per named finding with
-   --  its location, line, column, kind, solver, counterexample, flow and
-   --  budget flags, call-site count, source excerpt, and fix hint. It is
-   --  empty when the run left no finding.
+   --  identity, the unproved and warning counts, and one entry per named
+   --  finding with its location, line, column, kind, category, solver,
+   --  counterexample, flow and budget flags, call-site count, source
+   --  excerpt, and fix hint. It is empty when the run left no finding.
    --  @param Prover  The resolved prover identity, or "".
    --  @param Stats  Findings gathered by Collect_Failures.
    --  @param Source_Root  Directory the finding locations are relative to.
@@ -134,10 +147,10 @@ package Adacovex.Prove_Output is
 
    --  Render the same findings as one JSON object per line, so a CI job can
    --  read one finding per line without a parser for the enclosing object.
-   --  Every line carries the prover identity, the unproved count, and the
-   --  finding's location, file, line, column, kind, category, message,
-   --  solver, counterexample, call-site count, source excerpt, and fix hint.
-   --  It is empty when the run left no finding.
+   --  Every line carries the prover identity, the unproved and warning
+   --  counts, and the finding's location, file, line, column, kind,
+   --  category, message, solver, counterexample, call-site count, source
+   --  excerpt, and fix hint. It is empty when the run left no finding.
    --  @param Prover  The resolved prover identity, or "".
    --  @param Stats  Findings gathered by Collect_Failures.
    --  @param Source_Root  Directory the finding locations are relative to.

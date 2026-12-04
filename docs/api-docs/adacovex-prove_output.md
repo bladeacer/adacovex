@@ -32,12 +32,13 @@ type Failure_Array is array (1 .. Max_Failure_Items) of Prove_Failure;
 ```ada
 type Failure_Stats is record
 Unproved : Natural := 0;
+Warnings : Natural := 0;
 Count    : Natural := 0;
 Items    : Failure_Array;
 end record;
 ```
 
-> Counts gathered by one diagnostics pass over a captured gnatprove output file. Unproved is every unproved finding the stream carried and Count is how many of them Items names, so a reader sees both the scale of the failure and the first locations to fix.
+> Counts gathered by one diagnostics pass over a captured gnatprove output file. Unproved is every unproved finding the stream carried, Warnings is every classified proof warning, and Count is how many findings of either kind Items names, so a reader sees both the scale of the failure and the first locations to fix.
 
 ### type Prove_Failure
 
@@ -48,6 +49,7 @@ Ada.Strings.Unbounded.Null_Unbounded_String;
 Kind           : Ada.Strings.Unbounded.Unbounded_String :=
 Ada.Strings.Unbounded.Null_Unbounded_String;
 Flow           : Boolean := False;
+Warning        : Boolean := False;
 Budget         : Boolean := False;
 Solver         : Ada.Strings.Unbounded.Unbounded_String :=
 Ada.Strings.Unbounded.Null_Unbounded_String;
@@ -74,7 +76,7 @@ end record;
 
 ### function Diagnostics_Json (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
 
-> Render the same findings as one JSON object, so a CI job or a script can read the facts without parsing prose. It carries the prover identity, the unproved count, and one entry per named finding with its location, line, column, kind, solver, counterexample, flow and budget flags, call-site count, source excerpt, and fix hint. It is empty when the run left no finding.
+> Render the same findings as one JSON object, so a CI job or a script can read the facts without parsing prose. It carries the prover identity, the unproved and warning counts, and one entry per named finding with its location, line, column, kind, category, solver, counterexample, flow and budget flags, call-site count, source excerpt, and fix hint. It is empty when the run left no finding.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -86,7 +88,7 @@ end record;
 
 ### function Diagnostics_Jsonl (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
 
-> Render the same findings as one JSON object per line, so a CI job can read one finding per line without a parser for the enclosing object. Every line carries the prover identity, the unproved count, and the finding's location, file, line, column, kind, category, message, solver, counterexample, call-site count, source excerpt, and fix hint. It is empty when the run left no finding.
+> Render the same findings as one JSON object per line, so a CI job can read one finding per line without a parser for the enclosing object. Every line carries the prover identity, the unproved and warning counts, and the finding's location, file, line, column, kind, category, message, solver, counterexample, call-site count, source excerpt, and fix hint. It is empty when the run left no finding.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -110,7 +112,7 @@ end record;
 
 ### function Diagnostics_Text (Prover : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Source_Root : Standard.String) return Standard.String
 
-> Render the diagnostics block for a proof run that left unproved checks: how many, which prover produced them, the first check locations with their kinds, and a one-line fix hint derived from the first check's kind. It is empty when the run left no finding, so a clean run prints nothing. Lines end with a line feed and the last line is the hint, so the caller can print the result as one block.
+> Render the diagnostics block for a proof run that left unproved checks or classified proof warnings: how many of each, which prover produced them, the first check locations with their kinds, the counterexample or the plain reason there is none, and a one-line fix hint derived from the check's kind. It is empty when the run left no finding, so a clean run prints nothing. Lines end with a line feed and the last line is the hint, so the caller can print the result as one block.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -142,7 +144,7 @@ end record;
 
 ### procedure Collect_Failures (Path : Standard.String; Stats : Adacovex.Prove_Output.Failure_Stats; Summary_Path : Standard.String)
 
-> Collect the actionable failure detail of a captured gnatprove stream: the location and check kind of every unproved check, and of every flow finding that names an uninitialized object. A prover failure line has the shape unit.adb:54:08: medium: postcondition might fail and a flow finding the shape unit.adb:31:05: "X" is not initialized so the pass keeps the location, strips the optional severity word, and derives the kind from the message. Every other line is ignored: a line without a `file:line:column` prefix is not a finding, and a finding that reports a proof outcome rather than a failure is not one to act on. A check counts once per source location and check kind once the `, in call inlined at ...` suffix is removed: the prover can report one check once per inlined call site, so a repeated finding is not double-counted. The repeat count is kept in Call_Sites. The seen table is bounded, and a stream with more distinct findings than it holds keeps its later repeats.
+> Collect the actionable failure detail of a captured gnatprove stream: the location and check kind of every unproved check, and of every flow finding that names an uninitialized object. A prover failure line has the shape unit.adb:54:08: medium: postcondition might fail and a flow finding the shape unit.adb:31:05: "X" is not initialized so the pass keeps the location, strips the optional severity word, and derives the kind from the message. A proof warning that names a call-shape problem (an assigned value nothing reads, a statement with no effect, or an unreachable statement) is collected too, marked as a warning, and hinted like a failure. Every other line is ignored: a line without a `file:line:column` prefix is not a finding, and a message that reports a proof outcome rather than a failure is not one to act on. A check counts once per source location and check kind once the `, in call inlined at ...` suffix is removed: the prover can report one check once per inlined call site, so a repeated finding is not double-counted. The repeat count is kept in Call_Sites. The seen table is bounded, and a stream with more distinct findings than it holds keeps its later repeats.
 
 | Parameter | Description |
 |-----------|-------------|
