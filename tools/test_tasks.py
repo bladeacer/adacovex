@@ -326,11 +326,7 @@ class DiagnosticCoverageTests(unittest.TestCase):
                 f" {row['status']!r}")
 
     def test_every_case_has_a_worked_example(self) -> None:
-        #  A warning row is documented on the contributing page, not the
-        #  generated fixture page, so only fixture-backed rows need an
-        #  example there. The gate exempts them too.
-        cases = {row["case"] for row in diagnostic_coverage.matrix_rows()
-                 if not diagnostic_coverage.is_warning_row(row)}
+        cases = {row["case"] for row in diagnostic_coverage.matrix_rows()}
         self.assertEqual(cases, diagnostic_coverage.example_cases(),
                          "the matrix and the worked-example page list"
                          " different cases")

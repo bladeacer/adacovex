@@ -16,12 +16,6 @@ This gate fails when the three sources drift:
 * a matrix case has no worked example on the usage page, or the page names a
   case the matrix does not.
 
-A row marked Warning is a classified proof warning, not an unproved check.
-It carries a hint keyword but no fixture pair, because a warning leaves the
-proof green, and its example lives on the dogfood section of the
-contributing page rather than the generated fixture page. Warning rows are
-therefore exempt from the fixture and worked-example rules; every other row
-still needs both.
 
 Usage: python3 tools/check-diagnostic-coverage.py
 Exit code 0 when the matrix agrees with the code, the fixtures, and the
@@ -89,11 +83,6 @@ def fixture_names() -> Set[str]:
     return names
 
 
-def is_warning_row(row: Row) -> bool:
-    """Whether a matrix row documents a proof warning rather than a check."""
-    return row["status"].startswith("Warning")
-
-
 def example_cases() -> Set[str]:
     """The cases the worked-example page prints a block for."""
     if not EXAMPLES.is_file():
@@ -143,8 +132,7 @@ def main() -> int:
                 f" reads {row['status']!r}; a proven pair is Supported")
 
     examples = example_cases()
-    fixture_cases = {row["case"] for row in rows if not is_warning_row(row)}
-    for name in sorted(fixture_cases - examples):
+    for name in sorted(cases - examples):
         problems.append(
             f"case {name!r} has no worked example on {EXAMPLES.relative_to(ROOT)}")
     for name in sorted(examples - cases):
