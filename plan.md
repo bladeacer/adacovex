@@ -286,11 +286,27 @@ a path by hand.
 - [ ] Record a request for calendar versioning and for an LTS channel as low
   priority, with no release assigned. Neither has a definition adacovex can
   check today.
+- [ ] Record the minimum supported gnatprove version: the oldest release that
+  carries the output, SARIF, unit (`-u`), and option features the code reads.
+  The parser tests carry shapes from 15.1.0 and 16.1.0, so the floor is no
+  newer than 15.1.0.
 
 **Tests:** native config tests per strategy and precedence; a CLI e2e reject
 path for an unknown strategy.
 
 **Verify:** `just test`, `just cli-e2e`, `just config-parity-check`.
+
+**Toolchain pin (decided 2026-12-04):** keep the dev and CI gnatprove pin on
+the latest stable release that both the local toolchain and the CI compiler
+can install, currently 16.1.0. gnatprove 16.2.0 is published and proves this
+tree cleanly (1060 VCs, 0 unproved), but the newest `gnat_native` crate is
+16.2.0-pre0, so CI cannot pair it with a stable 16.2 compiler. The only
+reason to move is the reported 16.2.0 solver performance, so revisit when
+`alr show gnat_native=16.2.0` resolves. adacovex relies on long-standing
+gnatprove features, so the pin gives reproducibility rather than a feature
+floor: record the minimum supported gnatprove version separately, and let
+`just version-consistency-check` keep every manifest, ledger, and example on
+the chosen version.
 
 ### R13.2 - Skip directories respect `.gitignore` by default
 
