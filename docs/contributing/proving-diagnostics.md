@@ -195,13 +195,12 @@ a later language version is out of scope for now.
 **Status** means:
 
 - **Supported** -- the check kind is classified, a specific fix hint is
-  printed, and a broken/fixed fixture pair proves the block and the hint.
+  printed, and a broken/fixed fixture pair proves the block and the hint. A
+  **Supported (warning shape)** row is the same contract for a proof warning:
+  the broken variant proves, prints a `warning:` finding with the hint, and
+  the fixed variant prints no block.
 - **Hinted** -- the check kind is classified and gets a specific hint, but no
   fixture pair exists yet. No row uses it today.
-- **Warning** -- the message is a proof warning, not an unproved check. It is
-  classified and hinted, the run stays green, and the block prints it with a
-  `warning:` severity. A warning leaves the proof proved, so it has no
-  broken/fixed fixture pair; its examples are on the dogfood section below.
 - **Fallback** -- the message is reported with its location and the generic
   "add the precondition, loop invariant, or postcondition" hint. The check is
   not classified yet.
@@ -236,9 +235,9 @@ analysis, and `none` means the run stopped before any check was analysed.
 | `modular` | range check (modular narrowing) | modular, range | yes | Supported | `modular` |
 | `floating_point` | float overflow check | floating, float | yes | Supported | `floating_point` |
 | `aliasing` | flow error (aliasing) | aliasing, ownership | n/a | Supported (flow-error shape) | `aliasing` |
-| `assigned_value` | assigned value never read (warning) | assigned | n/a | Warning | - |
-| `statement_no_effect` | statement has no effect (warning) | effect | n/a | Warning | - |
-| `unreachable_statement` | unreachable statement (warning) | unreachable | n/a | Warning | - |
+| `assigned_value` | assigned value never read (warning) | assigned | n/a | Supported (warning shape) | `assigned_value` |
+| `statement_no_effect` | statement has no effect (warning) | effect | n/a | Supported (warning shape) | `statement_no_effect` |
+| `unreachable_statement` | unreachable statement (warning) | unreachable | n/a | Supported (warning shape) | `unreachable_statement` |
 <!-- diagnostic-matrix:end -->
 
 A **Fallback** row is not a promise. It is the current boundary: the message
@@ -248,9 +247,10 @@ not as a diagnosis you can act on without reading `--verbose`.
 
 No row is Fallback or Hinted today.
 Every classified check has a specific hint and a fixture pair that prints it.
-The three Warning rows are the shape the Ada_CRDT dogfood run prints: an out
+The three warning rows are the shape the Ada_CRDT dogfood run prints: an out
 parameter nothing reads, a statement the compiler inlined away, and a
-statement the flow analysis proved unreachable.
+statement the flow analysis proved unreachable. Each now has its own
+broken/fixed pair, so the worked-example page prints the warning block too.
 
 The 1.74.0 release added the postcondition, assertion, range, discriminant,
 pointer dereference, predicate, float overflow, subtype conversion, modular,

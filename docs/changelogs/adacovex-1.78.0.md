@@ -76,10 +76,14 @@ line reads `counterexample: none (<reason>)`: flow analysis names no failing
 input, the provers gave up before searching, a warning names no failing input,
 or the prover supplied none.
 
-The classifier audit added a row per warning to the diagnostics matrix. A
-Warning row carries no fixture pair, because a warning leaves the proof green;
-its example is the `../Ada_CRDT` dogfood run. That run now reports 11 distinct
-warnings, names the first 8, and prints all three hints.
+The classifier audit added a broken/fixed fixture pair for each warning: an
+`in out` value nothing reads, a statement the compiler inlined away, and a
+`case` branch that can never run. Each pair proves in both variants, the
+broken one prints a `warning:` block, and the fixed one prints no block. The
+diagnostics matrix and the worked-example page carry all three rows.
+
+The `../Ada_CRDT` dogfood run now reports 11 distinct warnings, names the
+first 8, and prints all three hints.
 
 ## Fixes
 
@@ -113,10 +117,9 @@ manual root, so the home link works at any address depth, online and offline.
 
 Native suite: 2652/2652 passing across 30 categories, 0 skips.
 
-`just cli-e2e` passes 239 checks. `just prove-e2e` passes 334 checks over 21
-committed fixture projects, including the warning classifications. `just
-tools-check` passes 271 tests, including the diagnostics gate's Warning-row
-rule.
+`just cli-e2e` passes 239 checks. `just prove-e2e` passes 388 checks over 24
+committed fixture projects, including the three warning pairs. `just
+tools-check` passes 271 tests.
 
 ## Proof Results
 
@@ -129,9 +132,13 @@ The tree proves at the default budget (gnatprove 16.1.0: 1060 VCs, 0 unproved,
 and Class A Achieved under `--standard=all`.
 
 The warm pipeline read 19 426 `newfstatat` calls, the same count recorded for
-the R12.1 tree, so this change widened no stat gap. Five warm runs read 748--804
-ms at load 2.6--4.4, above twice the 378.9 ms recorded for 1.77.0. D18 in the
-debt register holds the measured evidence, and v1.83.0 owns the fix.
+the R12.1 tree, so this change widened no stat gap.
+
+A warm run read about 730 ms on this session, against the 378.9 ms recorded for
+1.77.0. A paired run on one box showed the cause: the 1.77.0 binary read
+717--729 ms on the same tree, and the host was in `powersave` at 400--770 MHz.
+The two binaries are within noise of each other, so no v1.78.0 regression
+opened and the debt register has no new row.
 
 ## Traceability
 
@@ -151,4 +158,5 @@ HLR-DOCS: a missing manual URL returns the bundled 404 page with a link to the
 manual root at any address depth.
 
 HLR-PERF: the 1.78.0 session records 19 426 `newfstatat` calls, unchanged from
-the R12.1 profile, and opens D18 for the unexplained warm wall.
+the R12.1 profile, and a paired run shows the current binary and the 1.77.0
+binary at the same warm wall.

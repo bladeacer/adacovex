@@ -51,11 +51,13 @@ A Markdown block:
 
 The examples target the Ada 2012 / SPARK 2014 contract specification.
 A feature from a later language version is out of scope for now.
-Each case holds two projects: a broken variant with one contract mistake, and a fixed variant that differs in one line and proves.
+Each case holds two projects: a broken variant with one contract mistake, and a fixed variant that proves.
 
-Every broken variant below stops at one check.
+Most broken variants stop at one check.
 The block names the prover, the source location, the check kind, and one fix hint.
 A check that the provers could not decide says that they gave up, and its hint raises the proof budget instead of naming a contract.
+
+The last three cases are proof warnings: the broken variant proves, prints a `warning:` finding, and the fixed variant prints no block.
 
 ## How to read a block
 
@@ -370,6 +372,45 @@ The broken variant stops before the proof, so it prints no block. The fixed vari
 --> prove_diag_typo_identifier_broken.ads:9:29
     9 |         with Pre  => X in 0 .. Max_Value,
       |                                ^~~~~~~~~
+```
+
+### `assigned_value` -- assigned value never read
+
+The broken variant proves, but it prints a proof warning. The fixed variant, `prove_diag_assigned_value_fixed`, proves every check.
+
+```
+  proof:      0 unproved check(s); 1 warning(s) (prover alr:16.1.0)
+    prove_diag_assigned_value_broken.adb:16:18: warning: assigned value never read
+      counterexample: none (a proof warning names no failing input)
+            Set_Value (Ctx, Result);
+                       ^
+      fix: read the value the call writes; an out parameter whose result nothing reads is dead, so use it or make the parameter in
+```
+
+### `statement_no_effect` -- statement has no effect
+
+The broken variant proves, but it prints a proof warning. The fixed variant, `prove_diag_statement_no_effect_fixed`, proves every check.
+
+```
+  proof:      0 unproved check(s); 1 warning(s) (prover alr:16.1.0)
+    prove_diag_statement_no_effect_broken.adb:8:07: warning: statement has no effect
+      counterexample: none (a proof warning names no failing input)
+            if Sig'Length = 4 then
+            ^
+      fix: remove the statement, or make it change a value the code reads; the compiler inlined it away
+```
+
+### `unreachable_statement` -- unreachable statement
+
+The broken variant proves, but it prints a proof warning. The fixed variant, `prove_diag_unreachable_statement_fixed`, proves every check.
+
+```
+  proof:      0 unproved check(s); 1 warning(s) (prover alr:16.1.0)
+    prove_diag_unreachable_statement_broken.adb:12:25: warning: unreachable statement
+      counterexample: none (a proof warning names no failing input)
+               when others => return 4;
+                              ^
+      fix: remove the unreachable statement, or change the condition above it so the branch can run
 ```
 
 <!-- diagnostics-examples:end -->

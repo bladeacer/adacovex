@@ -36,7 +36,7 @@ version spec, SBOM), and its changelog is
 [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work is
 complete and recorded in [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md):
 R12.1-R12.7, 2652/2652 native tests across 30 categories, 239 CLI e2e checks,
-334 prove-e2e checks over 21 committed fixture projects, 271 tools tests, and
+388 prove-e2e checks over 24 committed fixture projects, 271 tools tests, and
 1060 VCs at Gold.
 
 The debt register holds one open row (D17, configuration keys the flags have
@@ -230,9 +230,9 @@ fixes it, not only when a fixture happens to be covered.
 statement`, prints each with a `warning:` severity and its own hint, and never
 counts one as unproved or changes the exit code. Every finding states its
 counterexample, or `none (<reason>)` when the prover supplied none, the run
-went to flow analysis, or the provers gave up. The matrix gains three Warning
-rows (no fixture pair, because a warning leaves the proof green) and the
-dogfood section prints all three hints. The Ada_CRDT run now reports 11
+went to flow analysis, or the provers gave up. Each warning has a broken/fixed
+fixture pair that proves green, so the matrix row is Supported (warning shape)
+and the worked-example page prints its block. The Ada_CRDT run now reports 11
 distinct warnings over 8 named findings.
 
 **Tests:** prove-e2e per new hint; `diagnostics-coverage-check`.
