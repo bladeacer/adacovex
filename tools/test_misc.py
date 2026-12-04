@@ -257,6 +257,10 @@ class TestGNATprovePin(unittest.TestCase):
     def test_consistent_pins_pass(self) -> None:
         self.assertEqual(check_version.check_gnatprove(), [])
 
+    def test_tilde_pin_is_accepted(self) -> None:
+        self._write("alire-dev.toml", 'gnatprove = "~16.1.0"\n')
+        self.assertEqual(check_version.check_gnatprove(), [])
+
     def test_drifted_workflow_fails(self) -> None:
         self._seed(workflow="15.1.0")
         problems = check_version.check_gnatprove()

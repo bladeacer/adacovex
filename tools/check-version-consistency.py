@@ -159,7 +159,7 @@ def sbom_versions(path: Optional[Path] = None) -> Tuple[Optional[str], Optional[
 # alire-dev.toml pin, and keeps the two prose examples that illustrate a
 # version-set expression from going stale.
 GNATPROVE_MANIFEST: Path = ROOT / "alire-dev.toml"
-GNATPROVE_RE: str = r'^gnatprove\s*=\s*"\^?([^"]+)"'
+GNATPROVE_RE: str = r'^gnatprove\s*=\s*"[~^=]?([^"]+)"'
 GNAT_VERSION_RE: str = r"gnat-version:\s*['\"]?(\d+\.\d+\.\d+)"
 # Live pins that must all name the same gnatprove version.
 GATED_GNAT_FILES: Tuple[Path, ...] = (
