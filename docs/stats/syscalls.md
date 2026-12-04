@@ -3,16 +3,16 @@
 `strace -c` counts the syscalls of one warm pipeline run. strace serialises the workload, so the table is for counts, never for wall time. The profile follows child processes (`strace -f`); this run spawned none (`execve` is 1), so every call belongs to adacovex. A host without strace writes no table and says so.
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.77.0` on 2026-11-30.
+Measured on adacovex `1.78.0` on 2026-12-04.
 
 | Syscall | Calls |
 |---------|-------|
-| `newfstatat` | 19241 |
-| `openat` | 1269 |
-| `read` | 4620 |
-| `write` | 323 |
+| `newfstatat` | 20170 |
+| `openat` | 1321 |
+| `read` | 4739 |
+| `write` | 335 |
 | `execve` | 1 |
-| `total` | 29853 |
+| `total` | 31155 |
 <!-- perf-report:end -->
 
 The path-level profile behind the count, with the hot paths and the four

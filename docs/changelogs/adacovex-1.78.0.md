@@ -85,6 +85,19 @@ diagnostics matrix and the worked-example page carry all three rows.
 The `../Ada_CRDT` dogfood run now reports 11 distinct warnings, names the
 first 8, and prints all three hints.
 
+### C7: The supported gnatprove range is documented
+
+The proving guide and the platforms page state the floor: gnatprove 15.1.0,
+whose summary layout, SARIF report, and proof options the parser and the
+runner already carry. The 1.8.0 record proved the tree with that release, so
+newer 15.x and 16.x releases need no adacovex change.
+
+The dev pin moves from a caret to `~16.1.0`. A caret range resolved the
+latest 16.x release, so the local proof ran 16.2.0 even though the manifest
+named 16.1.0. A paired cold comparison on this tree reads 16.2.0 at
+119.7--127.4 s and 16.1.0 at 139.5--153.1 s, but 16.2.0 waits for a stable
+`gnat_native` 16.2.0 before adoption.
+
 ## Fixes
 
 ### H1: A floating action ref pulls the version it names
@@ -131,14 +144,17 @@ The tree proves at the default budget (gnatprove 16.1.0: 1060 VCs, 0 unproved,
 0 justified). Self-assessment: Gold, 100% docstrings, DAL-C Achieved, ASIL B
 and Class A Achieved under `--standard=all`.
 
-The warm pipeline read 19 426 `newfstatat` calls, the same count recorded for
-the R12.1 tree, so this change widened no stat gap.
+The warm pipeline read 20 170 `newfstatat` calls, 4.8 percent above the
+19 241 count recorded for 1.77.0. Three fixture projects and their release
+records explain the walk; the count is far below 2x, so this change widened
+no stat gap.
 
-A warm run read about 730 ms on this session, against the 378.9 ms recorded for
-1.77.0. A paired run on one box showed the cause: the 1.77.0 binary read
-717--729 ms on the same tree, and the host was in `powersave` at 400--770 MHz.
-The two binaries are within noise of each other, so no v1.78.0 regression
-opened and the debt register has no new row.
+The first 1.78.0 session read pipeline warm 377.8 ms and prove warm 724.1 ms
+at load 4.88, in step with 1.77.0's 378.9 ms. Later sessions read about 2x
+while the `powersave` governor held the cores at 400--960 MHz and the stat
+count stayed put. A paired run on one box read 717--729 ms for the 1.77.0
+binary and 715--734 ms for the current one, so no v1.78.0 regression opened
+and the debt register has no new row.
 
 ## Traceability
 
@@ -157,6 +173,7 @@ list, and a floating tag moves only forward.
 HLR-DOCS: a missing manual URL returns the bundled 404 page with a link to the
 manual root at any address depth.
 
-HLR-PERF: the 1.78.0 session records 19 426 `newfstatat` calls, unchanged from
-the R12.1 profile, and a paired run shows the current binary and the 1.77.0
-binary at the same warm wall.
+HLR-PERF: the 1.78.0 session records 20 170 `newfstatat` calls, and a paired
+run shows the current binary and the 1.77.0 binary at the same warm wall.
+HLR-PROVE: the proving guide and the platforms page name gnatprove 15.1.0 as
+the floor, and the dev manifest pins `~16.1.0` for reproducible runs.

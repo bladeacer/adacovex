@@ -286,14 +286,18 @@ a path by hand.
 - [ ] Record a request for calendar versioning and for an LTS channel as low
   priority, with no release assigned. Neither has a definition adacovex can
   check today.
-- [ ] Record the minimum supported gnatprove version: the oldest release that
+- [x] Record the minimum supported gnatprove version: the oldest release that
   carries the output, SARIF, unit (`-u`), and option features the code reads.
-  The parser tests carry shapes from 15.1.0 and 16.1.0, so the floor is no
-  newer than 15.1.0.
-- [ ] Compare the 16.2.0 solver against 16.1.0 with a paired
+  The parser tests carry shapes from 15.1.0 and 16.1.0, and the 1.8.0 record
+  proved the tree with 15.1.0, so 15.1.0 is the documented floor. It is on the
+  proving guide and the platforms page.
+- [x] Compare the 16.2.0 solver against 16.1.0 with a paired
   `prove --no-cache` run on one box, and record the wall time and the VC count
-  for both. Adopt 16.2.0 only when it wins the pairing and a stable
-  `gnat_native` 16.2.0 resolves for local and CI use.
+  for both. Two reverse-order pairs on the 1.78.0 tree (1060 VCs, result cache
+  and session wiped) read 16.2.0 at 127.4 s and 119.7 s and 16.1.0 at 139.5 s
+  and 153.1 s. Both pairs favour 16.2.0, but the host load moved between runs,
+  so the figure is indicative, not a controlled benchmark. Do not adopt yet:
+  no stable `gnat_native` 16.2.0 resolves for local and CI use.
 
 **Tests:** native config tests per strategy and precedence; a CLI e2e reject
 path for an unknown strategy.
@@ -302,14 +306,15 @@ path for an unknown strategy.
 
 **Toolchain pin (decided 2026-12-04):** keep the dev and CI gnatprove pin on
 the latest stable release that both the local toolchain and the CI compiler
-can install, currently 16.1.0. gnatprove 16.2.0 is published and proves this
-tree cleanly (1060 VCs, 0 unproved), but the newest `gnat_native` crate is
-16.2.0-pre0, so CI cannot pair it with a stable 16.2 compiler. The only
-reason to move is the reported 16.2.0 solver performance, so revisit when
-`alr show gnat_native=16.2.0` resolves. adacovex relies on long-standing
-gnatprove features, so the pin gives reproducibility rather than a feature
-floor: record the minimum supported gnatprove version separately, and let
-`just version-consistency-check` keep every manifest, ledger, and example on
+can install, currently 16.1.0. The pin is `~16.1.0`: a caret let `alr`
+resolve 16.2.0 silently, and the comparison above ran that way. gnatprove
+16.2.0 is published and proves this tree cleanly (1060 VCs, 0 unproved), but
+the newest `gnat_native` crate is 16.2.0-pre0, so CI cannot pair it with a
+stable 16.2 compiler. The only reason to move is the reported 16.2.0 solver
+performance, so revisit when `alr show gnat_native=16.2.0` resolves.
+adacovex relies on long-standing gnatprove features, so the pin gives
+reproducibility rather than a feature floor, and
+`just version-consistency-check` keeps every manifest, ledger, and example on
 the chosen version.
 
 ### R13.2 - Skip directories respect `.gitignore` by default

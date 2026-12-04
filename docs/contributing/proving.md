@@ -40,6 +40,17 @@ The [result cache](../glossary/ste100/tooling-terms.md#technical-name-result-cac
 without a `gnatprove.out` at all is graded `Stone` with proof metrics `N/A`.
 Run `prove` to generate one.
 
+### Supported gnatprove versions
+
+The documented floor is gnatprove 15.1.0. The parser carries the 15.x and 16.x
+summary layouts, the SARIF report, the per-unit (`-u`) option, and the proof
+options that adacovex sends; the 1.8.0 proof record read 503 VCs on gnatprove
+15.1.0. Newer 15.x and 16.x releases need no adacovex change.
+
+The dev manifest pins `~16.1.0` for reproducible measurements, not because a
+newer prover is required. A caret range resolves the latest 16.x release, so
+the tilde keeps the local and CI runs on one minor line.
+
 ### The two caches -- why prove timings vary
 
 `prove` interacts with two independent caches, and knowing which one is

@@ -81,8 +81,8 @@ tools, or output must also update, in the same change:
 `just prove` timing table as one column per **phase**, never one per release.
 A phase is a range of versions whose implementation methodology is largely
 similar (so far 1.55.0-1.56.0 (closed, rep 1.55.0), 1.57.0-1.60.0 (closed,
-rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.76.0 (open, rep
-1.76.0)).
+rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.78.0 (open, rep
+1.78.0)).
 Fold each new version into the open phase while the methodology holds; close
 the phase and open a new one on a methodology shift. From 1.75.0 the open
 column is re-measured at each version, so its representative is the latest
@@ -113,8 +113,10 @@ when the representative moves. Compare two versions with a paired run on one
 box, never with two columns from different sessions. D16 (the 35-times stat
 regression) closed in v1.76.0, so the baseline is the post-fix shape: 19 014
 `newfstatat` calls and 354.6 ms pipeline warm on an idle host, recorded in
-`docs/stats/`. A 1.77.0 session at load 3.28 read 378.9 ms and 19 241 calls for
-a slightly larger tree, within 7 percent of the idle wall, while an earlier
+`docs/stats/`. A 1.78.0 session at load 4.88 read 377.8 ms and 20 170 calls for
+a tree with three more fixture projects; later sessions read about 2x while
+the `powersave` governor held 400--960 MHz, and the stat count stayed put. A
+1.77.0 session at load 3.28 read 378.9 ms and 19 241 calls, while an earlier
 same-day session at load 1.99 read 427 ms. A 1.76.0 session at load 2.85 read
 682 ms. Read the wall beside its load, and treat the stat count as the
 comparable figure. No change may widen the stat gap.

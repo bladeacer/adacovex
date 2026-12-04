@@ -7,18 +7,18 @@ This section is the record of measured adacovex figures. Each page states the ve
 ## At a glance
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.77.0` on 2026-11-30.
+Measured on adacovex `1.78.0` on 2026-12-04.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 378.9 ms | [Timings](timings.md) |
-| Pipeline cold | 413.3 ms | [Timings](timings.md) |
-| Prove warm | 667.8 ms | [Timings](timings.md) |
-| Build warm (no-op) | 633.4 ms | [Timings](timings.md) |
-| Binary size | 10.8 MiB (11344832 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.7 MiB (2808821 bytes) | [Docs bundle](bundle.md) |
-| Cache hits (warm run) | 50 | [Cache](cache.md) |
-| Native tests | 2606 passed | [Tests](tests.md) |
+| Pipeline warm | 377.8 ms | [Timings](timings.md) |
+| Pipeline cold | 410.9 ms | [Timings](timings.md) |
+| Prove warm | 724.1 ms | [Timings](timings.md) |
+| Build warm (no-op) | 313.4 ms | [Timings](timings.md) |
+| Binary size | 17.1 MiB (17915688 bytes) | [Binary size](binary-size.md) |
+| Bundled manual spec | 2.7 MiB (2855992 bytes) | [Docs bundle](bundle.md) |
+| Cache hits (warm run) | 51 | [Cache](cache.md) |
+| Native tests | 2652 passed | [Tests](tests.md) |
 
 ## Host profile
 
@@ -26,15 +26,15 @@ Measured on adacovex `1.77.0` on 2026-11-30.
 |------|-------|
 | CPU | `12th Gen Intel(R) Core(TM) i7-1255U` |
 | Cores | `12` |
-| Kernel | `7.3.6-arch1-1` |
+| Kernel | `7.3.6-arch1-2` |
 | Platform | `Linux x86_64` |
 | Filesystem | `ext4` |
 | Compiler | `GNATMAKE 16.2.1 20260810` |
 | gnatprove | `unknown` |
-| Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
+| Build profile | `development (-O1 -gnatn -g; alr build)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `3.28` |
+| Load average (1 min) | `4.88` |
 <!-- perf-report:end -->
 
 ## What the numbers mean

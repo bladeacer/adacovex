@@ -37,12 +37,13 @@ from an older version never fills the gap.
 - **1.61.0-1.62.0** (closed, representative 1.62.0): every figure records
   `/proc/loadavg`, because this shared box moves the cold rows by more than 50
   percent on one binary.
-- **1.63.0-1.77.0** (open, representative 1.77.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
+- **1.63.0-1.78.0** (open, representative 1.78.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
   the concurrent pre-build bundle, and the `just bench` step breakdown opened
   the phase. 1.69.0-1.75.0 fold in: the campaign grew to 1060 [VCs](../../glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) and the
   tooling moved, but the prove path and the measurement did not. 1.76.0 folds
-  in with the D16 fix and a quiet-host re-measure, and 1.77.0 folds in with a
-  documentation and configuration release that leaves the prove path alone.
+  in with the D16 fix and a quiet-host re-measure, 1.77.0 folds in with a
+  documentation and configuration release, and 1.78.0 folds in with the
+  terminal-voice release. None of the three moves the prove path.
 
 ## Pipeline timing by phase
 
@@ -51,7 +52,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 41 ms | 66 ms |
 | 1.57.0-1.60.0 | 1.58.0 | 35.5 ms +/- 1.8 ms | 62.3 ms +/- 0.8 ms |
 | 1.61.0-1.62.0 | 1.62.0 | 41.7 ms | about 72 ms |
-| 1.63.0-1.77.0 | 1.77.0 | 378.9 ms +/- 18.6 ms | 413.3 ms +/- 12.8 ms |
+| 1.63.0-1.78.0 | 1.78.0 | 377.8 ms +/- 12.8 ms | 410.9 ms +/- 6.4 ms |
 
 ## Prove timing by phase
 
@@ -60,7 +61,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 50 ms | 72-82 s / 878 VCs |
 | 1.57.0-1.60.0 | 1.58.0 | 45.8 ms +/- 3.9 ms | 63.8 s / 1047 VCs |
 | 1.61.0-1.62.0 | 1.62.0 | 54.1 ms +/- 3.2 ms | 64.5 s +/- 4.2 s / 1054 VCs |
-| 1.63.0-1.77.0 | 1.77.0 | 667.8 ms +/- 6.9 ms | not measured |
+| 1.63.0-1.78.0 | 1.78.0 | 724.1 ms +/- 6.3 ms | not measured |
 
 ## Warm-run syscalls by phase
 
@@ -69,27 +70,29 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | ~7.3k |
 | 1.57.0-1.60.0 | 1.58.0 | 7 508 |
 | 1.61.0-1.62.0 | 1.62.0 | 14 106 |
-| 1.63.0-1.77.0 | 1.77.0 | 19 241 |
+| 1.63.0-1.78.0 | 1.78.0 | 20 170 |
 
 ## Reading the numbers
 
-### 1.77.0 (open phase)
+### 1.78.0 (open phase)
 
-- The column is the final session on 2026-11-30 on the release profile and the
-  same 12-core i7-1255U, with a 1-minute load of 3.28. Pipeline warm reads
-  378.9 ms (10 runs), pipeline cold 413.3 ms (5 runs), and prove warm 667.8 ms
-  (5 runs), all within 7 percent of the quiet 1.76.0 column.
-- **An earlier same-day session was host-bound.** At load 1.99 it read
-  pipeline warm 427.0 ms and prove warm 794.5 ms, about 1.2 times the quiet
-  column, and a re-run on the final tree returned the values above. The walls
-  move with the host; the stat count does not.
-- **The stat count is the comparison to trust.** The warm run makes 19 241
-  `newfstatat` calls, 1.2 percent above the 19 014 count for a tree that grew by
-  a changelog, a fixture pair, and a few pages. No stat gap opened, so the code
-  shape did not change and no debt row is needed.
+- The column is the first session on 2026-12-04 on the release profile and the
+  same 12-core i7-1255U, with a 1-minute load of 4.88. Pipeline warm reads
+  377.8 ms (10 runs), pipeline cold 410.9 ms (5 runs), and prove warm 724.1 ms
+  (5 runs), within 9 percent of the 1.77.0 column.
+- **Later sessions were host-bound.** The same binary read pipeline warm
+  769-824 ms and prove warm 1.39-1.49 s while the `powersave` governor held the
+  cores at 400-960 MHz. The stat count stayed at 20 170 across those sessions.
+  The first session is the column, and the stat count is the comparison to
+  trust.
+- **The stat count grew with the tree.** The warm run makes 20 170
+  `newfstatat` calls, 4.8 percent above the 19 241 count for 1.77.0. Three
+  fixture projects, their manifests, and the release records explain the walk.
+  The count is far below 2x, so no stat gap opened.
 - Prove cold was not measured in this session, so its cell reads "not
-  measured" rather than carrying the 1.76.0 time forward. The next quiet
-  session fills it in.
+  measured" rather than carrying the 1.76.0 time forward. The paired solver
+  comparison on `plan.md` reads 16.1.0 at 139.5-153.1 s and 16.2.0 at
+  119.7-127.4 s with the cache and session wiped.
 
 ### 1.76.0 (the quiet re-measure)
 
@@ -141,7 +144,8 @@ from an older version never fills the gap.
 - The warm syscall floor is the directory walk. The 1.63.0 memo took it from
   14 597 to 7 924 by memoising the directories the old 64-entry cap rejected.
   The 1.75.0 column lost that benefit (282 020), and the D16 fix in 1.76.0
-  returned the floor to the tree's own size (about 19 000).
+  returned the floor to the tree's own size (about 19 000, and 20 170 for the
+  larger 1.78.0 tree).
 - A session is not a measurement. Treat an absolute figure as the shape of its
   session, and prove a difference with a paired run.
 - The self tree has no vendored component, so a change that only touches

@@ -131,6 +131,14 @@ To keep the tool free of 32/64-bit and endian surprises, adacovex:
   time, with overlong input failing loudly (skipped, count incremented,
   [DAL](../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal) unmet) instead of silently truncated.
 
+## Supported gnatprove versions
+
+Proof assessment needs gnatprove. The documented floor is 15.1.0: adacovex
+reads the summary, the SARIF report, and the proof options that release and
+every later 15.x and 16.x release provide. The dev pin is `~16.1.0` for
+reproducible runs, and a target's own manifest can name another compatible
+version.
+
 ## `status` subcommand
 
 `adacovex status` reports platform and [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit) state without running
