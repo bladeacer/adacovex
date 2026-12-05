@@ -7,18 +7,18 @@ This section is the record of measured adacovex figures. Each page states the ve
 ## At a glance
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.78.0` on 2026-12-04.
+Measured on adacovex `1.79.0` on 2026-12-05.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 377.8 ms | [Timings](timings.md) |
-| Pipeline cold | 410.9 ms | [Timings](timings.md) |
-| Prove warm | 724.1 ms | [Timings](timings.md) |
-| Build warm (no-op) | 313.4 ms | [Timings](timings.md) |
-| Binary size | 17.1 MiB (17915688 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.7 MiB (2855992 bytes) | [Docs bundle](bundle.md) |
-| Cache hits (warm run) | 51 | [Cache](cache.md) |
-| Native tests | 2652 passed | [Tests](tests.md) |
+| Pipeline warm | 384.4 ms | [Timings](timings.md) |
+| Pipeline cold | 442.8 ms | [Timings](timings.md) |
+| Prove warm | 721.9 ms | [Timings](timings.md) |
+| Build warm (no-op) | 608.9 ms | [Timings](timings.md) |
+| Binary size | 11.1 MiB (11649592 bytes) | [Binary size](binary-size.md) |
+| Bundled manual spec | 2.7 MiB (2876084 bytes) | [Docs bundle](bundle.md) |
+| Cache hits (warm run) | 52 | [Cache](cache.md) |
+| Native tests | 2672 passed | [Tests](tests.md) |
 
 ## Host profile
 
@@ -31,10 +31,10 @@ Measured on adacovex `1.78.0` on 2026-12-04.
 | Filesystem | `ext4` |
 | Compiler | `GNATMAKE 16.2.1 20260810` |
 | gnatprove | `unknown` |
-| Build profile | `development (-O1 -gnatn -g; alr build)` |
+| Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `4.88` |
+| Load average (1 min) | `3.44` |
 <!-- perf-report:end -->
 
 ## What the numbers mean

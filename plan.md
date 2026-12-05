@@ -1,27 +1,29 @@
 # adacovex release plan: v1.77.0 - v1.85.0
 
-Current version: `1.77.0`. `v1.77.0` is closed and recorded in its changelog.
-The work ahead runs from **`v1.78.0`** to **`v1.85.0`**: terminal output,
-configuration, proof depth, SBOM parity, documentation structure, performance,
-packaging, and the accuracy pass that prepares `v2.0.0`.
+Current version: `1.79.0`. `v1.77.0` and `v1.78.0` are closed and recorded in
+their changelogs. The work ahead runs from **`v1.79.0`** to **`v1.85.0`**:
+configuration and scan scope, proof depth, SBOM parity, documentation
+structure, performance, packaging, and the accuracy pass that prepares
+`v2.0.0`.
 
 ## Proof-timing phase note
 
-v1.77.0 folds into the **open `v1.63.0 - v1.77.0` phase**, represented by
-`1.77.0`, in `docs/contributing/perf/prove-timing.md`. The final session read
-pipeline warm 378.9 ms, prove warm 667.8 ms, and 19 241 `newfstatat` calls at
-load 3.28, so every wall is within 7 percent of the quiet 1.76.0 column. The
-stat count is 1.2 percent above 1.76.0 for a slightly larger tree, so no stat
-gap opened. Prove cold reads "not measured" until the next quiet session fills
-it in.
+v1.78.0 and v1.79.0 fold into the **open `v1.63.0 - v1.79.0` phase**,
+represented by `1.79.0`, in `docs/contributing/perf/prove-timing.md`. The
+release-profile session read pipeline warm 384.4 ms +/- 9.4 ms, pipeline cold
+442.8 ms +/- 20.4 ms, prove warm 721.9 ms +/- 18.6 ms, and 20 133 `newfstatat`
+calls at load 3.44. The wall is within 2 percent of 1.78.0's 377.8 ms, and the
+stat count is flat (20 170 to 20 133) for a tree with one more source file and
+one `.gitignore` read per scan, far below 2x. Prove cold reads "not measured"
+until the next quiet session fills it in.
 
 ## How work is distributed
 
 | Version | Status | Theme | Items |
 |---------|--------|-------|-------|
 | v1.77.0 | closed | Glossary, diagnostics depth, and developer configuration | [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md) |
-| v1.78.0 | next | Terminal voice: progress, paths, and diagnostics formats | R12 |
-| v1.79.0 | planned | Configuration and scan scope | R13 |
+| v1.78.0 | closed | Terminal voice: progress, paths, and diagnostics formats | [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md) |
+| v1.79.0 | current | Configuration and scan scope | R13 |
 | v1.80.0 | planned | Proof diagnostics depth and autofix | R14 |
 | v1.81.0 | planned | SBOM parity and housekeeping | R15 |
 | v1.82.0 | planned | Documentation structure and attribution | R16 |
@@ -29,18 +31,23 @@ it in.
 | v1.84.0 | planned | Packaging and third-party credit | R18 |
 | v1.85.0 | planned | Release readiness before `v2.0.0` | R19 |
 
-## Status (2026-12-03)
+## Status (2026-12-05)
 
-v1.77.0 is closed: the tree holds version `1.77.0` (manifests, generated
-version spec, SBOM), and its changelog is
-[`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md). The v1.78.0 work is
-complete and recorded in [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md):
-R12.1-R12.7, 2652/2652 native tests across 30 categories, 239 CLI e2e checks,
-388 prove-e2e checks over 24 committed fixture projects, 271 tools tests, and
-1060 VCs at Gold.
+v1.78.0 is closed: its work is recorded in
+[`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md), and the tree holds
+version `1.79.0` (manifests, generated version spec, release and index
+manifests, SBOM).
 
-The debt register holds one open row (D17, configuration keys the flags have
-yet to gain), and `docs/stats/` records the 1.77.0 session at load 3.28.
+The v1.79.0 work started from the release close-out. R13.2 is shipped: the
+source walk honours the target's root `.gitignore`, `--no-gitignore` turns it
+off, and `[scan] gitignore` sets the project default. R13.3 is shipped: the
+configuration parity gate now covers the action input and the CI input table.
+R13.1 stays open, because the version strategies need a resolver that the
+Alire index can answer for both the local toolchain and CI.
+
+The debt register keeps its open row (D17, configuration keys the flags have
+yet to gain). The 1.79.0 session is folded into the open proof-timing phase,
+and `docs/stats/` carries its complete measured set.
 
 ## Every change
 
@@ -74,197 +81,13 @@ runs the warm-run perf check in AGENTS.md.
 
 ---
 
-## v1.78.0 - Terminal voice: progress, paths, and diagnostics formats
+## v1.78.0 - Terminal voice (closed)
 
-The theme is the run as a person reads it: one line that moves while long work
-runs, paths a reader recognises, and a diagnostics format a machine can consume.
-
-### R12.1 - A progress bar in plain ASCII
-
-**Goal:** A long run shows how far it has got, in one line, without spamming
-the scroll buffer. The style is a mix of ffmpeg's steady status line and
-pacman's calm, labelled progress.
-
-**Design:**
-- [x] Add `Adacovex.Progress`, a renderer with no dependency and no terminal
-  control beyond carriage return. It draws
-  `[####------] 12/59 unit(s)  proof` in ASCII only, so a pipe, a screen
-  reader, and a plain log file all read the same text.
-- [x] Redraw in place only when stdout is a terminal. When stdout is not a
-  terminal, or `CI`, `NO_COLOR`, `--quiet`, or `--verbose` is set, print one
-  line per phase instead, so a log stays readable and diffable.
-- [x] Keep the bar width from `COLUMNS` (default 80, clamped to 40..120) and pad
-  the redraw with spaces, so a shorter line never leaves a stale tail.
-- [x] Colour the filled part with `Adacovex.Ansi`. The glyphs stay ASCII in every
-  case; colour is decoration, never information.
-
-**Where it applies:** the assessment pipeline and the `sbom` pipeline. Each
-phase draws one line (`[####------] 3/8 compliance`) with a dynamic total:
-only the SVG, Markdown, SBOM, and server phases the run will actually reach
-are counted.
-
-**Shipped shape:** `Adacovex.Progress` renders the bar, `--no-progress`,
-`--verbose`, and `[output] progress` turn it off, and a piped run prints one
-line per phase. The filled cells are coloured through `Adacovex.Ansi`, and
-the glyphs stay ASCII. The prove loop streams gnatprove's combined output
-through a pipe (`GNAT.Expect`), copies it byte for byte into the capture
-file, and draws `Phase N of M` as `N/M prove`; the replay, findings, and
-cache below are unchanged. A per-unit bar is still not shipped: gnatprove
-reports phases, not units, and the spike measured the per-unit route out.
-
-**The x/y source needs a spike first.** gnatprove reports `Phase N of M`, not
-a unit count, so live unit progress needs one of two routes:
-- [ ] run gnatprove once per unit (`-u`), which the per-unit cache already models
-  and which gives a true `x/y` at the cost of repeated startup (rejected: the
-  measured start-up floor makes an 84-unit project pay about 91 s before it
-  proves anything); or
-- [x] read `Phase N of M` for a phase bar now, and add the unit bar when
-  gnatprove's stream exposes units (chosen; see the spike below).
-
-The spike measures both shapes on `../Ada_CRDT` and on a small fixture, then
-picks one. The answer is recorded in `docs/contributing/architecture-pipeline.md`
-and the plan's decision list.
-
-**Work:**
-- [x] Unit `Adacovex.Progress` with contracts, plus tests for the width, the
-  non-terminal fallback, and the padding.
-- [x] Wire `prove`, the scan, and the SBOM walk to it.
-- [x] One `--no-progress` escape hatch, wired through the config parser, the
-  action input, the docs input table, and the configuration key table.
-
-**Tests:** native renderer tests; a CLI e2e check that a piped run has no
-carriage returns; a prove-e2e check that the phase line appears once.
-
-**Verify:** `just test`, `just cli-e2e`, `just prove-e2e`, `just check`.
-
-### R12.2 - One calm output rhythm
-
-**Goal:** The run reads as grouped, labelled phases with a stable header, in
-the ffmpeg tradition of "one banner, then status", and the pacman tradition of
-"a short label, then the detail".
-
-**Work:**
-- [x] Keep the version banner, then one labelled line per phase (`scan`,
-  `proof`, `tests`, `compliance`, `render`), then the summary block.
-- [x] Put the cache and option lines under the phase they belong to, not in one
-  flat list before the work starts.
-- [x] Normalise the `filtered:` and `duplicates:` footers to one phrasing that
-  states what was hidden and how to see it.
-
-**Tests:** snapshot tests for the banner and phase labels; `surface-parity`
-keeps the usage block honest.
-
-**Verify:** `just test`, `just cli-e2e`.
-
-### R12.3 - Paths resolve before they print
-
-**Goal:** A reader sees `/home/data/Desktop/projects/Ada_CRDT/alire.toml`,
-never `/home/data/Desktop/projects/adacovex/../Ada_CRDT/alire.toml`.
-
-**Work:**
-- [x] Resolve `..` segments and a trailing slash once, when the target is read,
-  and print the resolved form in the manifest, project, proof-tree, and SBOM
-  lines.
-- [x] Keep the user's input in the option summary, so a reader can still see what
-  they typed.
-- [x] Add the canonical form to the JSON API payload, beside the input form.
-
-**Tests:** path helper tests for `..`, a repeated separator, and a relative
-input; a CLI e2e check on the banner lines.
-
-**Verify:** `just test`, `just cli-e2e`.
-
-### R12.4 - The man page reads in the order a reader asks
-
-**Goal:** An alias sits beside the flag it aliases, and SEE ALSO names only
-tools that have a manual page.
-
-**Work:**
-- [x] Render an alias entry immediately after its canonical option, so
-  `--workers` follows `--serve-workers` and `--timezone` follows `--tz`.
-- [x] Drop `alr(1)` and `gnatprove(1)` from SEE ALSO, because neither ships a man
-  page. Point at `adacovex help prove` and `adacovex status` instead.
-- [x] State the ordering rule in `docs/usage/cli-reference.md` and in the man
-  renderer docstring, so a later option table change keeps it.
-
-**Tests:** extend the man renderer tests to assert adjacency and the SEE ALSO
-set.
-
-**Verify:** `just test`, `just man`, `just check`.
-
-### R12.5 - Diagnostics as Markdown and JSON Lines
-
-**Goal:** A CI job can read one finding per line, and a report can embed the
-block without a copy step.
-
-**Work:**
-- [x] Extend `--diagnostics` with `md` and `jsonl`. Plain `json` stays the
-  pretty-printed array, and `jsonl` is one object per line.
-- [x] Give each format the same fields: check kind, file, line, column, message,
-  counterexample, fix hint, and category.
-- [x] Document the schema on `docs/usage/prove-diagnostics.md`, with one example
-  per format, and add the flag value to `--help`, the man page, and completion.
-
-**Tests:** a prove-e2e check per format over one broken fixture, and a schema
-test that every field is present.
-
-**Verify:** `just prove-e2e`, `just check`.
-
-### R12.6 - Counterexamples and fix hints reach every failure
-
-**Goal:** A failed check states the input that breaks it and the change that
-fixes it, not only when a fixture happens to be covered.
-
-**Work:**
-- [x] Audit `Fix_Hint` against the diagnostics matrix and add the missing kinds.
-- [x] Print the counterexample in the diagnostics block whenever the prover
-  supplies one, and say plainly when the run had no counterexample to search
-  for (for example a flow error).
-- [x] Cover the `../Ada_CRDT` dogfood run: the four warnings it prints today
-  (`Ctx` set but not used, statement has no effect, unreachable statement) each
-  get a hint and an example, and each is classified instead of falling through
-  to the generic message.
-
-**Shipped shape:** a proof warning is now a finding. The pass classifies
-`assigned value never read`, `statement has no effect`, and `unreachable
-statement`, prints each with a `warning:` severity and its own hint, and never
-counts one as unproved or changes the exit code. Every finding states its
-counterexample, or `none (<reason>)` when the prover supplied none, the run
-went to flow analysis, or the provers gave up. Each warning has a broken/fixed
-fixture pair that proves green, so the matrix row is Supported (warning shape)
-and the worked-example page prints its block. The Ada_CRDT run now reports 11
-distinct warnings over 8 named findings.
-
-**Tests:** prove-e2e per new hint; `diagnostics-coverage-check`.
-
-**Verify:** `just run-ada-crdt`, `just prove-e2e`, `just diagnostics-coverage-check`.
-
-### R12.7 - A ref pulls the version it names, and a lost URL keeps a home
-
-**Goal:** `@v1.4.0` runs `1.4.0`, `@v1.4` the highest `1.4.y`, `@v1` the
-highest `1.x.y`, and `@latest` the highest version of all. A missing page on
-the manual, online or offline, shows the manual's own 404 page with a link
-home.
-
-**Work:**
-- [x] Resolve every version ref from the published releases, version-sorted, in
-  the action's download step and in `install.sh`; use an exact `vX.Y.Z` as
-  given and never let `/releases/latest` order decide a floating ref.
-  `install.sh` also takes `vMAJOR` / `vMAJOR.MINOR` and names the release
-  asset correctly.
-- [x] Move a floating release tag only forward in `release.yml`, so a maintenance
-  release or a re-run cannot pull `latest`, `vMAJOR`, or `vMAJOR.MINOR` back
-  to an older version.
-- [x] Copy `docs/_extra/404.html` into the Sphinx build root through
-  `html_extra_path`, bundle it, and return it with a 404 status for a missing
-  `/docs/...` page. Its link cuts back to the manual root at any address
-  depth.
-
-**Tests:** a dashboard e2e check that a missing manual page returns the 404
-page and that its home link points at `/docs/`; a native check that
-`404.html` is bundled; `book-links-check`.
-
-**Verify:** `just test`, `just e2e`, `just book`, `just check`.
+Closed and recorded in
+[`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md): the ASCII progress
+line, one calm output rhythm, resolved paths, the ordered man page, Markdown
+and JSON Lines diagnostics, warning findings with hints, and version-ref
+resolution.
 
 ---
 
@@ -308,7 +131,7 @@ path for an unknown strategy.
 the latest stable release that both the local toolchain and the CI compiler
 can install, currently 16.1.0. The pin is `~16.1.0`: a caret let `alr`
 resolve 16.2.0 silently, and the comparison above ran that way. gnatprove
-16.2.0 is published and proves this tree cleanly (1060 VCs, 0 unproved), but
+16.2.0 is published and proves this tree cleanly (1141 VCs, 0 unproved), but
 the newest `gnat_native` crate is 16.2.0-pre0, so CI cannot pair it with a
 stable 16.2 compiler. The only reason to move is the reported 16.2.0 solver
 performance, so revisit when `alr show gnat_native=16.2.0` resolves.
@@ -322,15 +145,24 @@ the chosen version.
 **Goal:** A generated tree is skipped because git already says it is ignored.
 
 **Work:**
-- [ ] Read the target's `.gitignore` patterns when `--skip-dir` is not set, and
-  apply them to the scan walk.
-- [ ] Add one opt-out (`--no-gitignore`) and one configuration key. The precedence
-  is explicit `--skip-dir`, then `.gitignore`, then the built-in defaults.
-- [ ] Keep the system-tool scan on its own rule: a generated build tree is skipped
+- [x] Read the target's `.gitignore` patterns and apply them to the scan walk.
+  `Adacovex.Gitignore` reads the file once and answers for every directory and
+  `.ads` file the walk meets.
+- [x] Add one opt-out (`--no-gitignore`) and one configuration key
+  (`[scan] gitignore`). The precedence is explicit `--skip-dir`, then
+  `.gitignore`, then the built-in defaults.
+- [x] Keep the system-tool scan on its own rule: a generated build tree is skipped
   by the build-system predicate, whatever `.gitignore` says.
 
-**Tests:** fixture projects with a `.gitignore`; cache-key tests for a changed
-ignore file; portability tests stay green.
+**Shipped shape:** the grammar covers a comment, a `!` negation, a directory
+only rule, an anchored rule, and the `*`, `?`, and `**` wildcards; a path
+below an ignored directory stays ignored. The per-file scan cache is keyed by
+file content, so an ignore-file edit needs no cache-key change: a file that
+newly falls under a rule is simply not visited. A rule beyond the 128-pattern
+or 128-character cap is printed on standard error.
+
+**Tests:** a matcher set and a scan-scope set in the scanner suite; the config
+key with its flag override in the configuration suite.
 
 **Verify:** `just test`, `just cli-e2e`, `just config-parity-check`.
 
@@ -339,12 +171,14 @@ ignore file; portability tests stay green.
 **Goal:** A new key, flag, or action input cannot land in one surface only.
 
 **Work:**
-- [ ] Extend `config-parity-check` to assert that a key with a CLI mirror also has
+- [x] Extend `config-parity-check` to assert that a key with a CLI mirror also has
   an action input when the flag has one, and a row in the CI input table.
 - [ ] Close D17 where a key is cheap to add, and keep the rest on the documented
-  reason list.
+  reason list. The new `[scan] gitignore` key takes the scan scope one step;
+  the assessment selection, the remaining prove options, and the cache policy
+  stay on the documented reason list.
 
-**Tests:** extend the gate and its unit tests.
+**Tests:** the gate and two unit tests, one per failure direction.
 
 **Verify:** `just config-parity-check`, `just action-parity-check`, `just check`.
 
@@ -679,7 +513,8 @@ badge change, and the removal of the higher-level claim ship in `v2.0.0`.
    1083 ms on the smallest fixture, so the 84 source files of `../Ada_CRDT`
    would pay about 91 s of start-up before the proof work begins.
 6. R13.2: explicit `--skip-dir` wins over `.gitignore`, which wins over the
-   built-in defaults.
+   built-in defaults. The `.gitignore` rule applies in strict mode too, because
+   a tree git already ignores is not authored source.
 7. R15.1: the SBOM parity suite is a clean-room implementation from the
    published specifications. syft is reference material, never a dependency.
 8. R16.1: `docs/compliance/` and `docs/badges/` keep their paths, because the

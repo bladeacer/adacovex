@@ -90,6 +90,10 @@ coverage = true
 [output]
 # Redraw a one-line progress bar in place on a terminal. false prints one line per phase.
 # progress = true
+
+[scan]
+# Honour the target's root .gitignore in the source walk. false scans every directory.
+# gitignore = true
 ```
 <!-- config-sample:end -->
 
@@ -125,6 +129,7 @@ the environment variable overrides first.
 | `[complexity] skip-path` | both | string list | empty | `--skip-path` |
 | `[cache] expiry-days` | both | integer | `7` | `--cache-expiry` |
 | `[output] progress` | both | boolean | `true` | `--no-progress` |
+| `[scan] gitignore` | both | boolean | `true` | `--no-gitignore` |
 | `[init] scaffold` | global | boolean | `true` | none |
 <!-- config-keys:end -->
 
@@ -229,6 +234,19 @@ The key mirrors `--no-progress`, and an explicit flag wins. With
 `progress = false` the run prints one progress line per phase instead of
 redrawing a bar in place. A bar is drawn only when standard output is a
 terminal; a pipe and a CI log always get the plain lines.
+
+### `[scan] gitignore`
+
+The source walk honours the target's root `.gitignore` by default. A
+directory or `.ads` file the file ignores is not scanned, so a generated tree
+never counts in the docstring coverage. The grammar is the gitignore subset a
+project uses in practice: comments, `!` negation, a trailing `/` for
+directories only, an anchored rule, and the `*`, `?`, and `**` wildcards.
+
+The key mirrors `--no-gitignore`, and an explicit flag wins. The built-in skip
+list and an explicit `--skip-dir` name always apply. The system-tool scan
+keeps its own rule and skips a generated build tree by the build-system
+predicate whatever the file says.
 
 ### `[init] scaffold`
 

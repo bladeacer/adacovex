@@ -1,6 +1,8 @@
 # adacovex Changelogs
 
 <!-- CHANGELOG_LIST -->
+- [1.79.0](adacovex-1.79.0.md)
+- [1.78.0](adacovex-1.78.0.md)
 - [1.77.0](adacovex-1.77.0.md)
 - [1.76.0](adacovex-1.76.0.md)
 - [1.75.0](adacovex-1.75.0.md)

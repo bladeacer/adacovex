@@ -75,8 +75,22 @@ Suppress all Markdown report output. Overrides `--emit-markdown` /
 
 Add a directory name to the scanner's skip list (repeatable). Directories whose
 simple name matches an entry are not recursed into during source scanning.
-Only effective in relaxed mode. In strict mode (default) the skip list is
-always empty.
+Only effective in relaxed mode, because strict mode (the default) keeps the
+skip list empty. An explicit name always applies, so it wins over a rule in
+`.gitignore`.
+
+### `--no-gitignore`
+
+Scan every directory the target's root `.gitignore` lists. The source walk
+honours that file by default: a tree git already ignores is not authored
+source, so it is not scanned and its files do not count in the docstring
+coverage. The opt-out keeps every directory, including the generated and
+dependency trees the file names. The `[scan] gitignore` key sets the same
+choice for a project, and the command-line flag wins.
+
+The built-in skip list and an explicit `--skip-dir` name always apply, with or
+without the flag. The system-tool scan keeps its own rule: it skips a
+generated build tree by the build-system predicate whatever `.gitignore` says.
 
 ### `--relaxed`
 

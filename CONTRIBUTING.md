@@ -68,7 +68,7 @@ Enforced rules:
 - Files are pure ASCII; list items indented under a heading use exactly
   three spaces (never 4+).
 - `## Proof Results` states the SPARK level (Stone..Platinum), the exact VC
-  totals (e.g. `1060/1060 VCs proved across 80 analyzed units`), and calls out
+  totals (e.g. `1141/1141 VCs proved across 81 analyzed units`), and calls out
   whether any proof metrics changed.
 - `## Traceability` lists any new HLRs by tag name and package, then the
   existing `-- HLR-*` tags covering the changed packages.
@@ -102,14 +102,14 @@ Pull requests should follow the following conventions.
   beyond the GNAT runtime.
 - Keep the SPARK proof complete: run `just prove` and make sure the VC
   counts match [docs/proof/16.1.0-ledger.md](docs/proof/16.1.0-ledger.md)
-  (1060 VCs, 0 unproved under gnatprove 16.1.0).
+  (1141 VCs, 0 unproved under gnatprove 16.1.0).
 - Keep docstring coverage at 100% (strict mode, cannot be disabled):
   `just run-self` must show Gold, 100% docs, and DAL-C Achieved.
 - Platinum is the target, not the current level: it also requires full proof
   coverage (every subprogram the SPARK coverage report assesses proved), and
   the deliberate `SPARK_Mode (Off)` units keep the tree at Gold.
 - If you add or change behavior, extend the native test suite in `src/tests/`
-  (2652 tests across 30 categories) and run `just test`.
+  (2672 tests across 30 categories) and run `just test`.
 - Keep all source files pure ASCII: `just ascii-check`.
 - If a new CLI flag is added, mirror it as a matching GitHub Action input in
   `./action.yml` and document it in `docs/usage/cli-reference.md` and the README
@@ -185,16 +185,16 @@ fixture in the same change.
 |----------|-------|
 | Types conversions | 72 |
 | DAL compliance | 23 |
-| Source scanner | 89 |
+| Source scanner | 104 |
 | GNATprove parser | 93 |
 | Test-result parser | 55 |
-| CLI config | 421 |
+| CLI config | 425 |
 | SVG renderer | 161 |
 | HTML/Markdown renderers | 58 |
 | SBOM generator | 580 |
 | Result cache | 56 |
 | IR synthesis | 42 |
-| Man page renderer | 132 |
+| Man page renderer | 133 |
 | VCS support | 37 |
 | Server routing | 184 |
 | Proof patches | 35 |
@@ -213,4 +213,4 @@ fixture in the same change.
 | Install method | 23 |
 | tldr installer | 48 |
 | Test support | 19 |
-| **Total** | **2652** |
+| **Total** | **2672** |

@@ -7,8 +7,7 @@ each section):
 - the [web dashboard](dashboard.md), the [`sbom` subcommand](sbom.md),
   [VCS support](vcs.md), the [platforms/`status`](platforms.md#status-subcommand)
   and [installation](installation.md) pages
-- [Architecture](../contributing/architecture.md) for design detail such as
-  result caching and the patch system
+- [Architecture](../contributing/architecture.md) for design detail such as result caching and the patch system
 
 ## Usage
 
@@ -97,6 +96,7 @@ and exits without an assessment.
 | `--emit-metrics=PATH` | off | both | Write a JSON export of metrics + dependency graph to PATH |
 | `--completion[=SHELL]` | - | - | Print shell completion script (bash/fish/zsh/pwsh, auto-detected) and exit |
 | `--skip-dir=NAME` | `demo,deps,examples` | relaxed | Directory name to skip (repeatable) |
+| `--no-gitignore` | off | both | Scan directories the target root `.gitignore` lists |
 | `--relaxed`, `relaxed` / `--strict` | off | both | Disable / re-enable strict mode (skip dirs, no patches) |
 | `--compare-base=REF`, `--diff=REF`, `--base=REF`, `-b REF` | off | both | Differential mode vs a base rev (git/hg/svn/fossil/jj) |
 | `--coverage-delta=REF`, `--delta=REF`, `-d REF` | off | both | Docstring-coverage gate vs a base rev (git/hg/svn/fossil/jj) |

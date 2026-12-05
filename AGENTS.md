@@ -50,6 +50,17 @@ and interactive dashboards.
   by decision (a tool absent from it never appears) and covers every build
   tool the committed fixture projects name.
 
+**Source scan scope**: the source walk honours the target's root
+  `.gitignore` by default, so a generated or dependency tree git already
+  ignores is never scanned and never counts in the docstring coverage.
+  `Adacovex.Gitignore` reads the file once. The grammar is the practical
+  gitignore subset (a comment, a `!` negation whose last match wins, a
+  directory-only trailing `/`, an anchored slash, and the `*`, `?`, and `**`
+  wildcards), and a path below an ignored directory stays ignored.
+  `--no-gitignore` and the `[scan] gitignore` key turn the rule off; an
+  explicit `--skip-dir` name and the built-in directory list always apply,
+  and the system-tool scan above keeps its own build-system rule.
+
 **Keeping this file current:** before each change, check briefly whether
 AGENTS.md still matches the codebase -- the source layout, the CLI flags, the
 SBOM behaviour, and the dashboard features. Update it in the same change when
@@ -81,8 +92,8 @@ tools, or output must also update, in the same change:
 `just prove` timing table as one column per **phase**, never one per release.
 A phase is a range of versions whose implementation methodology is largely
 similar (so far 1.55.0-1.56.0 (closed, rep 1.55.0), 1.57.0-1.60.0 (closed,
-rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.78.0 (open, rep
-1.78.0)).
+rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.79.0 (open, rep
+1.79.0)).
 Fold each new version into the open phase while the methodology holds; close
 the phase and open a new one on a methodology shift. From 1.75.0 the open
 column is re-measured at each version, so its representative is the latest
@@ -113,9 +124,10 @@ when the representative moves. Compare two versions with a paired run on one
 box, never with two columns from different sessions. D16 (the 35-times stat
 regression) closed in v1.76.0, so the baseline is the post-fix shape: 19 014
 `newfstatat` calls and 354.6 ms pipeline warm on an idle host, recorded in
-`docs/stats/`. A 1.78.0 session at load 4.88 read 377.8 ms and 20 170 calls for
-a tree with three more fixture projects; later sessions read about 2x while
-the `powersave` governor held 400--960 MHz, and the stat count stayed put. A
+`docs/stats/`. A 1.79.0 release-profile session at load 3.44 read 384.4 ms and
+20 133 calls; the 1.78.0 session at load 4.88 read 377.8 ms and 20 170 calls
+for a tree with three more fixture projects, and later sessions read about 2x
+while the `powersave` governor held 400--960 MHz and the stat count stayed put. A
 1.77.0 session at load 3.28 read 378.9 ms and 19 241 calls, while an earlier
 same-day session at load 1.99 read 427 ms. A 1.76.0 session at load 2.85 read
 682 ms. Read the wall beside its load, and treat the stat count as the
@@ -177,11 +189,11 @@ parser, the optional entry rule, and the reason).
 
 Self-assessment (`just run-self`) must always show:
 - 100% docstring coverage (strict mode on by default, cannot be disabled)
-- Gold SPARK level: 1060 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
+- Gold SPARK level: 1141 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
   (see `docs/proof/16.1.0-ledger.md`). Platinum additionally requires full
   proof coverage, which the SPARK coverage report does not show (subprograms
   in `SPARK_Mode (Off)` units stay outside the proof)
-- 2652/2652 native tests passing
+- 2672/2672 native tests passing
 - DAL-C Achieved (and, via `--standard=all`, ASIL B + Class A Achieved;
   `run-self` emits `do178c.svg` / `iso26262.svg` / `iec62304.svg` badges)
 
@@ -214,6 +226,7 @@ src/
 |   |-- adacovex-cpus.ads/.adb                -- Host CPU/CI detection + GNATprove parallelism resolution
 |   |-- adacovex-diff.ads/.adb                -- Differential assessment (--compare-base / --coverage-delta)
 |   |-- adacovex-dir_cache.ads/.adb           -- Per-process directory-snapshot memo (one enumeration + stat set shared by all walkers; packed 66-byte entries, 128-byte key, 128-entry cap)
+|   |-- adacovex-gitignore.ads/.adb           -- Reader and matcher for the target's root .gitignore (negation, directory-only, anchored rules, and * ? ** wildcards)
 |   |-- adacovex-install.ads/.adb             -- Installation-method detection for the running binary (source checkout / Alire global / on PATH) + the SBOM scope rule for a project's adacovex reference
 |   |-- adacovex-opt_outs.ads/.adb            -- Per-file opt-out annotation detector (no-covex-complexity-scan / -docstrings / -spark-proof / -analysis header markers)
 |   |-- adacovex-paths.ads/.adb               -- Platform-agnostic path helpers (Is_Absolute / Join / Expand_User / Home_Directory; DOS vs Unix separators)
@@ -328,7 +341,7 @@ src/
     |-- adacovex_cache_tests.ads/.adb         -- Result-cache tests (56)
     |-- adacovex_completion_tests.ads/.adb    -- Shell completion script tests (24)
     |-- adacovex_complexity_tests.ads/.adb    -- Complexity check tests (28)
-    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (421)
+    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (425)
     |-- adacovex_cpus_tests.ads/.adb          -- Host CPU and job-resolution tests (24)
     |-- adacovex_dal_tests.ads/.adb           -- DAL compliance tests (23)
     |-- adacovex_diff_tests.ads/.adb          -- Differential-report regression tests (36)
@@ -336,7 +349,7 @@ src/
     |-- adacovex_do178c_tests.ads/.adb        -- HLR/LLR parsing and line-reader tests (33)
     |-- adacovex_install_tests.ads/.adb       -- Installation-method tests (23)
     |-- adacovex_ir_tests.ads/.adb            -- IR synthesis tests (42)
-    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (132)
+    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (133)
     |-- adacovex_opt_outs_tests.ads/.adb      -- Per-file opt-out marker tests (20)
     |-- adacovex_paths_tests.ads/.adb         -- Platform-agnostic path helper tests (54)
     |-- adacovex_prove_patch_tests.ads/.adb   -- Proof patch merge tests (35)
@@ -345,7 +358,7 @@ src/
     |-- adacovex_renderer_svg_tests.ads/.adb  -- SVG renderer tests (161)
     |-- adacovex_renderer_tests.ads/.adb      -- HTML/Markdown renderer tests (58)
     |-- adacovex_sbom_tests.ads/.adb          -- SBOM / manifest graph tests (580)
-    |-- adacovex_scanner_tests.ads/.adb       -- Source scanner tests (89)
+    |-- adacovex_scanner_tests.ads/.adb       -- Source scanner tests (104)
     |-- adacovex_server_tests.ads/.adb        -- Server routing tests (184)
     |-- adacovex_spark_coverage_tests.ads/.adb-- SPARK coverage report tests
     |-- adacovex_test_support_tests.ads/.adb  -- Test-support helper tests (19)
@@ -354,7 +367,7 @@ src/
     |-- adacovex_types_tests.ads/.adb         -- Type conversion tests (72)
     |-- adacovex_tz_ansi_tests.ads/.adb       -- Timezone + ANSI tests (73)
     |-- adacovex_vcs_tests.ads/.adb           -- VCS support tests (37)
-    `-- test_runner.adb                       -- Test suite entry point (2652 tests)
+    `-- test_runner.adb                       -- Test suite entry point (2672 tests)
 ```
 <!-- agents-tree:end -->
 
@@ -413,6 +426,9 @@ completion and the typo suggestion know them. A bare `adacovex` prints the
 usage summary and exits 0 with a hint that names `--target=.`: every run
 names its target or a subcommand (the bare form assessed the current
 directory before 1.76.0).
+
+`--no-gitignore` turns off the source walk's default `.gitignore` rule, and
+`[scan] gitignore` sets the same choice for a project.
 
 `--fail-on=DIM[=VAL]` states the same thresholds as one CI policy flag
 (`spark`, `docstrings`, `proof`, `tests`, `coverage`; comma-separated or
@@ -786,7 +802,7 @@ compatibility shim. The table names the canonical target for each task.
 | `check` | **The single verification entry point.** Run it after any change. `fmt` and `build` run first and alone, then the docs-tree regeneration, the manual, API-docs, SBOM, proof, and tools gates, then one parallel phase for the independent read-only gates, then the sync gates -- which **regenerate** the dynamic content (test counts and the AGENTS.md source tree, proof metrics and badges, the crate-description copies, `requirements.txt`) instead of failing a stale one. Build, docs bundle, proof, formatting, and gnatdoc are memoised or content-stamped, so a warm tree runs in about 39 s. A missing host tool SKIPs its gate with the reason; the summary is PASS/FAIL/SKIP. Order, timings, and the preflight rule: [The `just check` pipeline](docs/contributing/perf/check-pipeline.md). `just prove` is the SPARK sub-gate if you only changed proof-affecting code |
 | `build` | Regenerate `src/adacovex_version_info.ads` from alire-dev.toml (or `ADACOVEX_VERSION`), then `alr build` (adacovex + test_runner, covex alias) |
 | `man` | Install the man page into the local man database + refresh mandb (warns when mandb is missing) |
-| `test` | Build + run the 2652-test native suite |
+| `test` | Build + run the 2672-test native suite |
 | `prove` | SPARK proof at gnatprove `--level=4` (full-proof gate) + regenerates SVG badges in `docs/badges/` |
 | `doc` / `api-docs` | Generate API docs (gnatdoc + rst2md) |
 | `book` | Build the offline manual from the Sphinx docs and regenerate `src/adacovex-docs_template.ads` (tools/gen-docs.py; incremental + verified Sphinx build, `--fresh` forces a clean one; safe to run without sphinx) |
@@ -805,7 +821,7 @@ compatibility shim. The table names the canonical target for each task.
 | `docs-tree` | Regenerate the AGENTS.md documentation tree from the pages' own H1 titles (`just docs-tree --check` gates it) |
 | `changelog-check` | Validate all `docs/changelogs/` against the canonical format (tools/check-changelogs.py) |
 | `action-parity-check` | Fail if the GitHub Action drifts from the base CLI option set or the docs/usage/ci-cd.md input table (tools/check-action-parity.py; feature gate) |
-| `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
+| `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), when a keyed flag has no action input and no CLI_ONLY reason, when that input has no row in the docs/usage/ci-cd-action.md `### Inputs` table, or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written usage/contributing page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/contributing/proving-diagnostics.md` and `docs/usage/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
 | `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, or a workflow writes a project inline (tools/check-test-layout.py; feature gate) |
@@ -946,9 +962,9 @@ a runner needs neither `make` nor `just`; the Ubuntu runner images ship
 
 | Check | Command | Requirement |
 |-------|---------|-------------|
-| Unit tests | `just test` | 2652/2652 passing |
+| Unit tests | `just test` | 2672/2672 passing |
 | Self-assessment | `just run-self` | 100% docs, Gold, DAL-C Achieved |
-| SPARK proof | `just prove` | Gold (1060 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
+| SPARK proof | `just prove` | Gold (1141 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
 | Ada_CRDT regression | `just run-ada-crdt` | Stable against CRDT library (strict mode) |
 
 **The true test of proof performance is the `prove` subcommand at the
@@ -1023,7 +1039,7 @@ rules: [CONTRIBUTING.md](CONTRIBUTING.md#changelog-format).
 
 ## Unit tests
 
-Native zero-dependency suite (`src/tests/`, 2652 tests across 30 categories).
+Native zero-dependency suite (`src/tests/`, 2672 tests across 30 categories).
 Per-category counts and framework details:
 [CONTRIBUTING.md](CONTRIBUTING.md#unit-tests). The Python end-to-end suites
 live under `src/tests/e2e/` in category directories (`cli/`, `prove/`,
@@ -1173,6 +1189,13 @@ docs/
     `-- adacovex.md -- adacovex
 
 <!-- docs-tree:end -->
+
+## Planning and verification skills
+
+Use `../jh/SKILL.md` for planning, implementation, version suggestions, and
+commit message suggestions. Use `../lccst/SKILL.md` for verification and commit
+clustering. Read these paths directly when no skill is installed in the host.
+A harness-installed skill or MCP server takes priority over the local files.
 
 ## Technical writing
 
