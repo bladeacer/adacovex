@@ -181,6 +181,12 @@ procedure Adacovex_Main is
             & Cfg.Skip_Dirs (1 .. Cfg.Skip_Dir_Ct)
             & ")");
       end if;
+
+      if Cfg.Gitignore then
+         Verbose ("  gitignore: honoured in the source walk");
+      else
+         Verbose ("  gitignore: ignored (--no-gitignore)");
+      end if;
    end Report_Scan_Options;
 
    --  Print the detected VCS and any UX recommendation for the target so a
@@ -449,7 +455,8 @@ procedure Adacovex_Main is
          Skipped,
          Cache_Hits,
          Cache_Misses,
-         Use_Cache => Cfg.Cache_Enabled);
+         Use_Cache     => Cfg.Cache_Enabled,
+         Use_Gitignore => Cfg.Gitignore);
       if Skipped > 0 then
          Ada.Text_IO.Put_Line
            (Ada.Text_IO.Standard_Error,
@@ -1168,7 +1175,8 @@ begin
          Skipped_Ct,
          Cache_Hits,
          Cache_Misses,
-         Use_Cache => Cfg.Cache_Enabled);
+         Use_Cache     => Cfg.Cache_Enabled,
+         Use_Gitignore => Cfg.Gitignore);
       if Skipped_Ct > 0 then
          Ada.Text_IO.Put_Line
            (Ada.Text_IO.Standard_Error,
