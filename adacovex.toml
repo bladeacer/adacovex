@@ -40,3 +40,7 @@ coverage = true
 [output]
 # Redraw a one-line progress bar in place on a terminal. false prints one line per phase.
 # progress = true
+
+[scan]
+# Honour the target's root .gitignore in the source walk. false scans every directory.
+# gitignore = true

@@ -129,6 +129,10 @@ package body Adacovex.Cli_Help is
          return
            "Print one progress line per phase instead of redrawing a bar "
            & "in place (default: bar on a terminal).";
+      elsif Flag = "no-gitignore" then
+         return
+           "Scan every directory the root .gitignore lists (default: the "
+           & "source walk honours that file).  Related flag of --skip-dir.";
       elsif Flag = "emit-markdown" then
          return "Write VERIFICATION.md and TRACE.md into a directory.";
       elsif Flag = "emit-metrics" then
@@ -403,6 +407,7 @@ package body Adacovex.Cli_Help is
         or else Flag = "relaxed"
         or else Flag = "strict"
         or else Flag = "skip-dir"
+        or else Flag = "no-gitignore"
         or else Flag = "excludes"
         or else Flag = "skip-path"
         or else Flag = "complexity"

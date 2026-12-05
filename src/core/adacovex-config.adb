@@ -583,7 +583,8 @@ package body Adacovex.Config is
      & "no-inlining counterexamples args suppress-warnings quiet "
      & "require-spark require-docstrings "
      & "require-tests require-proof complexity export metrics help "
-     & "serve-workers watch no-watch no-progress tz timezone excludes skip-path "
+     & "serve-workers watch no-watch no-progress no-gitignore tz timezone "
+     & "excludes skip-path "
      & "workers svg-path md-path emit-md no-md strict diff base delta spark "
      & "docstrs tests spark-coverage group metric spark-format "
      & "min-coverage require-coverage gate-metric "
@@ -835,6 +836,8 @@ package body Adacovex.Config is
       end if;
       for I in 1 .. MCt loop
          pragma Loop_Invariant (Len in 0 .. Buf'Last);
+         pragma Loop_Invariant (MCt in 0 .. 3);
+         pragma Loop_Invariant (I in 1 .. MCt);
          if Len < Buf'Last then
             Len := Len + 1;
             Buf (Len) := ' ';
@@ -852,8 +855,16 @@ package body Adacovex.Config is
             Len := Len + 3;
          end if;
          if Len + 2 + MLen (I) <= Buf'Last then
-            Buf (Len + 1 .. Len + 2) := "--";
+            --  The same first-index form the "or " clause uses: the slice
+            --  length is then a constant the prover reads directly.
+            pragma Assert (Len < Buf'Last);
+            declare
+               First : constant Positive := Len + 1;
+            begin
+               Buf (First .. First + 1) := "--";
+            end;
             Len := Len + 2;
+            pragma Assert (Len + MLen (I) <= Buf'Last);
             Buf (Len + 1 .. Len + MLen (I)) := Matches (I) (1 .. MLen (I));
             Len := Len + MLen (I);
          end if;
@@ -1689,6 +1700,9 @@ package body Adacovex.Config is
                   elsif A = "--no-progress" then
                      Cfg.No_Progress := True;
                      Cfg.No_Progress_Set := True;
+                  elsif A = "--no-gitignore" then
+                     Cfg.Gitignore := False;
+                     Cfg.Gitignore_Set := True;
                   elsif A = "--no-md" then
                      Cfg.No_Markdown := True;
                   elsif A = "--verbose" then
@@ -2885,6 +2899,7 @@ package body Adacovex.Config is
       In_Cache      : Boolean;
       In_Init       : Boolean;
       In_Output     : Boolean;
+      In_Scan       : Boolean;
    begin
       if not Ada.Directories.Exists (Path) then
          return Result;
@@ -2940,6 +2955,8 @@ package body Adacovex.Config is
                           Sec_Len = 4 and then Section (1 .. 4) = "init";
                         In_Output :=
                           Sec_Len = 6 and then Section (1 .. 6) = "output";
+                        In_Scan :=
+                          Sec_Len = 4 and then Section (1 .. 4) = "scan";
                         if In_Prove and then Key = "coverage" then
                            Result.Coverage :=
                              Val = "true"
@@ -2981,6 +2998,12 @@ package body Adacovex.Config is
                              or else Val = "True"
                              or else Val = "TRUE";
                            Result.Progress_Set := True;
+                        elsif In_Scan and then Key = "gitignore" then
+                           Result.Gitignore :=
+                             Val = "true"
+                             or else Val = "True"
+                             or else Val = "TRUE";
+                           Result.Gitignore_Set := True;
                         end if;
                      end;
                   end if;
@@ -3039,6 +3062,10 @@ package body Adacovex.Config is
          Result.Progress := Override.Progress;
          Result.Progress_Set := True;
       end if;
+      if Override.Gitignore_Set then
+         Result.Gitignore := Override.Gitignore;
+         Result.Gitignore_Set := True;
+      end if;
       return Result;
    end Merge_Settings;
 
@@ -3078,6 +3105,9 @@ package body Adacovex.Config is
       end if;
       if Settings.Progress_Set and then not Cfg.No_Progress_Set then
          Cfg.No_Progress := not Settings.Progress;
+      end if;
+      if Settings.Gitignore_Set and then not Cfg.Gitignore_Set then
+         Cfg.Gitignore := Settings.Gitignore;
       end if;
    end Apply_Settings;
 
@@ -3165,6 +3195,13 @@ package body Adacovex.Config is
             "# Redraw a one-line progress bar in place on a terminal."
             & " false prints one line per phase.");
          Put_Line (F, "# progress = true");
+         Put_Line (F, "");
+         Put_Line (F, "[scan]");
+         Put_Line
+           (F,
+            "# Honour the target's root .gitignore in the source walk."
+            & " false scans every directory.");
+         Put_Line (F, "# gitignore = true");
          Close (F);
       exception
          when others =>
@@ -3269,6 +3306,8 @@ package body Adacovex.Config is
         ("  --relaxed / --strict    docstring strictness (strict is the default)");
       Ada.Text_IO.Put_Line
         ("  --skip-dir=NAME         skip a directory name (repeatable)");
+      Ada.Text_IO.Put_Line
+        ("  --no-gitignore          scan directories the root .gitignore lists");
       Head ("CI gates:");
       Ada.Text_IO.Put_Line
         ("  --require-spark=LVL, --require-docstrings=PCT, --require-tests=N,");

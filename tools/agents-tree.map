@@ -24,6 +24,7 @@ src/core/adacovex-completion	Shell auto-completion script generator (bash/fish/z
 src/core/adacovex-cpus	Host CPU/CI detection + GNATprove parallelism resolution
 src/core/adacovex-progress	One-line ASCII progress renderer (in-place terminal bar, plain per-phase lines otherwise)
 src/core/adacovex-opt_outs	Per-file opt-out annotation detector (no-covex-complexity-scan / -docstrings / -spark-proof / -analysis header markers)
+src/core/adacovex-gitignore	Reader and matcher for the target's root .gitignore (negation, directory-only, anchored rules, and * ? ** wildcards)
 src/core/adacovex-complexity	Cyclomatic complexity checker (multi-language incl. Markdown; LOC/cx gates; --excludes / --skip-path / header opt-out markers; wired into just complexity-check)
 src/core/adacovex-ansi	ANSI colour helper (terminal colour support; CI/NO_COLOR/TERM-dumb aware)
 src/core/adacovex-timezones	Timezone resolution + local-time formatting (OS default; --tz/--timezone: IANA name or UTC/GMT offset)
@@ -51,16 +52,16 @@ src/server/adacovex-server-router	Parent package for HTTP request routing (futur
 src/tests/adacovex-test_support	Native test Runner + portable temp-dir, command, path, and skip helpers
 src/tests/adacovex_dal_tests	DAL compliance tests (23)
 src/tests/adacovex_types_tests	Type conversion tests (72)
-src/tests/adacovex_scanner_tests	Source scanner tests (89)
+src/tests/adacovex_scanner_tests	Source scanner tests (104)
 src/tests/adacovex_cache_tests	Result-cache tests (56)
 src/tests/adacovex_ir_tests	IR synthesis tests (42)
-src/tests/adacovex_man_tests	Man page renderer tests (132)
+src/tests/adacovex_man_tests	Man page renderer tests (133)
 src/tests/adacovex_vcs_tests	VCS support tests (37)
 src/tests/adacovex_server_tests	Server routing tests (184)
 src/tests/adacovex_prove_patch_tests	Proof patch merge tests (35)
 src/tests/adacovex_prove_tests	GNATprove parser tests (93)
 src/tests/adacovex_testparser_tests	Test-result parser tests (55)
-src/tests/adacovex_config_tests	CLI config tests (421)
+src/tests/adacovex_config_tests	CLI config tests (425)
 src/tests/adacovex_tz_ansi_tests	Timezone + ANSI tests (73)
 src/tests/adacovex_complexity_tests	Complexity check tests (28)
 src/tests/adacovex_spark_coverage_tests	SPARK coverage report tests
@@ -79,7 +80,7 @@ src/tests/adacovex_install_tests	Installation-method tests (23)
 src/tests/adacovex_renderer_svg_tests	SVG renderer tests (161)
 src/tests/adacovex_renderer_tests	HTML/Markdown renderer tests (58)
 src/tests/adacovex_sbom_tests	SBOM / manifest graph tests (580)
-src/tests/test_runner	Test suite entry point (2652 tests)
+src/tests/test_runner	Test suite entry point (2672 tests)
 src/parsers/adacovex-parsers-manifest-req_entry	Parse the first requirement (name/version) from a requirements*.txt
 src/parsers/adacovex-parsers-manifest-collect_req_entries	Collect every requirement (name/version) from a requirements*.txt
 src/parsers/adacovex-parsers-manifest-register_root_python_deps	Register root requirements*.txt entries as dev-scope pypi components

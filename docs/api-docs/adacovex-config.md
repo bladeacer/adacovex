@@ -70,10 +70,12 @@ Init_Mode : Boolean := False;
 Tldr_Mode : Boolean := False;
 Man_Check : Boolean := False;
 Man_Force : Boolean := False;
-Man_Dir             : String (1 .. Types.Max_Path);
-Man_Dir_Len         : Natural := 0;
-Skip_Dir_Ct         : Natural := 0;
-Skip_Dirs           : Types.Name_Field;
+Man_Dir     : String (1 .. Types.Max_Path);
+Man_Dir_Len : Natural := 0;
+Skip_Dir_Ct : Natural := 0;
+Skip_Dirs   : Types.Name_Field;
+Gitignore           : Boolean := True;
+Gitignore_Set       : Boolean := False;
 Compare_Base        : String (1 .. Types.Max_Path);
 Compare_Base_Len    : Natural := 0;
 Coverage_Delta      : String (1 .. Types.Max_Path);
@@ -144,6 +146,8 @@ Scaffold       : Boolean := True;
 Scaffold_Set   : Boolean := False;
 Progress       : Boolean := True;
 Progress_Set   : Boolean := False;
+Gitignore      : Boolean := True;
+Gitignore_Set  : Boolean := False;
 Jobs           : Integer := -1;
 Level          : Integer := -1;
 Timeout        : Integer := -1;
@@ -157,7 +161,7 @@ Expiry_Days    : Integer := -1;
 end record;
 ```
 
-> The values one configuration file supplies. A key that the file does not mention keeps its "set" flag False (or its -1 / 0 sentinel), so it never overwrites a built-in default or another file. `[prove] jobs`, `level`, `timeout`, `steps`, and `memlimit` take an integer; `[prove] coverage` takes true or false; `[complexity] excludes` and `skip-path` take a comma-separated string; `[cache] expiry-days` takes a non-negative integer (0 means never expire). `[init] scaffold` takes true or false; only the global file reads it, and it turns the `init` subcommand off for every project on the machine.
+> The values one configuration file supplies. A key that the file does not mention keeps its "set" flag False (or its -1 / 0 sentinel), so it never overwrites a built-in default or another file. `[prove] jobs`, `level`, `timeout`, `steps`, and `memlimit` take an integer; `[prove] coverage` takes true or false; `[complexity] excludes` and `skip-path` take a comma-separated string; `[cache] expiry-days` takes a non-negative integer (0 means never expire). `[init] scaffold` takes true or false; only the global file reads it, and it turns the `init` subcommand off for every project on the machine. `[scan] gitignore` takes true or false and sets whether the source walk honours the target's root `.gitignore`.
 
 ### type Scaffold_Status
 

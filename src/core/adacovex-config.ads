@@ -168,10 +168,17 @@ package Adacovex.Config is
       --  --dir=PATH override for the man subcommand (install under
       --  PATH/man1). The tldr subcommand uses the detected client's own
       --  page directory instead.
-      Man_Dir             : String (1 .. Types.Max_Path);
-      Man_Dir_Len         : Natural := 0;
-      Skip_Dir_Ct         : Natural := 0;
-      Skip_Dirs           : Types.Name_Field;
+      Man_Dir     : String (1 .. Types.Max_Path);
+      Man_Dir_Len : Natural := 0;
+      Skip_Dir_Ct : Natural := 0;
+      Skip_Dirs   : Types.Name_Field;
+
+      --  True when the source walk also skips every directory and file the
+      --  target's root `.gitignore` lists. On by default: a tree git already
+      --  ignores is not authored source. --no-gitignore turns it off for one
+      --  run, and [scan] gitignore holds the project default.
+      Gitignore           : Boolean := True;
+      Gitignore_Set       : Boolean := False;
       Compare_Base        : String (1 .. Types.Max_Path);
       Compare_Base_Len    : Natural := 0;
       Coverage_Delta      : String (1 .. Types.Max_Path);
@@ -377,7 +384,9 @@ package Adacovex.Config is
    --  `skip-path` take a comma-separated string; `[cache] expiry-days` takes
    --  a non-negative integer (0 means never expire). `[init] scaffold` takes true
    --  or false; only the global file reads it, and it turns the `init`
-   --  subcommand off for every project on the machine.
+   --  subcommand off for every project on the machine. `[scan] gitignore`
+   --  takes true or false and sets whether the source walk honours the
+   --  target's root `.gitignore`.
    type Config_Settings is record
       Coverage       : Boolean := True;
       Coverage_Set   : Boolean := False;
@@ -385,6 +394,8 @@ package Adacovex.Config is
       Scaffold_Set   : Boolean := False;
       Progress       : Boolean := True;
       Progress_Set   : Boolean := False;
+      Gitignore      : Boolean := True;
+      Gitignore_Set  : Boolean := False;
       Jobs           : Integer := -1;
       Level          : Integer := -1;
       Timeout        : Integer := -1;

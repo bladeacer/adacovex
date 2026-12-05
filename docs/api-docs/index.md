@@ -81,6 +81,7 @@ glossary means the sentence is not yet STE100-clean.
 - [Adacovex.Diff](adacovex-diff.md)
 - [Adacovex.Dir_Cache](adacovex-dir_cache.md)
 - [Adacovex.Docs_Template](adacovex-docs_template.md)
+- [Adacovex.Gitignore](adacovex-gitignore.md)
 - [Adacovex.Install](adacovex-install.md)
 - [Adacovex.IR_Bounds](adacovex-ir_bounds.md)
 - [Adacovex.IR_Synthesiser](adacovex-ir_synthesiser.md)
