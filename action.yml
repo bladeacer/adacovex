@@ -160,6 +160,10 @@ inputs:
     description: 'Print one progress line per phase instead of redrawing a bar in place.'
     required: false
     default: 'false'
+  no-gitignore:
+    description: 'Scan directories the target root .gitignore lists.'
+    required: false
+    default: 'false'
   relaxed:
     description: 'Disable strict mode (skip dirs, no patches); strict is the default.'
     required: false
@@ -668,6 +672,9 @@ runs:
         fi
         if [ "${{ inputs.no-progress }}" == 'true' ]; then
           ARGS+=(--no-progress)
+        fi
+        if [ "${{ inputs.no-gitignore }}" == 'true' ]; then
+          ARGS+=(--no-gitignore)
         fi
         if [ "${{ inputs.relaxed }}" == 'true' ]; then
           ARGS+=(--relaxed)

@@ -85,6 +85,7 @@ steps:
 | `manifest` | `''` | Override the target project manifest path |
 | `no-svg` | `false` | Suppress SVG badge generation |
 | `no-progress` | `false` | Print one progress line per phase instead of redrawing a bar in place |
+| `no-gitignore` | `false` | Scan directories the target root `.gitignore` lists |
 | `relaxed` | `false` | Disable strict mode (skip dirs, no patches) |
 | `skip-dir` | `''` | Directory name to skip in relaxed mode (repeatable, comma-separated) |
 | `verbose` | `false` | Verbose diagnostics on stderr |
