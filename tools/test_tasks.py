@@ -385,6 +385,26 @@ class ConfigParityTests(unittest.TestCase):
             self.assertEqual(config_parity.check(), 1)
         self.assertIn("--brand-new", out.getvalue())
 
+    def test_check_rejects_a_keyed_flag_without_a_ci_row(self) -> None:
+        module = config_parity._action_module()
+        docs = module.docs_inputs() - {"no-gitignore"}
+        with mock.patch.object(module, "docs_inputs", lambda: docs), \
+                mock.patch.object(config_parity, "_action_module",
+                                  lambda: module), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(config_parity.check(), 1)
+        self.assertIn("no-gitignore", out.getvalue())
+
+    def test_check_rejects_a_keyed_flag_without_an_action_input(self) -> None:
+        module = config_parity._action_module()
+        inputs = module.action_inputs() - {"no-gitignore"}
+        with mock.patch.object(module, "action_inputs", lambda: inputs), \
+                mock.patch.object(config_parity, "_action_module",
+                                  lambda: module), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(config_parity.check(), 1)
+        self.assertIn("no CLI_ONLY reason", out.getvalue())
+
     def test_check_rejects_an_undocumented_key(self) -> None:
         keys = dict(config_parity.parser_keys())
         keys[("prove", "mystery")] = "Adacovex.Config"

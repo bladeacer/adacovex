@@ -34,9 +34,11 @@ Usage:
 """
 
 import argparse
+import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Dict, List, Set, Tuple
 
 ROOT: Path = Path(__file__).resolve().parent.parent
@@ -60,6 +62,7 @@ FLAG_TO_KEY: Dict[str, Key] = {
     "skip-path": ("complexity", "skip-path"),
     "cache-expiry": ("cache", "expiry-days"),
     "no-progress": ("output", "progress"),
+    "no-gitignore": ("scan", "gitignore"),
 }
 
 # Keys with no mirroring flag: global-only settings, and a key whose flag was
@@ -354,6 +357,48 @@ def _sample_errors(docs: Dict[Key, Dict[str, str]], sample: Set[Key],
     return errors
 
 
+def _action_module() -> ModuleType:
+    """Load the action-parity gate, the single owner of the CI mapping."""
+    path = ROOT / "tools" / "check-action-parity.py"
+    spec = importlib.util.spec_from_file_location("check_action_parity", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"  ERROR: cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _ci_surface_errors(flags: Set[str]) -> List[str]:
+    """Check every keyed flag against the action inputs and their docs rows.
+
+    A configuration key has a CLI mirror. That mirror must be reachable from
+    the composite action (an input) and the input must have a row in the CI
+    input table. A keyed flag the action deliberately leaves out must carry a
+    CLI_ONLY reason in the action-parity gate, so the omission is stated once
+    instead of drifting.
+    """
+    module = _action_module()
+    inputs: Set[str] = module.action_inputs()
+    docs: Set[str] = module.docs_inputs()
+    cli_only: Dict[str, str] = module.CLI_ONLY
+    errors: List[str] = []
+    for flag in sorted(FLAG_TO_KEY):
+        if flag not in flags:
+            continue
+        expected: str = module.expected_input(flag)
+        if expected in inputs:
+            if expected not in docs:
+                errors.append(
+                    f"`--{flag}` maps to {FLAG_TO_KEY[flag]} and has the"
+                    f" action input `{expected}`, but that input has no row"
+                    " in docs/usage/ci-cd-action.md")
+        elif flag not in cli_only:
+            errors.append(
+                f"`--{flag}` maps to {FLAG_TO_KEY[flag]}, but the action"
+                f" exposes no input for it and no CLI_ONLY reason says why")
+    return errors
+
+
 def check(root: Path = ROOT) -> int:
     """Run every parity check; return 0 on success, 1 on drift."""
     flags = cli_flags(root)
@@ -363,6 +408,7 @@ def check(root: Path = ROOT) -> int:
     errors.extend(_mapping_errors(flags, keys))
     errors.extend(_docs_errors(keys, docs, flags))
     errors.extend(_sample_errors(docs, sample_keys(root), init_keys(root)))
+    errors.extend(_ci_surface_errors(flags))
     if errors:
         for error in errors:
             print(f"  ERROR: {error}")
@@ -371,6 +417,7 @@ def check(root: Path = ROOT) -> int:
     keys_with_flags = len({key for key in FLAG_TO_KEY.values()})
     print(f"  config keys: {len(keys)} | mirrored by {keys_with_flags}"
           f" flag(s) | key-only: {len(KEY_ONLY)}")
+    print("  every keyed flag reaches the action and its CI input row")
     print(f"  CLI flags: {len(flags)} | mapped: {len(FLAG_TO_KEY)} |"
           f" aliases: {len(ALIAS_OF)} | documented exceptions:"
           f" {len(FLAG_ONLY)}")
