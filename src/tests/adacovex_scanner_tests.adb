@@ -3,6 +3,7 @@ with Ada.Directories;
 with Adacovex.Types;
 use Adacovex.Types, Adacovex.Types.Implementation;
 with Adacovex.Parsers.Source;
+with Adacovex.Gitignore;
 with Adacovex.CPUs;
 
 package body Adacovex_Scanner_Tests is
@@ -831,6 +832,185 @@ package body Adacovex_Scanner_Tests is
            (Pkg.HLR_Tags (1).Len = 5
             and then Pkg.HLR_Tags (1).Tag (1 .. 5) = "CACHE",
             "Test 23: comment tag after a string is still found");
+      end;
+
+      --  Test 24: the .gitignore matcher reads the grammar a project uses:
+      --  a directory-only rule, a negation, an anchored rule, the wildcards,
+      --  and a path below an ignored directory.
+      begin
+         declare
+            GI_Dir : constant String :=
+              Adacovex.CPUs.Get_Temp_Directory & "/adacovex_gitignore_rules";
+            F      : File_Type;
+            Set    : Adacovex.Gitignore.Pattern_Set;
+         begin
+            Ada.Directories.Create_Path (GI_Dir);
+            Create (F, Out_File, GI_Dir & "/.gitignore");
+            Put_Line (F, "# generated trees");
+            Put_Line (F, "build/");
+            Put_Line (F, "*.log");
+            Put_Line (F, "*.tmp");
+            Put_Line (F, "!keep.tmp");
+            Put_Line (F, "/docs/gen");
+            Put_Line (F, "src/generated/*.ads");
+            Put_Line (F, "logs/**/trace.txt");
+            Close (F);
+            Set := Adacovex.Gitignore.Load (GI_Dir);
+
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "build", True),
+               "Test 24: a directory-only rule matches a directory");
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "build/obj", True),
+               "Test 24: a path below an ignored directory is ignored");
+            R.Check
+              (not Adacovex.Gitignore.Ignored (Set, "src/main.ads", False),
+               "Test 24: an unrelated path is not ignored");
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "main.log", False),
+               "Test 24: an unanchored wildcard matches a base name");
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "docs/gen", True),
+               "Test 24: an anchored rule matches at the root");
+            R.Check
+              (not Adacovex.Gitignore.Ignored (Set, "xdocs/gen", True),
+               "Test 24: an anchored rule does not match deeper");
+            R.Check
+              (Adacovex.Gitignore.Ignored
+                 (Set, "src/generated/out.ads", False),
+               "Test 24: an anchored wildcard matches the named file");
+            R.Check
+              (not Adacovex.Gitignore.Ignored
+                     (Set, "src/generated/out.txt", False),
+               "Test 24: an anchored wildcard keeps its suffix");
+            R.Check
+              (not Adacovex.Gitignore.Ignored (Set, "keep.tmp", False),
+               "Test 24: the last matching rule decides a negation");
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "other.tmp", False),
+               "Test 24: the negated name does not clear its sibling");
+            R.Check
+              (Adacovex.Gitignore.Ignored (Set, "logs/trace.txt", False)
+               and then Adacovex.Gitignore.Ignored
+                          (Set, "logs/a/b/trace.txt", False),
+               "Test 24: a double star matches zero or more directories");
+            R.Check
+              (not Adacovex.Gitignore.Ignored (Set, "logs/atrace.txt", False),
+               "Test 24: a double star rule keeps its separator");
+
+            Ada.Directories.Delete_Tree (GI_Dir);
+         exception
+            when others =>
+               null;
+         end;
+      end;
+
+      --  Test 25: the scan walk honours the root .gitignore by default and
+      --  --no-gitignore restores the full walk.
+      begin
+         declare
+            Root      : constant String :=
+              Adacovex.CPUs.Get_Temp_Directory & "/adacovex_gitignore_scan";
+            F         : File_Type;
+            With_Ign  : Package_Vectors.Vector;
+            Without_I : Package_Vectors.Vector;
+            Skip      : Natural := 0;
+            Hits      : Natural := 0;
+            Miss      : Natural := 0;
+         begin
+            Ada.Directories.Create_Path (Root & "/src");
+            Ada.Directories.Create_Path (Root & "/ignored_dir");
+            Create (F, Out_File, Root & "/.gitignore");
+            Put_Line (F, "ignored_dir/");
+            Put_Line (F, "skip_me.ads");
+            Close (F);
+            Create (F, Out_File, Root & "/src/good.ads");
+            Put_Line (F, "package Good is");
+            Put_Line (F, "   procedure Run;");
+            Put_Line (F, "end Good;");
+            Close (F);
+            Create (F, Out_File, Root & "/ignored_dir/bad.ads");
+            Put_Line (F, "package Bad is");
+            Put_Line (F, "end Bad;");
+            Close (F);
+            Create (F, Out_File, Root & "/skip_me.ads");
+            Put_Line (F, "package Skip_Me is");
+            Put_Line (F, "end Skip_Me;");
+            Close (F);
+
+            Adacovex.Parsers.Source.Scan_Project_Cached
+              (Root,
+               "",
+               With_Ign,
+               Skip,
+               Hits,
+               Miss,
+               Use_Cache     => False,
+               Use_Gitignore => True);
+            Adacovex.Parsers.Source.Scan_Project_Cached
+              (Root,
+               "",
+               Without_I,
+               Skip,
+               Hits,
+               Miss,
+               Use_Cache     => False,
+               Use_Gitignore => False);
+
+            R.Check
+              (Natural (With_Ign.Length) = 1,
+               "Test 25: the gitignore walk scans only the kept file");
+            R.Check
+              (Natural (Without_I.Length) = 3,
+               "Test 25: --no-gitignore scans the whole tree");
+
+            Ada.Directories.Delete_Tree (Root);
+         exception
+            when others =>
+               null;
+         end;
+      end;
+
+      --  Test 26: an explicit skip name still applies when the gitignore
+      --  rules are in use.
+      begin
+         declare
+            Root : constant String :=
+              Adacovex.CPUs.Get_Temp_Directory
+              & "/adacovex_gitignore_explicit";
+            F    : File_Type;
+            Pkgs : Package_Vectors.Vector;
+            Skip : Natural := 0;
+            Hits : Natural := 0;
+            Miss : Natural := 0;
+         begin
+            Ada.Directories.Create_Path (Root & "/src");
+            Create (F, Out_File, Root & "/.gitignore");
+            Put_Line (F, "ignored_dir/");
+            Close (F);
+            Create (F, Out_File, Root & "/src/good.ads");
+            Put_Line (F, "package Good is");
+            Put_Line (F, "end Good;");
+            Close (F);
+
+            Adacovex.Parsers.Source.Scan_Project_Cached
+              (Root,
+               "src",
+               Pkgs,
+               Skip,
+               Hits,
+               Miss,
+               Use_Cache     => False,
+               Use_Gitignore => True);
+            R.Check
+              (Natural (Pkgs.Length) = 0,
+               "Test 26: an explicit skip name wins over the walk");
+
+            Ada.Directories.Delete_Tree (Root);
+         exception
+            when others =>
+               null;
+         end;
       end;
 
       --  Cleanup

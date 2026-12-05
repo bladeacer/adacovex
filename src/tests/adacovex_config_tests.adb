@@ -2350,6 +2350,10 @@ package body Adacovex_Config_Tests is
               & LF
               & "expiry-days = 3"
               & LF
+              & "[scan]"
+              & LF
+              & "gitignore = false"
+              & LF
               & "[unknown]"
               & LF
               & "ignored = true"
@@ -2375,6 +2379,9 @@ package body Adacovex_Config_Tests is
             and then P.Skip_Paths (1 .. 13) = "docs/api-docs",
             "a skip-path value is read");
          R.Check (P.Expiry_Days = 3, "a [cache] expiry-days value is read");
+         R.Check
+           (P.Gitignore_Set and then not P.Gitignore,
+            "a [scan] gitignore = false key is read");
 
          Apply_Settings (C, Merge_Settings (G, P));
          R.Check
@@ -2388,6 +2395,9 @@ package body Adacovex_Config_Tests is
          R.Check
            (not C.Cache_Expiry_Set,
             "a file-supplied expiry does not claim the CLI set it");
+         R.Check
+           (not C.Gitignore,
+            "the project gitignore key turns the scan rule off");
 
          declare
             A  : Testing.Arg_Vectors.Vector;
@@ -2414,6 +2424,21 @@ package body Adacovex_Config_Tests is
             R.Check
               (C3.Cache_Expiry_Days = 1,
                "an explicit --cache-expiry wins over both files");
+         end;
+
+         declare
+            A  : Testing.Arg_Vectors.Vector;
+            C4 : CLI_Config;
+         begin
+            Add (A, "--no-gitignore");
+            Testing.Parse_Args (A, C4);
+            R.Check
+              (C4.Gitignore_Set and then not C4.Gitignore,
+               "an explicit --no-gitignore records the off state");
+            Apply_Settings (C4, Merge_Settings (G, P));
+            R.Check
+              (not C4.Gitignore,
+               "an explicit --no-gitignore wins over a project key");
          end;
       end;
 
