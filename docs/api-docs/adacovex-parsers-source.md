@@ -82,7 +82,7 @@ documented.
 | `Pkg` | Output package info. |
 | `Success` | True if file was successfully parsed. |
 
-### procedure Scan_Project (Target_Dir : Standard.String; Skip_List : Standard.String; Packages : Adacovex.Types.Implementation.Package_Vectors.Vector; Skipped_Ct : Standard.Natural)
+### procedure Scan_Project (Target_Dir : Standard.String; Skip_List : Standard.String; Packages : Adacovex.Types.Implementation.Package_Vectors.Vector; Skipped_Ct : Standard.Natural; Use_Gitignore : Standard.Boolean)
 
 > Recursively scan all .ads files under Target_Dir. Walk the directory tree rooted at Target_Dir. Parse every .ads file found. Skip directories whose simple name appears in Skip_List (comma-separated). Append found packages to the vector. Files whose physical lines exceed Types.Max_Line, or whose paths exceed Types.Max_Path, are reported to standard error. They are counted in Skipped_Ct. They do not produce partial results.
 
@@ -92,8 +92,9 @@ documented.
 | `Skip_List` | Comma-separated directory names to skip (e.g. ".git,obj"). |
 | `Skipped_Ct` | Number of .ads files skipped (line/path overflow). |
 | `Target_Dir` | Root directory to scan recursively. |
+| `Use_Gitignore` | When True the walk also skips every directory and file the target's root `.gitignore` ignores. An explicit skip name still applies, and the built-in directory list always applies. |
 
-### procedure Scan_Project_Cached (Target_Dir : Standard.String; Skip_List : Standard.String; Packages : Adacovex.Types.Implementation.Package_Vectors.Vector; Skipped_Ct : Standard.Natural; Hits : Standard.Natural; Misses : Standard.Natural; Use_Cache : Standard.Boolean)
+### procedure Scan_Project_Cached (Target_Dir : Standard.String; Skip_List : Standard.String; Packages : Adacovex.Types.Implementation.Package_Vectors.Vector; Skipped_Ct : Standard.Natural; Hits : Standard.Natural; Misses : Standard.Natural; Use_Cache : Standard.Boolean; Use_Gitignore : Standard.Boolean)
 
 > Like Scan_Project, but each .ads file is keyed in the on-disk result cache by its content hash (SHA-256). Unchanged files are served from the cache without re-scanning. Changed files are rescanned and the cache entry is refreshed. Hits/Misses report how many files were served from or written to the cache.
 
@@ -106,3 +107,4 @@ documented.
 | `Skipped_Ct` | Number of .ads files skipped (line/path overflow). |
 | `Target_Dir` | Root directory to scan recursively. |
 | `Use_Cache` | When False the cache is bypassed and every file is rescanned (reported as a miss); caller controls this from --no-cache. |
+| `Use_Gitignore` | When True the walk also skips every directory and file the target's root `.gitignore` ignores. An explicit skip name still applies, and the built-in directory list always applies. |

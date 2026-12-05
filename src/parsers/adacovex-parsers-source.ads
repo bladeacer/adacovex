@@ -72,11 +72,15 @@ package Adacovex.Parsers.Source is
    --  @param Skip_List  Comma-separated directory names to skip (e.g. ".git,obj").
    --  @param Packages  Output vector of parsed packages (appended to).
    --  @param Skipped_Ct  Number of .ads files skipped (line/path overflow).
+   --  @param Use_Gitignore  When True the walk also skips every directory
+   --    and file the target's root `.gitignore` ignores. An explicit skip
+   --    name still applies, and the built-in directory list always applies.
    procedure Scan_Project
-     (Target_Dir : String;
-      Skip_List  : String;
-      Packages   : in out Types.Implementation.Package_Vectors.Vector;
-      Skipped_Ct : out Natural);
+     (Target_Dir    : String;
+      Skip_List     : String;
+      Packages      : in out Types.Implementation.Package_Vectors.Vector;
+      Skipped_Ct    : out Natural;
+      Use_Gitignore : Boolean := True);
 
    --  Like Scan_Project, but each .ads file is keyed in the on-disk result
    --  cache by its content hash (SHA-256). Unchanged files are served from
@@ -91,14 +95,18 @@ package Adacovex.Parsers.Source is
    --  @param Misses  Number of files rescanned and re-cached.
    --  @param Use_Cache  When False the cache is bypassed and every file is
    --  rescanned (reported as a miss); caller controls this from --no-cache.
+   --  @param Use_Gitignore  When True the walk also skips every directory
+   --    and file the target's root `.gitignore` ignores. An explicit skip
+   --    name still applies, and the built-in directory list always applies.
    procedure Scan_Project_Cached
-     (Target_Dir : String;
-      Skip_List  : String;
-      Packages   : in out Types.Implementation.Package_Vectors.Vector;
-      Skipped_Ct : out Natural;
-      Hits       : out Natural;
-      Misses     : out Natural;
-      Use_Cache  : Boolean := True);
+     (Target_Dir    : String;
+      Skip_List     : String;
+      Packages      : in out Types.Implementation.Package_Vectors.Vector;
+      Skipped_Ct    : out Natural;
+      Hits          : out Natural;
+      Misses        : out Natural;
+      Use_Cache     : Boolean := True;
+      Use_Gitignore : Boolean := True);
 
    --  Apply docstring patches to scanned packages.
    --  For each package, checks for a patch file at

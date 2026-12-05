@@ -3,6 +3,7 @@ with Ada.Directories;
 with Adacovex.Dir_Cache;
 with Ada.Containers.Vectors;
 with Adacovex.Cache;
+with Adacovex.Gitignore;
 with Adacovex.Opt_Outs;
 
 package body Adacovex.Parsers.Source is
@@ -691,14 +692,19 @@ package body Adacovex.Parsers.Source is
    end Is_Skipped_Dir;
 
    procedure Scan_Project
-     (Target_Dir : String;
-      Skip_List  : String;
-      Packages   : in out Types.Implementation.Package_Vectors.Vector;
-      Skipped_Ct : out Natural)
+     (Target_Dir    : String;
+      Skip_List     : String;
+      Packages      : in out Types.Implementation.Package_Vectors.Vector;
+      Skipped_Ct    : out Natural;
+      Use_Gitignore : Boolean := True)
    is
       type Dir_Entry is record
          Path : Types.Path_Field;
          Len  : Natural := 0;
+         --  Path relative to Target_Dir, so a `.gitignore` rule is tested
+         --  against the same spelling the file lists.
+         Rel  : Types.Path_Field;
+         RL   : Natural := 0;
       end record;
       package Dir_Stacks is new Ada.Containers.Vectors (Positive, Dir_Entry);
       Dir_Stack : Dir_Stacks.Vector;
@@ -708,16 +714,22 @@ package body Adacovex.Parsers.Source is
       Ent    : Directory_Entry_Type;
       Pkg    : Types.Implementation.Package_Info;
       OK     : Boolean;
+      Ignore : Adacovex.Gitignore.Pattern_Set;
 
-      procedure Push_Dir (Dir : String) is
+      procedure Push_Dir (Dir : String; Rel : String) is
       begin
-         if Dir'Length <= Types.Max_Path then
+         if Dir'Length <= Types.Max_Path and then Rel'Length <= Types.Max_Path
+         then
             declare
                Item : Dir_Entry;
             begin
                Item.Len := Dir'Length;
                for I in Dir'Range loop
                   Item.Path (I - Dir'First + 1) := Dir (I);
+               end loop;
+               Item.RL := Rel'Length;
+               for I in Rel'Range loop
+                  Item.Rel (I - Rel'First + 1) := Rel (I);
                end loop;
                Dir_Stack.Append (Item);
             end;
@@ -732,7 +744,10 @@ package body Adacovex.Parsers.Source is
 
    begin
       Skipped_Ct := 0;
-      Push_Dir (Target_Dir);
+      if Use_Gitignore then
+         Ignore := Adacovex.Gitignore.Load (Target_Dir);
+      end if;
+      Push_Dir (Target_Dir, "");
 
       while not Dir_Stack.Is_Empty loop
          declare
@@ -746,8 +761,12 @@ package body Adacovex.Parsers.Source is
                while More_Entries (Search) loop
                   Get_Next_Entry (Search, Ent);
                   declare
-                     Name : constant String := Simple_Name (Ent);
-                     Path : constant String := Full_Name (Ent);
+                     Name  : constant String := Simple_Name (Ent);
+                     Path  : constant String := Full_Name (Ent);
+                     Child : constant String :=
+                       (if Current.RL = 0
+                        then Name
+                        else Current.Rel (1 .. Current.RL) & "/" & Name);
                   begin
                      if Kind (Ent) = Directory then
                         if Name /= "."
@@ -766,8 +785,10 @@ package body Adacovex.Parsers.Source is
                           and Name /= "_build"
                           and not Is_Skipped_Dir (Name, Skip_List)
                           and not Adacovex.Opt_Outs.Dir_Ignored (Path)
+                          and not Adacovex.Gitignore.Ignored
+                                    (Ignore, Child, True)
                         then
-                           Push_Dir (Path);
+                           Push_Dir (Path, Child);
                         end if;
                      elsif Kind (Ent) = Ordinary_File then
                         declare
@@ -785,6 +806,8 @@ package body Adacovex.Parsers.Source is
                                        or else Name
                                                  (Name'First .. Name'First + 2)
                                                /= "b__")
+                             and then not Adacovex.Gitignore.Ignored
+                                            (Ignore, Child, False)
                            then
                               if Path'Length > Types.Max_Path then
                                  Ada.Text_IO.Put_Line
@@ -982,17 +1005,22 @@ package body Adacovex.Parsers.Source is
    end Compute_Docstring_Metrics;
 
    procedure Scan_Project_Cached
-     (Target_Dir : String;
-      Skip_List  : String;
-      Packages   : in out Types.Implementation.Package_Vectors.Vector;
-      Skipped_Ct : out Natural;
-      Hits       : out Natural;
-      Misses     : out Natural;
-      Use_Cache  : Boolean := True)
+     (Target_Dir    : String;
+      Skip_List     : String;
+      Packages      : in out Types.Implementation.Package_Vectors.Vector;
+      Skipped_Ct    : out Natural;
+      Hits          : out Natural;
+      Misses        : out Natural;
+      Use_Cache     : Boolean := True;
+      Use_Gitignore : Boolean := True)
    is
       type Dir_Entry is record
          Path : Types.Path_Field;
          Len  : Natural := 0;
+         --  Path relative to Target_Dir, so a `.gitignore` rule is tested
+         --  against the same spelling the file lists.
+         Rel  : Types.Path_Field;
+         RL   : Natural := 0;
       end record;
       package Dir_Stacks is new Ada.Containers.Vectors (Positive, Dir_Entry);
       Dir_Stack : Dir_Stacks.Vector;
@@ -1007,16 +1035,22 @@ package body Adacovex.Parsers.Source is
       Blob   : String (1 .. Adacovex.Cache.Max_Cache_Blob);
       Blen   : Natural;
       Found  : Boolean;
+      Ignore : Adacovex.Gitignore.Pattern_Set;
 
-      procedure Push_Dir (Dir : String) is
+      procedure Push_Dir (Dir : String; Rel : String) is
       begin
-         if Dir'Length <= Types.Max_Path then
+         if Dir'Length <= Types.Max_Path and then Rel'Length <= Types.Max_Path
+         then
             declare
                Item : Dir_Entry;
             begin
                Item.Len := Dir'Length;
                for I in Dir'Range loop
                   Item.Path (I - Dir'First + 1) := Dir (I);
+               end loop;
+               Item.RL := Rel'Length;
+               for I in Rel'Range loop
+                  Item.Rel (I - Rel'First + 1) := Rel (I);
                end loop;
                Dir_Stack.Append (Item);
             end;
@@ -1037,10 +1071,14 @@ package body Adacovex.Parsers.Source is
       --  @param Name      Entry simple name.
       --  @param Is_Dir    True when the entry is a subdirectory.
       procedure Process_Entry
-        (Dir_Path : String; Name : String; Is_Dir : Boolean)
+        (Dir_Path : String; Rel_Path : String; Name : String; Is_Dir : Boolean)
       is
-         Path : constant String :=
+         Path  : constant String :=
            Dir_Path & "/" & Name (Name'First .. Name'Last);
+         Child : constant String :=
+           (if Rel_Path'Length = 0
+            then Name
+            else Rel_Path & "/" & Name (Name'First .. Name'Last));
       begin
          if Is_Dir then
             --  Skip the directory links on both the snapshot and the
@@ -1065,8 +1103,9 @@ package body Adacovex.Parsers.Source is
               and Name /= "_build"
               and not Is_Skipped_Dir (Name, Skip_List)
               and not Adacovex.Opt_Outs.Dir_Ignored (Path)
+              and not Adacovex.Gitignore.Ignored (Ignore, Child, True)
             then
-               Push_Dir (Path);
+               Push_Dir (Path, Child);
             end if;
          else
             declare
@@ -1083,6 +1122,7 @@ package body Adacovex.Parsers.Source is
                  and then (Name'Length < 3
                            or else Name (Name'First .. Name'First + 2)
                                    /= "b__")
+                 and then not Adacovex.Gitignore.Ignored (Ignore, Child, False)
                then
                   if Path'Length > Types.Max_Path then
                      Ada.Text_IO.Put_Line
@@ -1190,12 +1230,16 @@ package body Adacovex.Parsers.Source is
       Hits := 0;
       Misses := 0;
       Skipped_Ct := 0;
-      Push_Dir (Target_Dir);
+      if Use_Gitignore then
+         Ignore := Adacovex.Gitignore.Load (Target_Dir);
+      end if;
+      Push_Dir (Target_Dir, "");
 
       while not Dir_Stack.Is_Empty loop
          declare
             Current  : Dir_Entry := Dir_Stack.Last_Element;
             Dir_Path : String renames Current.Path (1 .. Current.Len);
+            Rel_Path : String renames Current.Rel (1 .. Current.RL);
             Snap     : Dir_Cache.Dir_Entry_List;
             SCt      : Natural;
             STrunc   : Boolean;
@@ -1213,6 +1257,7 @@ package body Adacovex.Parsers.Source is
                for SI in 1 .. SCt loop
                   Process_Entry
                     (Dir_Path,
+                     Rel_Path,
                      Snap (SI).Name (1 .. Snap (SI).Name_Len),
                      Dir_Cache.Is_Directory (Snap (SI).Kind));
                end loop;
@@ -1222,7 +1267,10 @@ package body Adacovex.Parsers.Source is
                   while More_Entries (Search) loop
                      Get_Next_Entry (Search, Ent);
                      Process_Entry
-                       (Dir_Path, Simple_Name (Ent), Kind (Ent) = Directory);
+                       (Dir_Path,
+                        Rel_Path,
+                        Simple_Name (Ent),
+                        Kind (Ent) = Directory);
                   end loop;
                exception
                   when others =>
