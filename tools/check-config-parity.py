@@ -113,6 +113,8 @@ FLAG_ONLY: Dict[str, str] = {
     "counterexamples": "prove option beyond the six keys (no key yet)",
     "args": "prove option beyond the six keys (no key yet)",
     "suppress-warnings": "prove option beyond the six keys (no key yet)",
+    "fix": "autofix edits one target file for one run (no key yet)",
+    "keep-fix": "autofix rollback policy for one run (no key yet)",
     "serve": "local dashboard server",
     "serve-workers": "local dashboard worker count",
     "theme": "local dashboard theme",
