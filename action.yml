@@ -212,6 +212,10 @@ inputs:
     description: 'GNATprove prover memory limit in MB.'
     required: false
     default: ''
+  gnatprove-version:
+    description: 'How the prove subcommand chooses the gnatprove version: auto (default), latest-major, latest-minor, latest-patch, or a pinned version.'
+    required: false
+    default: ''
   prove-force:
     description: 'Force full GNATprove reanalysis (-f).'
     required: false
@@ -576,6 +580,9 @@ runs:
         fi
         if [ -n "${{ inputs.prove-memlimit }}" ]; then
           PROVE_ARGS+=(--memlimit=${{ inputs.prove-memlimit }})
+        fi
+        if [ -n "${{ inputs.gnatprove-version }}" ]; then
+          PROVE_ARGS+=(--gnatprove-version="${{ inputs.gnatprove-version }}")
         fi
         if [ "${{ inputs.prove-force }}" == 'true' ]; then
           PROVE_ARGS+=(--force)

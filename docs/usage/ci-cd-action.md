@@ -98,6 +98,7 @@ steps:
 | `prove-timeout` | `''` | GNATprove per-check prover timeout in seconds |
 | `prove-steps` | `''` | GNATprove max proof steps |
 | `prove-memlimit` | `''` | GNATprove prover memory limit in MB |
+| `gnatprove-version` | `''` | How the `prove` subcommand chooses the prover version: `auto` (the default), `latest-major`, `latest-minor`, `latest-patch`, or a pinned version. Empty leaves the automatic order |
 | `prove-force` | `false` | Force full GNATprove reanalysis (`-f`) |
 | `prove-no-loop-unrolling` | `false` | Disable GNATprove automatic loop unrolling |
 | `prove-no-inlining` | `false` | Disable GNATprove contextual-analysis inlining |
