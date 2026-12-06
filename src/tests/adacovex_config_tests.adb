@@ -81,6 +81,9 @@ package body Adacovex_Config_Tests is
         and then A.Prove_Steps = B.Prove_Steps
         and then A.Prove_Memlimit = B.Prove_Memlimit
         and then A.Prove_Force = B.Prove_Force
+        and then A.Prove_Fix = B.Prove_Fix
+        and then A.Prove_Keep_Fix = B.Prove_Keep_Fix
+        and then A.Fix_Paths_Len = B.Fix_Paths_Len
         and then A.Prove_No_Loop_Unroll = B.Prove_No_Loop_Unroll
         and then A.Prove_No_Inlining = B.Prove_No_Inlining
         and then A.Prove_Counterexamples = B.Prove_Counterexamples
@@ -2313,6 +2316,79 @@ package body Adacovex_Config_Tests is
             and then Cfg.GNATprove_Version_Len = 4
             and then Cfg.GNATprove_Version (1 .. 4) = "auto",
             "accepts the automatic strategy token");
+      end;
+
+      --  --fix reports the fixable warnings. A path opts one file in, the
+      --  flags repeat into a comma-separated list, and --keep-fix keeps an
+      --  edit whose warning survives. Both flags need the prove subcommand
+      --  and the concise replay.
+      declare
+         Cfg : constant CLI_Config := (others => <>);
+      begin
+         R.Check (not Cfg.Prove_Fix, "Default Prove_Fix is False");
+         R.Check (not Cfg.Prove_Keep_Fix, "Default Prove_Keep_Fix is False");
+         R.Check (Cfg.Fix_Paths_Len = 0, "Default Fix_Paths is empty");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--fix");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (not Cfg.CLI_Error
+            and then Cfg.Prove_Fix
+            and then Cfg.Fix_Paths_Len = 0,
+            "prove --fix reports without naming a file");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--fix=src/one.adb");
+         Add (A, "--fix=src/two.adb");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (not Cfg.CLI_Error
+            and then Cfg.Prove_Fix
+            and then Cfg.Fix_Paths_Len = 23
+            and then Cfg.Fix_Paths (1 .. 23) = "src/one.adb,src/two.adb",
+            "repeated --fix=PATH builds the opt-in list");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--fix=src/one.adb");
+         Add (A, "--keep-fix");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (not Cfg.CLI_Error
+            and then Cfg.Prove_Fix
+            and then Cfg.Prove_Keep_Fix,
+            "--keep-fix keeps a surviving edit and sets the fix mode");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "--fix");
+         Cfg := Testing.Parse_All (A);
+         R.Check
+           (Cfg.CLI_Error, "--fix without the prove subcommand is rejected");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--fix");
+         Add (A, "--verbose");
+         Cfg := Testing.Parse_All (A);
+         R.Check (Cfg.CLI_Error, "--fix beside --verbose is rejected");
       end;
 
       --  The proof-coverage summary is on by default; both flags are

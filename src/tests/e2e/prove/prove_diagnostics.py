@@ -8,11 +8,13 @@ replay: the prover identity, the source location and check kind of every
 unproved finding, and a fix hint.
 
 Every case is a real project tree under
-`src/tests/projects/contract-errors/<class>/`: a **broken** variant and a
-**fixed** counterpart that differ in one contract line.  The broken variant is
-the mistake a contract writer makes, and the fixed variant proves, so the
-before and after are one command apart.  `case.toml` states the check the
-diagnostics block must name.
+`src/tests/projects/contract-errors/<family>/<class>/`: a **broken** variant
+and a **fixed** counterpart that differ in one contract line.  The broken
+variant is the mistake a contract writer makes, and the fixed variant proves,
+so the before and after are one command apart.  `case.toml` states the check
+the diagnostics block must name.  The family groups the cases that cover one
+kind of contract, and `tools/gen-contract-fixtures.py` writes every tree from
+`fixtures.toml`.
 
 The cases cover the mistakes that dominate contract writing:
 
@@ -85,6 +87,11 @@ gnatprove = "^{pin}"
 
 CASES_DIR: Path = ROOT / "src" / "tests" / "projects" / "contract-errors"
 
+#  The warning kinds `prove --fix` edits; every other kind is reported but
+#  never changed.
+FIXABLE_KINDS: Tuple[str, ...] = ("statement has no effect",
+                                  "unreachable statement")
+
 #  The worked examples live in one generated section of this page.
 EXAMPLES_PAGE: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
 EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
@@ -152,8 +159,10 @@ def load_cases() -> Tuple[Case, ...]:
     """
     if not CASES_DIR.is_dir():
         raise SystemExit(f"error: fixture root missing: {CASES_DIR}")
+    #  A case sits one family down, so its metadata file is the entry point.
     found: Dict[str, Path] = {
-        child.name: child for child in CASES_DIR.iterdir() if child.is_dir()
+        meta.parent.name: meta.parent
+        for meta in CASES_DIR.rglob("case.toml")
     }
     ordered: List[str] = [name for name in CASE_ORDER if name in found]
     ordered += sorted(name for name in found if name not in CASE_ORDER)
@@ -676,6 +685,60 @@ def check_case(r: Results, root: Path, case: Case, debug: bool,
         warm_text: str = elsewhere.stdout + elsewhere.stderr
         r.check("0 miss(es)" in warm_text,
                 f"{case.name}: a run from another cwd is a warm cache hit")
+
+    if case.kind in FIXABLE_KINDS:
+        check_fix(r, root, case, debug)
+
+
+def check_fix(r: Results, root: Path, case: Case, debug: bool) -> None:
+    """Check the --fix pass on one proof warning.
+
+    A bare `--fix` reports the file and exits 1 without editing it. An
+    opt-in `--fix=PATH` removes the statement, proves again, and reports the
+    warning gone; the edit keeps no backup, and a later run is clean.
+
+    @param r  Check recorder.
+    @param root  Fixture root directory.
+    @param case  Warning case to fix.
+    @param debug  True to dump each full run output.
+    """
+    project: Path = stage_project(root, case, fixed=False)
+    source: Path = project / "src" / f"prove_diag_{case.name}_broken.adb"
+    before: str = source.read_text(encoding="utf-8")
+
+    proc = run_prove(project, extra=["--fix"])
+    text: str = proc.stdout + proc.stderr
+    if debug:
+        _dump(case, "fix-report", text)
+    r.check(proc.returncode == 1,
+            f"{case.name}: a bare --fix reports and exits 1")
+    r.check("fixable warning(s)" in text,
+            f"{case.name}: --fix names the fixable warnings")
+    r.check(f"{source.name}:" in text,
+            f"{case.name}: --fix names the file that holds one")
+    r.check(source.read_text(encoding="utf-8") == before,
+            f"{case.name}: a bare --fix edits nothing")
+
+    proc = run_prove(project, extra=[f"--fix=src/{source.name}"])
+    text = proc.stdout + proc.stderr
+    if debug:
+        _dump(case, "fix-apply", text)
+    r.check(proc.returncode == 0,
+            f"{case.name}: an opted-in --fix exits 0 once the warning is"
+            " gone")
+    r.check("the warning is gone" in text,
+            f"{case.name}: the fix pass reports the warning gone")
+    r.check(source.read_text(encoding="utf-8") != before,
+            f"{case.name}: the opted-in --fix edits the source")
+    r.check(not Path(str(source) + ".adacovex-fixbak").exists(),
+            f"{case.name}: a fixed file keeps no backup")
+
+    proc = run_prove(project)
+    text = proc.stdout + proc.stderr
+    if debug:
+        _dump(case, "fix-second-run", text)
+    r.check(proc.returncode == 0 and "fixable warning" not in text,
+            f"{case.name}: a run after the fix reports no fixable warning")
 
 
 def write_examples_from_runs(root: Path, debug: bool) -> int:
