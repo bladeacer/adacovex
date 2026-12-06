@@ -1,4 +1,5 @@
 with Adacovex.Prove;
+with Adacovex.Prover_Version;
 with Adacovex.CPUs;
 with Ada.Directories;
 with Ada.Streams;
@@ -1068,6 +1069,88 @@ package body Adacovex_Prove_Runner_Tests is
               (Has_Text (D, "   X := T (I);") and then Has_Text (D, "^"),
                "the text block pairs the excerpt with a caret ruler");
          end;
+      end;
+
+      --  The prover version strategy grammar: the strategy tokens, the
+      --  bare-version extraction, the baseline rule, the Alire selector, and
+      --  the resolver output parse.
+      declare
+         use type Adacovex.Prover_Version.Strategy;
+         V : constant Adacovex.Prover_Version.Strategy :=
+           Adacovex.Prover_Version.Latest_Patch;
+      begin
+         R.Check
+           (Adacovex.Prover_Version.Kind ("") = Adacovex.Prover_Version.Auto,
+            "an empty prover version is the automatic choice");
+         R.Check
+           (Adacovex.Prover_Version.Kind ("auto")
+            = Adacovex.Prover_Version.Auto,
+            "the auto token is the automatic choice");
+         R.Check
+           (Adacovex.Prover_Version.Kind ("latest-major")
+            = Adacovex.Prover_Version.Latest_Major,
+            "the latest-major token selects the newest release");
+         R.Check
+           (Adacovex.Prover_Version.Kind ("latest-minor")
+            = Adacovex.Prover_Version.Latest_Minor,
+            "the latest-minor token keeps the major version");
+         R.Check
+           (V = Adacovex.Prover_Version.Latest_Patch,
+            "the latest-patch token keeps the major.minor version");
+         R.Check
+           (Adacovex.Prover_Version.Kind ("^16.1.0")
+            = Adacovex.Prover_Version.Pinned,
+            "a version constraint is a pin");
+         R.Check
+           (not Adacovex.Prover_Version.Is_Valid ("nightly"),
+            "an unknown strategy token is invalid");
+         R.Check
+           (Adacovex.Prover_Version.Is_Valid ("16.1.0"),
+            "a bare version is valid");
+         R.Check
+           (Adacovex.Prover_Version.Bare ("~16.1.0") = "16.1.0",
+            "the bare version strips the constraint operator");
+         R.Check
+           (Adacovex.Prover_Version.Baseline ("") = "15.1.0",
+            "the supported floor is the baseline with no manifest pin");
+         R.Check
+           (Adacovex.Prover_Version.Baseline ("^16.1.0") = "16.1.0",
+            "the manifest version is the baseline");
+         R.Check
+           (Adacovex.Prover_Version.Alr_Selector ("latest-major", "16.1.0")
+            = "gnatprove",
+            "latest-major asks the index for the newest release");
+         R.Check
+           (Adacovex.Prover_Version.Alr_Selector ("latest-minor", "16.1.0")
+            = "gnatprove^16.1.0",
+            "latest-minor is the major-compatible selector");
+         R.Check
+           (Adacovex.Prover_Version.Alr_Selector ("latest-patch", "16.1.0")
+            = "gnatprove~16.1.0",
+            "latest-patch is the minor-compatible selector");
+         R.Check
+           (Adacovex.Prover_Version.Alr_Selector ("=16.2.0", "16.1.0")
+            = "gnatprove=16.2.0",
+            "a pin is the exact selector");
+         R.Check
+           (Adacovex.Prover_Version.Alr_Selector ("auto", "16.1.0") = "",
+            "the automatic choice does not use an index selector");
+         R.Check
+           (Adacovex.Prover_Version.Rule ("latest-patch", "16.1.0")
+            = "latest patch of 16.1.0",
+            "the rule states the strategy and its baseline");
+         R.Check
+           (Adacovex.Prover_Version.Rule ("auto", "16.1.0") = "",
+            "the automatic choice states no rule");
+         R.Check
+           (Adacovex.Prover_Version.Resolved_Version
+              ("gnatprove=16.2.0: Automatic formal verification of SPARK code")
+            = "16.2.0",
+            "the resolver output names the resolved version");
+         R.Check
+           (Adacovex.Prover_Version.Resolved_Version ("<html>error</html>")
+            = "",
+            "an unrecognised resolver output resolves nothing");
       end;
 
       Ada.Directories.Delete_Tree (Fixture_Dir);

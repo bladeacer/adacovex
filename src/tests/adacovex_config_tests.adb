@@ -2291,6 +2291,29 @@ package body Adacovex_Config_Tests is
          Testing.Parse_Args (A, Cfg);
          R.Check (Cfg.CLI_Error, "rejects an unknown --fail-on=spark level");
       end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--gnatprove-version=nightly");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (Cfg.CLI_Error, "rejects an unknown gnatprove version or strategy");
+      end;
+      declare
+         A   : Testing.Arg_Vectors.Vector;
+         Cfg : CLI_Config;
+      begin
+         Add (A, "prove");
+         Add (A, "--gnatprove-version=auto");
+         Testing.Parse_Args (A, Cfg);
+         R.Check
+           (not Cfg.CLI_Error
+            and then Cfg.GNATprove_Version_Len = 4
+            and then Cfg.GNATprove_Version (1 .. 4) = "auto",
+            "accepts the automatic strategy token");
+      end;
 
       --  The proof-coverage summary is on by default; both flags are
       --  prove-mode flags and set the explicit state.
@@ -2330,6 +2353,8 @@ package body Adacovex_Config_Tests is
               & "coverage = false"
               & LF
               & "jobs = 2"
+              & LF
+              & "gnatprove-version = ""latest-major"""
               & LF);
          PP : constant String :=
            Write_Config
@@ -2337,6 +2362,8 @@ package body Adacovex_Config_Tests is
               "[prove]"
               & LF
               & "jobs = 6   # six"
+              & LF
+              & "gnatprove-version = ""=16.1.0"""
               & LF
               & "levels = 3"
               & LF
@@ -2353,6 +2380,8 @@ package body Adacovex_Config_Tests is
               & "[scan]"
               & LF
               & "gitignore = false"
+              & LF
+              & "skip-dir = ""vendor,cache"""
               & LF
               & "[unknown]"
               & LF
@@ -2382,6 +2411,18 @@ package body Adacovex_Config_Tests is
          R.Check
            (P.Gitignore_Set and then not P.Gitignore,
             "a [scan] gitignore = false key is read");
+         R.Check
+           (G.Prover_Version_Len = 12
+            and then G.Prover_Version (1 .. 12) = "latest-major",
+            "a global gnatprove-version strategy is read");
+         R.Check
+           (P.Prover_Version_Len = 7
+            and then P.Prover_Version (1 .. 7) = "=16.1.0",
+            "a project gnatprove-version pin is read");
+         R.Check
+           (P.Scan_Skip_Dirs_Len = 12
+            and then P.Scan_Skip_Dirs (1 .. 12) = "vendor,cache",
+            "a [scan] skip-dir list is read");
 
          Apply_Settings (C, Merge_Settings (G, P));
          R.Check
@@ -2398,6 +2439,13 @@ package body Adacovex_Config_Tests is
          R.Check
            (not C.Gitignore,
             "the project gitignore key turns the scan rule off");
+         R.Check
+           (C.GNATprove_Version_Len = 7
+            and then C.GNATprove_Version (1 .. 7) = "=16.1.0",
+            "the project gnatprove-version wins over the global one");
+         R.Check
+           (C.Skip_Dir_Ct = 12 and then C.Skip_Dirs (1 .. 12) = "vendor,cache",
+            "the scan skip-dir list applies from a file");
 
          declare
             A  : Testing.Arg_Vectors.Vector;
@@ -2439,6 +2487,20 @@ package body Adacovex_Config_Tests is
             R.Check
               (not C4.Gitignore,
                "an explicit --no-gitignore wins over a project key");
+         end;
+
+         declare
+            A  : Testing.Arg_Vectors.Vector;
+            C5 : CLI_Config;
+         begin
+            Add (A, "prove");
+            Add (A, "--gnatprove-version=latest-patch");
+            Testing.Parse_Args (A, C5);
+            Apply_Settings (C5, Merge_Settings (G, P));
+            R.Check
+              (C5.GNATprove_Version_Len = 12
+               and then C5.GNATprove_Version (1 .. 12) = "latest-patch",
+               "an explicit --gnatprove-version wins over both files");
          end;
       end;
 

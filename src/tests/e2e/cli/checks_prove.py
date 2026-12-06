@@ -163,6 +163,9 @@ def check_prove(r: Results, tmp: Path) -> None:
          "a bare --fail-on=spark with no --require-spark"),
         (["--counterexamples=maybe"], "--counterexamples must be on or off",
          "an unknown --counterexamples value"),
+        (["--gnatprove-version=nightly"],
+         "unknown gnatprove version or strategy",
+         "an unknown --gnatprove-version strategy"),
     )
     for args, needle, label in rejects:
         proc = run(["prove", "-t", str(nope), *args])
@@ -179,6 +182,8 @@ def check_prove(r: Results, tmp: Path) -> None:
         (["--coverage"], "the --coverage flag"),
         (["--no-coverage"], "the --no-coverage flag"),
         (["--counterexamples=off"], "the --counterexamples flag"),
+        (["--gnatprove-version=latest-patch"],
+         "the --gnatprove-version flag"),
     ):
         proc = run(args)
         r.check(
