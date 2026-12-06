@@ -350,7 +350,7 @@ jobs:
           verbose: true
           require-spark: Gold
           require-docstrings: 100
-          require-tests: 2672
+          require-tests: 2701
           require-proof: 100
 
       - name: Require Gold SPARK level
