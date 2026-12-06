@@ -3,9 +3,13 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T17:17:26",
+    "timestamp": "2026-12-05T09:27:59",
     "tools": [
-      {"vendor": "bladeacer", "name": "adacovex", "version": "1.79.0"}
+      {"vendor": "bladeacer", "name": "adacovex", "version": "1.79.0"},
+      {"vendor": "AdaCore", "name": "gnatprove", "version": "16.1.0"}
+    ],
+    "properties": [
+      {"name": "adacovex:prover-rule", "value": "manifest"}
     ],
     "component": {
       "type": "application",
@@ -17,7 +21,7 @@
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "description": "Ada/SPARK formal verification and compliance toolkit",
       "externalReferences": [{"url": "https://github.com/bladeacer/adacovex", "type": "website"}],
-      "properties": [{"name": "adacovex:proof_level", "value": "Gold"}, {"name": "adacovex:standard", "value": "DO-178C"}, {"name": "adacovex:dal_target", "value": "DAL-C"}, {"name": "adacovex:level", "value": "DAL-C"}]
+      "properties": [{"name": "adacovex:proof_level", "value": "Gold"}, {"name": "adacovex:standard", "value": "DO-178C, ISO 26262, IEC 62304"}, {"name": "adacovex:dal_target", "value": "DAL-C"}, {"name": "adacovex:level", "value": "DAL-C / ASIL B / Class A"}]
       }
   },
   "components": [
@@ -302,7 +306,7 @@
       "type": "library",
       "bom-ref": "pkg:generic/pnpm",
       "name": "pnpm",
-      "version": "12.25.1",
+      "version": "12.26.0",
       "purl": "pkg:generic/pnpm",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]

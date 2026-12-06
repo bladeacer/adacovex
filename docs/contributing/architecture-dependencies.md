@@ -41,28 +41,35 @@ adacovex declares `gnatprove` only in its own `alire-dev.toml` (keeping the
 publishing `alire.toml` clean). The `prove` subcommand resolves the `gnatprove`
 executable in this order:
 
-1. **Per-project manifest (authoritative)**: if `<target>/alire.toml` /
+1. **Per-project manifest (automatic choice only)**: if `<target>/alire.toml` /
    `<target>/alire-dev.toml` declares a `gnatprove` dependency, the pinned
    gnatprove binary crate is deployed standalone into `<data>/toolkit/`
    via `alr -n get gnatprove=<version>` and executed directly (the version-set
    expression, for example `^16.1.0`, is reduced to the bare version [alr](../glossary/ste100/identifiers.md#technical-name-alr)
    accepts). This isolates the proof run from the target's other dev-manifest
-   tools and never swaps manifests. A manifest pin always wins. When the pinned
-   version cannot be deployed, the run fails instead of falling back.
-2. **Global version pin**: the `ADACOVEX_GNATPROVE_VERSION` environment
-   variable or the `[prove] gnatprove-version` key in
-   the global configuration file, deployed standalone via
-   `alr -n get gnatprove=<version>`. It uses the same never-fall-back
-   semantics. It is folded into the proof [result-cache](../glossary/ste100/tooling-terms.md#technical-name-result-cache) identity.
+   tools and never swaps manifests. When the pinned version cannot be
+   deployed, the run fails instead of falling back.
+2. **Explicit version choice**: `--gnatprove-version`, then
+   `ADACOVEX_GNATPROVE_VERSION`, then the project
+   `[prove] gnatprove-version` key, then the global one. `auto` keeps step 1;
+   `latest-major`, `latest-minor`, and `latest-patch` ask the Alire index for
+   the newest matching release (`Adacovex.Prover_Version` builds the
+   selector), and any other value is an exact pin. The baseline a latest
+   strategy measures from is the manifest-declared version, or the supported
+   floor 15.1.0. An explicit choice overrides the manifest declaration. It is
+   deployed standalone via `alr -n get gnatprove=<version>`, uses the same
+   never-fall-back semantics, states the version and the rule in the run
+   banner, records them in `<data>/toolkit/prover-state.txt` for the SBOM, and
+   is folded into the proof [result-cache](../glossary/ste100/tooling-terms.md#technical-name-result-cache) identity.
 3. **`$PATH`**: a `gnatprove` already installed (for example `alr install gnatprove`).
 4. **Cached toolkit**: `<data>/toolkit/`. The download layout
    (`<toolkit>/bin/gnatprove`) is used. A previously `alr get`-deployed
    `gnatprove_*/` crate is also used.
 5. **Download**: last-resort platform toolkit bundle.
 
-Effective order: **manifest pin > global pin (config/env) > PATH > cache >
-download**. If a project manifest declares `gnatprove` but `alr` is missing,
-install Alire first. The remaining fallbacks then apply.
+Effective order: **manifest pin (automatic choice only) > explicit strategy or
+pin > PATH > cache > download**. If a project manifest declares `gnatprove`
+but `alr` is missing, install Alire first. The remaining fallbacks then apply.
 
 The `just doc` / `just fmt` targets still swap `alire-dev.toml` over
 `alire.toml` for the duration of `gnatdoc` / `gnatformat` (the `_dev_cmd`

@@ -38,16 +38,26 @@ v1.78.0 is closed: its work is recorded in
 version `1.79.0` (manifests, generated version spec, release and index
 manifests, SBOM).
 
-The v1.79.0 work started from the release close-out. R13.2 is shipped: the
-source walk honours the target's root `.gitignore`, `--no-gitignore` turns it
-off, and `[scan] gitignore` sets the project default. R13.3 is shipped: the
-configuration parity gate now covers the action input and the CI input table.
-R13.1 stays open, because the version strategies need a resolver that the
-Alire index can answer for both the local toolchain and CI.
+R13.1 is shipped: `--gnatprove-version` (with the project and global
+`[prove] gnatprove-version` keys and `ADACOVEX_GNATPROVE_VERSION`) accepts
+`auto`, `latest-major`, `latest-minor`, `latest-patch`, or a pinned version,
+resolves a latest strategy through the Alire index (`alr show`), deploys the
+release, and states the version and the rule in the run banner and the SBOM.
+R13.2 is shipped: the source walk honours the target's root `.gitignore`,
+`--no-gitignore` turns it off, and `[scan] gitignore` sets the project default.
+R13.3 is shipped: the configuration parity gate now covers the action input
+and the CI input table, and `[scan] skip-dir` closed one D17 key.
+
+R13.1 covers gnatprove only. A target's other Alire dependencies keep the
+constraints its manifest declares, because adacovex never rewrites a manifest.
+Calendar versioning and an LTS channel are recorded on the debt register as
+low priority, with no release assigned, because neither has a definition the
+tool can check.
 
 The debt register keeps its open row (D17, configuration keys the flags have
-yet to gain). The 1.79.0 session is folded into the open proof-timing phase,
-and `docs/stats/` carries its complete measured set.
+yet to gain) and now names the remaining surface. The 1.79.0 session is folded
+into the open proof-timing phase, and `docs/stats/` carries its complete
+measured set.
 
 ## Every change
 
@@ -99,16 +109,23 @@ resolution.
 a path by hand.
 
 **Work:**
-- [ ] Add the strategies: latest major, latest minor, latest patch, and a pinned
-  version (`=x.y.z`). State the precedence: CLI flag, then project file, then
-  global file, then the built-in default.
-- [ ] Cover gnatprove and the Ada dependency set first. Keep another language's
-  ecosystem out of scope for now, and say so on the configuration page.
-- [ ] Pin the actual resolution in the run banner and the SBOM, so a report states
-  the version that was used and the rule that chose it.
-- [ ] Record a request for calendar versioning and for an LTS channel as low
+- [x] Add the strategies: latest major, latest minor, latest patch, and a pinned
+  version (`=x.y.z`). State the precedence: CLI flag, then
+  `ADACOVEX_GNATPROVE_VERSION`, then project file, then global file, then the
+  built-in default. `Adacovex.Prover_Version` owns the grammar, the Alire
+  selector, and the baseline rule.
+- [x] Cover gnatprove. A target's other Alire dependencies keep the constraints
+  its manifest declares, because adacovex never rewrites a manifest; another
+  language's ecosystem stays out of scope. The configuration page states both
+  boundaries.
+- [x] Pin the actual resolution in the run banner and the SBOM, so a report states
+  the version that was used and the rule that chose it. The banner prints
+  `prover: gnatprove <version> (<rule>)`, and the state record at
+  `<data>/toolkit/prover-state.txt` feeds the CycloneDX tool entry, the
+  metadata property, and the SPDX creator.
+- [x] Record a request for calendar versioning and for an LTS channel as low
   priority, with no release assigned. Neither has a definition adacovex can
-  check today.
+  check today; both are on the debt register.
 - [x] Record the minimum supported gnatprove version: the oldest release that
   carries the output, SARIF, unit (`-u`), and option features the code reads.
   The parser tests carry shapes from 15.1.0 and 16.1.0, and the 1.8.0 record
@@ -131,7 +148,7 @@ path for an unknown strategy.
 the latest stable release that both the local toolchain and the CI compiler
 can install, currently 16.1.0. The pin is `~16.1.0`: a caret let `alr`
 resolve 16.2.0 silently, and the comparison above ran that way. gnatprove
-16.2.0 is published and proves this tree cleanly (1141 VCs, 0 unproved), but
+16.2.0 is published and proves this tree cleanly (1198 VCs, 0 unproved), but
 the newest `gnat_native` crate is 16.2.0-pre0, so CI cannot pair it with a
 stable 16.2 compiler. The only reason to move is the reported 16.2.0 solver
 performance, so revisit when `alr show gnat_native=16.2.0` resolves.
@@ -173,10 +190,11 @@ key with its flag override in the configuration suite.
 **Work:**
 - [x] Extend `config-parity-check` to assert that a key with a CLI mirror also has
   an action input when the flag has one, and a row in the CI input table.
-- [ ] Close D17 where a key is cheap to add, and keep the rest on the documented
-  reason list. The new `[scan] gitignore` key takes the scan scope one step;
-  the assessment selection, the remaining prove options, and the cache policy
-  stay on the documented reason list.
+- [x] Close D17 where a key is cheap to add, and keep the rest on the documented
+  reason list. `[scan] skip-dir` joins `[scan] gitignore`, and
+  `[prove] gnatprove-version` now has a CLI flag and a project-file row; the
+  assessment selection, the remaining prove options, and the cache policy stay
+  on the documented reason list.
 
 **Tests:** the gate and two unit tests, one per failure direction.
 

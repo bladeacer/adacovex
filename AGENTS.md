@@ -189,11 +189,11 @@ parser, the optional entry rule, and the reason).
 
 Self-assessment (`just run-self`) must always show:
 - 100% docstring coverage (strict mode on by default, cannot be disabled)
-- Gold SPARK level: 1141 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
+- Gold SPARK level: 1198 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
   (see `docs/proof/16.1.0-ledger.md`). Platinum additionally requires full
   proof coverage, which the SPARK coverage report does not show (subprograms
   in `SPARK_Mode (Off)` units stay outside the proof)
-- 2672/2672 native tests passing
+- 2701/2701 native tests passing
 - DAL-C Achieved (and, via `--standard=all`, ASIL B + Class A Achieved;
   `run-self` emits `do178c.svg` / `iso26262.svg` / `iec62304.svg` badges)
 
@@ -235,6 +235,7 @@ src/
 |   |-- adacovex-prove_output.ads/.adb        -- Proof diagnostics and output (finding model, captured-stream pass, diagnostics block, CI annotations, coloured replay printer, replay cache)
 |   |-- adacovex-prove_patch.ads/.adb         -- Proof patches for vendored deps (SPARK aspect merge + patched proof tree)
 |   |-- adacovex-prove_units.ads/.adb         -- Per-unit proof cache identity (resolved path + content + with closure + options + prover identity; reports the unit hit split)
+|   |-- adacovex-prover_version.ads/.adb      -- Prover version strategy (auto / latest-major / latest-minor / latest-patch / pinned), the Alire selector, and the prover state record the SBOM reads
 |   |-- adacovex-spark_coverage.ads/.adb      -- SPARK proof-coverage report (statement / subprogram / VC coverage and the three off classes, read from gnatprove.out and gnatprove.sarif)
 |   |-- adacovex-timezones.ads/.adb           -- Timezone resolution + local-time formatting (OS default; --tz/--timezone: IANA name or UTC/GMT offset)
 |   |-- adacovex-types.ads/.adb               -- All domain types + conversion functions
@@ -341,7 +342,7 @@ src/
     |-- adacovex_cache_tests.ads/.adb         -- Result-cache tests (56)
     |-- adacovex_completion_tests.ads/.adb    -- Shell completion script tests (24)
     |-- adacovex_complexity_tests.ads/.adb    -- Complexity check tests (28)
-    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (425)
+    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (433)
     |-- adacovex_cpus_tests.ads/.adb          -- Host CPU and job-resolution tests (24)
     |-- adacovex_dal_tests.ads/.adb           -- DAL compliance tests (23)
     |-- adacovex_diff_tests.ads/.adb          -- Differential-report regression tests (36)
@@ -349,11 +350,11 @@ src/
     |-- adacovex_do178c_tests.ads/.adb        -- HLR/LLR parsing and line-reader tests (33)
     |-- adacovex_install_tests.ads/.adb       -- Installation-method tests (23)
     |-- adacovex_ir_tests.ads/.adb            -- IR synthesis tests (42)
-    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (133)
+    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (134)
     |-- adacovex_opt_outs_tests.ads/.adb      -- Per-file opt-out marker tests (20)
     |-- adacovex_paths_tests.ads/.adb         -- Platform-agnostic path helper tests (54)
     |-- adacovex_prove_patch_tests.ads/.adb   -- Proof patch merge tests (35)
-    |-- adacovex_prove_runner_tests.ads/.adb  -- GNATprove runner option/GPR tests (136)
+    |-- adacovex_prove_runner_tests.ads/.adb  -- GNATprove runner option/GPR tests (156)
     |-- adacovex_prove_tests.ads/.adb         -- GNATprove parser tests (93)
     |-- adacovex_renderer_svg_tests.ads/.adb  -- SVG renderer tests (161)
     |-- adacovex_renderer_tests.ads/.adb      -- HTML/Markdown renderer tests (58)
@@ -367,7 +368,7 @@ src/
     |-- adacovex_types_tests.ads/.adb         -- Type conversion tests (72)
     |-- adacovex_tz_ansi_tests.ads/.adb       -- Timezone + ANSI tests (73)
     |-- adacovex_vcs_tests.ads/.adb           -- VCS support tests (37)
-    `-- test_runner.adb                       -- Test suite entry point (2672 tests)
+    `-- test_runner.adb                       -- Test suite entry point (2701 tests)
 ```
 <!-- agents-tree:end -->
 
@@ -437,7 +438,15 @@ dimension with no threshold is an error). The `prove` subcommand always sends
 a proof level: `--level=N` when the user gives one, otherwise 4, because
 gnatprove without `--level` runs cvc5 alone with no per-check timeout. The
 level is part of the option string and therefore of the proof result-cache
-identity, so two callers of one project share one proof. A successful `prove` prints a
+identity, so two callers of one project share one proof. The prover version is
+chosen by `--gnatprove-version`, then `ADACOVEX_GNATPROVE_VERSION`, then the
+project `[prove] gnatprove-version` key, then the global one: `auto` (the
+default) keeps the manifest-first resolution order, `latest-major`,
+`latest-minor`, and `latest-patch` resolve through the Alire index from the
+manifest version (or the 15.1.0 floor), and any other value pins an exact
+version. An explicit choice overrides the manifest, deploys with
+`alr -n get gnatprove=<version>`, states the version and the rule in the run
+banner, and records them for the SBOM. A successful `prove` prints a
 proof-coverage summary line by default -- statement, subprogram, and VC
 coverage -- which `--no-coverage` hides for one run and `[prove] coverage =
 false` in `adacovex.toml` hides for every run. The concise replay is
@@ -802,7 +811,7 @@ compatibility shim. The table names the canonical target for each task.
 | `check` | **The single verification entry point.** Run it after any change. `fmt` and `build` run first and alone, then the docs-tree regeneration, the manual, API-docs, SBOM, proof, and tools gates, then one parallel phase for the independent read-only gates, then the sync gates -- which **regenerate** the dynamic content (test counts and the AGENTS.md source tree, proof metrics and badges, the crate-description copies, `requirements.txt`) instead of failing a stale one. Build, docs bundle, proof, formatting, and gnatdoc are memoised or content-stamped, so a warm tree runs in about 39 s. A missing host tool SKIPs its gate with the reason; the summary is PASS/FAIL/SKIP. Order, timings, and the preflight rule: [The `just check` pipeline](docs/contributing/perf/check-pipeline.md). `just prove` is the SPARK sub-gate if you only changed proof-affecting code |
 | `build` | Regenerate `src/adacovex_version_info.ads` from alire-dev.toml (or `ADACOVEX_VERSION`), then `alr build` (adacovex + test_runner, covex alias) |
 | `man` | Install the man page into the local man database + refresh mandb (warns when mandb is missing) |
-| `test` | Build + run the 2672-test native suite |
+| `test` | Build + run the 2701-test native suite |
 | `prove` | SPARK proof at gnatprove `--level=4` (full-proof gate) + regenerates SVG badges in `docs/badges/` |
 | `doc` / `api-docs` | Generate API docs (gnatdoc + rst2md) |
 | `book` | Build the offline manual from the Sphinx docs and regenerate `src/adacovex-docs_template.ads` (tools/gen-docs.py; incremental + verified Sphinx build, `--fresh` forces a clean one; safe to run without sphinx) |
@@ -962,9 +971,9 @@ a runner needs neither `make` nor `just`; the Ubuntu runner images ship
 
 | Check | Command | Requirement |
 |-------|---------|-------------|
-| Unit tests | `just test` | 2672/2672 passing |
+| Unit tests | `just test` | 2701/2701 passing |
 | Self-assessment | `just run-self` | 100% docs, Gold, DAL-C Achieved |
-| SPARK proof | `just prove` | Gold (1141 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
+| SPARK proof | `just prove` | Gold (1198 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
 | Ada_CRDT regression | `just run-ada-crdt` | Stable against CRDT library (strict mode) |
 
 **The true test of proof performance is the `prove` subcommand at the
@@ -1039,7 +1048,7 @@ rules: [CONTRIBUTING.md](CONTRIBUTING.md#changelog-format).
 
 ## Unit tests
 
-Native zero-dependency suite (`src/tests/`, 2672 tests across 30 categories).
+Native zero-dependency suite (`src/tests/`, 2701 tests across 30 categories).
 Per-category counts and framework details:
 [CONTRIBUTING.md](CONTRIBUTING.md#unit-tests). The Python end-to-end suites
 live under `src/tests/e2e/` in category directories (`cli/`, `prove/`,
