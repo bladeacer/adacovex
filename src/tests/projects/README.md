@@ -13,9 +13,11 @@ one does.
   and runs in a consumer workspace (no `adacovex.gpr`).
 - `action-project-config/` -- the crate whose `adacovex.toml` must change the
   action's prove run (proof level 1, coverage off).
-- `contract-errors/<class>/{broken,fixed}/` -- a SPARK contract-writing
-  mistake and its fixed counterpart. `case.toml` states the check the
-  diagnostics block must name.
+- `contract-errors/<family>/<class>/{broken,fixed}/` -- a SPARK
+  contract-writing mistake and its fixed counterpart, grouped by the kind of
+  contract it covers. `case.toml` states the check the diagnostics block must
+  name, and `tools/gen-contract-fixtures.py` writes the tree from
+  `contract-errors/fixtures.toml`.
 
 CI copies a fixture tree into a workspace; it never writes a project inline in
 a workflow. `just test-layout-check` enforces that rule.

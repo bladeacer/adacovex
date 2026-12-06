@@ -1,8 +1,12 @@
-# Contract error: floating_point
+# Floating point
 
-One contract-writing mistake with its fixed counterpart. The broken
-variant is expected to report the float overflow check; the fixed variant proves.
+Checks on floating-point arithmetic.
 
-The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
-named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+| Case | Kind | Expected shape | Fixture |
+|------|------|----------------|---------|
+| `floating_point` | `float overflow check` | the run fails with a diagnostics block | `floating_point/floating_point/` |
+
+The pairs are driven by `src/tests/e2e/prove/prove_diagnostics.py` and named
+in the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+`tools/gen-contract-fixtures.py` writes them from
+`src/tests/projects/contract-errors/fixtures.toml`.

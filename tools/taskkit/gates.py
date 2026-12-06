@@ -49,7 +49,12 @@ def task_config_parity_check() -> int:
     return py("tools/check-config-parity.py")
 
 def task_test_layout_check() -> int:
-    return py("tools/check-test-layout.py")
+    rc = py("tools/check-test-layout.py")
+    if rc != 0:
+        return rc
+    #  The contract-error fixtures are generated from one table, so verify
+    #  they still match it in the same gate that checks their layout.
+    return py("tools/gen-contract-fixtures.py", "--check")
 
 def task_portability_check() -> int:
     return py("tools/check-test-portability.py")

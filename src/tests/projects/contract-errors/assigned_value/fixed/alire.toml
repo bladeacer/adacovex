@@ -1,6 +1,0 @@
-name = "prove_diag_assigned_value_fixed"
-version = "0.1.0"
-project-files = ["prove_diag_assigned_value_fixed.gpr"]
-
-[[depends-on]]
-gnatprove = "^16.1.0"

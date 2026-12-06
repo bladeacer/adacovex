@@ -4,7 +4,7 @@ Every end-to-end suite lives under this root, in a category directory:
 
 - `cli/` -- `cli_flags.py`, the real binary's flags, aliases, and exit codes.
 - `prove/` -- `prove_diagnostics.py`, the diagnostics block over the
-  `src/tests/projects/contract-errors/` fixture pairs.
+  `src/tests/projects/contract-errors/<family>/` fixture pairs.
 - `dashboard/` -- the Playwright layout suite, its config, and the server
   helper (the only suite that needs a browser, and it runs on Linux).
 - `action/` -- the assertion the CI action job runs against its proof log.

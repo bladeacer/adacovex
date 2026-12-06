@@ -60,8 +60,8 @@ def task_prove_e2e() -> int:
         return rc
     script = ROOT / "src" / "tests" / "e2e" / "prove" / "prove_diagnostics.py"
     fixture_root = ROOT / "src" / "tests" / "projects" / "contract-errors"
-    cases = sorted(child.name for child in fixture_root.iterdir()
-                   if child.is_dir())
+    #  A case sits one family down; its metadata file marks it.
+    cases = sorted(meta.parent.name for meta in fixture_root.rglob("case.toml"))
     jobs: List[Tuple[str, List[str]]] = [
         ("modes", [str(script), "--modes-only"]),
     ] + [(name, [str(script), "--case", name, "--skip-modes"])

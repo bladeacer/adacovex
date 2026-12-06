@@ -260,7 +260,8 @@ jobs:
         run: |
           set -euxo pipefail
           ./bin/adacovex prove --no-sbom \
-            -t src/tests/projects/contract-errors/assertion/fixed -l 0 -j 1
+            -t src/tests/projects/contract-errors/postconditions/assertion/fixed \
+            -l 0 -j 1
       - name: CLI, prove-diagnostics, and dashboard suites
         shell: bash
         run: python3 tools/tasks.py e2e
@@ -350,7 +351,7 @@ jobs:
           verbose: true
           require-spark: Gold
           require-docstrings: 100
-          require-tests: 2701
+          require-tests: 2711
           require-proof: 100
 
       - name: Require Gold SPARK level

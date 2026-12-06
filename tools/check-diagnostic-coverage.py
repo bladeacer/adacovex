@@ -9,7 +9,7 @@ and which fixture proves it.
 This gate fails when the three sources drift:
 
 * a `Fix_Hint` keyword in `Adacovex.Prove_Output` has no matrix row;
-* a fixture directory under `src/tests/projects/contract-errors/` has no
+* a case under `src/tests/projects/contract-errors/<family>/` has no
   matrix row;
 * a row marked Supported names a fixture that does not exist;
 * a row names a fixture but is not marked Supported;
@@ -77,9 +77,8 @@ def fix_hint_keywords() -> Set[str]:
 def fixture_names() -> Set[str]:
     names: Set[str] = set()
     if CONTRACT_DIR.is_dir():
-        for child in CONTRACT_DIR.iterdir():
-            if child.is_dir():
-                names.add(child.name)
+        for meta in CONTRACT_DIR.rglob("case.toml"):
+            names.add(meta.parent.name)
     return names
 
 

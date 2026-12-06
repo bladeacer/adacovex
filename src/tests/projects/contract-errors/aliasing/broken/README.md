@@ -1,5 +1,0 @@
-# prove_diag_aliasing_broken
-
-The broken variant of the `aliasing` contract-error
-fixture. It carries its own Alire manifest and GNAT project file,
-so `adacovex prove` can run over it as a standalone project.

@@ -76,7 +76,10 @@ def _project_gaps() -> List[str]:
 
 
 def _case_gaps() -> List[str]:
-    """Return every contract-error class with a missing or wrong part.
+    """Return every contract-error case with a missing or wrong part.
+
+    A case sits one family down (`contract-errors/<family>/<case>/`), and the
+    family itself carries the README that groups it.
 
     @return Problem strings, empty when every case is complete.
     """
@@ -84,7 +87,12 @@ def _case_gaps() -> List[str]:
     case_root = PROJECTS_ROOT / "contract-errors"
     if not case_root.is_dir():
         return [f"{case_root.relative_to(ROOT)} is missing"]
-    for case in sorted(p for p in case_root.iterdir() if p.is_dir()):
+    for family in sorted(p for p in case_root.iterdir() if p.is_dir()):
+        readme = family / "README.md"
+        if not readme.is_file():
+            problems.append(
+                f"{family.relative_to(ROOT)} has no family README.md")
+    for case in sorted(path.parent for path in case_root.rglob("case.toml")):
         rel = case.relative_to(ROOT)
         meta = case / "case.toml"
         if not meta.is_file():
@@ -182,8 +190,7 @@ def main() -> int:
               file=sys.stderr)
         return 1
     projects = len(list(PROJECTS_ROOT.rglob("alire.toml")))
-    cases = len([p for p in (PROJECTS_ROOT / "contract-errors").iterdir()
-                 if p.is_dir()])
+    cases = len(list((PROJECTS_ROOT / "contract-errors").rglob("case.toml")))
     print(f"Test layout: {len(E2E_CATEGORIES)} e2e categories, "
           f"{projects} fixture project(s), {cases} contract-error case(s).")
     return 0

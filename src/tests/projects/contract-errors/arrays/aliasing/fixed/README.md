@@ -1,0 +1,6 @@
+# prove_diag_aliasing_fixed
+
+The fixed variant of the `aliasing` contract-error fixture. It carries its
+own Alire manifest and GNAT project file, so `adacovex prove` can run over it
+as a standalone project. The generator that writes it is
+`tools/gen-contract-fixtures.py`; edit `fixtures.toml`, never this tree.

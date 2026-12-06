@@ -1,0 +1,1420 @@
+# The contract-error fixture table.
+#
+# tools/gen-contract-fixtures.py writes every fixture tree from this
+# table, so a new kind is one row rather than one project. Each family
+# carries the two package templates that wrap a case's declarations;
+# each case carries the metadata the diagnostics checks read, its README
+# prose, and the declarations of its broken and fixed variants.
+
+[family.flow]
+title = "Flow analysis"
+summary = '''
+Contracts the flow analysis checks, where an object is read before it is written.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: contracts the flow analysis checks, where an object is read before it is written.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.arithmetic]
+title = "Arithmetic and ranges"
+summary = '''
+Checks that follow the arithmetic in a body: an overflow, a divisor that can be zero, and a value outside its range.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks that follow the arithmetic in a body.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.loops]
+title = "Loops"
+summary = '''
+Checks that a loop carries: the invariant a postcondition needs, the invariant the first iteration must hold, and the variant that proves termination.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks that a loop carries.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.arrays]
+title = "Arrays and access types"
+summary = '''
+Checks on an index, an access value, and two names that alias one object.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on an index, an access value, and two names that alias one object.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.records]
+title = "Discriminants and predicates"
+summary = '''
+Checks on a record discriminant and on a type predicate.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a record discriminant and on a type predicate.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.preconditions]
+title = "Preconditions"
+summary = '''
+Checks on a precondition: a caller that cannot establish it, and a misspelled name inside one.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a precondition.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.postconditions]
+title = "Postconditions and assertions"
+summary = '''
+Checks on a postcondition, an assertion in a body, and a misspelled attribute inside one.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a postcondition, an assertion in a body, and a misspelled attribute inside one.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.ghost_code]
+title = "Ghost code"
+summary = '''
+Checks on a ghost lemma and the proof it carries.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a ghost lemma and the proof it carries.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.types]
+title = "Type conversions"
+summary = '''
+Checks on a conversion between two subtypes.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a conversion between two subtypes.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.floating_point]
+title = "Floating point"
+summary = '''
+Checks on floating-point arithmetic.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on floating-point arithmetic.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.modular_types]
+title = "Modular types"
+summary = '''
+Checks on a modular type and its wraparound arithmetic.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: checks on a modular type and its wraparound arithmetic.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[family.statements]
+title = "Statements and calls"
+summary = '''
+Call-shape warnings: an assigned value nothing reads, a statement with no effect, and a statement nothing reaches.
+'''
+spec_template = '''
+--  Prove diagnostics end-to-end fixture: call-shape warnings.
+package {{package}}
+  with SPARK_Mode => On
+is
+{{decls}}end {{package}};
+'''
+body_template = '''
+package body {{package}}
+  with SPARK_Mode => On
+is
+
+{{decls}}end {{package}};
+'''
+
+[[case]]
+name = "access"
+family = "arrays"
+kind = "pointer dereference check"
+readme = '''
+# Contract error: access
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `pointer dereference check` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   type Int_Access is access Integer;
+
+   --  Store V through P.
+   --  @param P  Destination, which must not be null.
+   --  @param V  Value to store.
+   procedure Set (P : Int_Access; V : Integer);
+'''
+broken_body = '''
+   procedure Set (P : Int_Access; V : Integer) is
+   begin
+      P.all := V;
+   end Set;
+'''
+fixed_spec = '''
+   type Int_Access is access Integer;
+
+   --  Store V through P.
+   --  @param P  Destination, which must not be null.
+   --  @param V  Value to store.
+   procedure Set (P : Int_Access; V : Integer) with Pre => P /= null;
+'''
+fixed_body = '''
+   procedure Set (P : Int_Access; V : Integer) is
+   begin
+      P.all := V;
+   end Set;
+'''
+
+[[case]]
+name = "aliasing"
+family = "arrays"
+shape = "flow error"
+compile_error = true
+readme = '''
+# Contract error: aliasing
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the flow error for aliasing between subprogram parameters; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Exchange two values.
+   --  @param X  First value.
+   --  @param Y  Second value.
+   procedure Swap (X, Y : in out Integer) with Pre => X /= Y;
+
+   --  Exchange a value with itself.
+   --  @param V  Value to exchange.
+   procedure Both (V : in out Integer);
+'''
+broken_body = '''
+   procedure Swap (X, Y : in out Integer) is
+      T : constant Integer := X;
+   begin
+      X := Y;
+      Y := T;
+   end Swap;
+
+   procedure Both (V : in out Integer) is
+   begin
+      Swap (V, V);
+   end Both;
+'''
+fixed_spec = '''
+   --  Exchange two values.
+   --  @param X  First value.
+   --  @param Y  Second value.
+   procedure Swap (X, Y : in out Integer);
+
+   --  Exchange a value with a distinct local value.
+   --  @param V  Value to exchange, which must be non-zero.
+   --  @param Seen  The exchanged value, read back so the call's result is used.
+   procedure Both (V : in out Integer; Seen : out Integer)
+     with Pre => V /= 0;
+'''
+fixed_body = '''
+   procedure Swap (X, Y : in out Integer) is
+      T : constant Integer := X;
+   begin
+      X := Y;
+      Y := T;
+   end Swap;
+
+   procedure Both (V : in out Integer; Seen : out Integer) is
+      W : Integer := 0;
+   begin
+      pragma Assert (V /= 0);
+      Swap (V, W);
+      --  Read back the value the call writes, so the fixture proves clean
+      --  and prints no unused-assignment warning.
+      Seen := (if V = W then V else W);
+   end Both;
+'''
+
+[[case]]
+name = "assertion"
+family = "postconditions"
+kind = "assertion"
+readme = '''
+# Contract error: assertion
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `assertion` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Halve X.
+   --  @param X  Value to halve.
+   --  @return Half of X.
+   function Half (X : Integer) return Integer with Pre => X >= 0;
+'''
+broken_body = '''
+   function Half (X : Integer) return Integer is
+   begin
+      pragma Assert (X <= 100);
+      return X / 2;
+   end Half;
+'''
+fixed_spec = '''
+   --  Halve X.
+   --  @param X  Value to halve.
+   --  @return Half of X.
+   function Half (X : Integer) return Integer with Pre => X in 0 .. 100;
+'''
+fixed_body = '''
+   function Half (X : Integer) return Integer is
+   begin
+      pragma Assert (X <= 100);
+      return X / 2;
+   end Half;
+'''
+
+[[case]]
+name = "assigned_value"
+family = "statements"
+kind = "assigned value never read"
+warning = true
+readme = '''
+# Proof warning: assigned value never read
+
+One call-shape warning with its fixed counterpart. The broken variant calls a
+procedure whose `in out` parameter is never read afterwards, so the compiler
+reports the assigned value as dead. The fixed variant reads the value and
+proves clean.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
+the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Write both outputs.
+   --  @param X  Value the caller initialises.
+   --  @param Y  Value the caller reads.
+   procedure Set_Value (X : in out Integer; Y : out Integer)
+     with Post => X = 1 and Y = 2;
+
+   --  Call the writer without reading its first output.
+   --  @param Result  The second output.
+   procedure Call_It (Result : out Integer);
+'''
+broken_body = '''
+   procedure Set_Value (X : in out Integer; Y : out Integer) is
+   begin
+      X := 1;
+      Y := 2;
+   end Set_Value;
+
+   procedure Call_It (Result : out Integer) is
+      Ctx : Integer := 0;
+   begin
+      --  Ctx is written here and never read again, so the compiler reports
+      --  the assigned value as dead.
+      Set_Value (Ctx, Result);
+   end Call_It;
+'''
+fixed_spec = '''
+   --  Write both outputs.
+   --  @param X  Value the caller initialises.
+   --  @param Y  Value the caller reads.
+   procedure Set_Value (X : in out Integer; Y : out Integer)
+     with Post => X = 1 and Y = 2;
+
+   --  Call the writer and read both outputs.
+   --  @param Result  The second output.
+   procedure Call_It (Result : out Integer);
+'''
+fixed_body = '''
+   procedure Set_Value (X : in out Integer; Y : out Integer) is
+   begin
+      X := 1;
+      Y := 2;
+   end Set_Value;
+
+   procedure Call_It (Result : out Integer) is
+      Ctx : Integer := 0;
+   begin
+      Set_Value (Ctx, Result);
+      --  Read the value back, so both outputs are used.
+      pragma Assert (Ctx = 1);
+   end Call_It;
+'''
+
+[[case]]
+name = "discriminant"
+family = "records"
+kind = "discriminant check"
+readme = '''
+# Contract error: discriminant
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `discriminant check` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   type Kind is (A, B);
+
+   type Rec (K : Kind := A) is record
+      case K is
+         when A => X : Integer;
+         when B => Y : Integer;
+      end case;
+   end record;
+
+   --  Read the X component.
+   --  @param R  Record with discriminant A.
+   --  @return The X component.
+   function Get_X (R : Rec) return Integer;
+'''
+broken_body = '''
+   function Get_X (R : Rec) return Integer is
+   begin
+      return R.X;
+   end Get_X;
+'''
+fixed_spec = '''
+   type Kind is (A, B);
+
+   type Rec (K : Kind := A) is record
+      case K is
+         when A => X : Integer;
+         when B => Y : Integer;
+      end case;
+   end record;
+
+   --  Read the X component.
+   --  @param R  Record with discriminant A.
+   --  @return The X component.
+   function Get_X (R : Rec) return Integer with Pre => R.K = A;
+'''
+fixed_body = '''
+   function Get_X (R : Rec) return Integer is
+   begin
+      return R.X;
+   end Get_X;
+'''
+
+[[case]]
+name = "division"
+family = "arithmetic"
+kind = "divide by zero"
+readme = '''
+# Contract error: division
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `divide by zero` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Divide X by Y.
+   --  @param X  Dividend.
+   --  @param Y  Divisor.
+   --  @return X divided by Y.
+   function Ratio (X : Integer; Y : Integer) return Integer
+     with Pre  => X in -100 .. 100,
+          Post => Ratio'Result = X / Y;
+'''
+broken_body = '''
+   function Ratio (X : Integer; Y : Integer) return Integer is
+   begin
+      return X / Y;
+   end Ratio;
+'''
+fixed_spec = '''
+   --  Divide X by Y.
+   --  @param X  Dividend.
+   --  @param Y  Divisor.
+   --  @return X divided by Y.
+   function Ratio (X : Integer; Y : Integer) return Integer
+     with Pre  => X in -100 .. 100 and Y /= 0,
+          Post => Ratio'Result = X / Y;
+'''
+fixed_body = '''
+   function Ratio (X : Integer; Y : Integer) return Integer is
+   begin
+      return X / Y;
+   end Ratio;
+'''
+
+[[case]]
+name = "floating_point"
+family = "floating_point"
+kind = "float overflow check"
+readme = '''
+# Contract error: floating_point
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the float overflow check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Double X into Y.
+   --  @param X  Input value.
+   --  @param Y  Doubled value.
+   procedure Grow (X : Float; Y : out Float);
+'''
+broken_body = '''
+   procedure Grow (X : Float; Y : out Float) is
+   begin
+      Y := X * 2.0;
+   end Grow;
+'''
+fixed_spec = '''
+   --  Double X into Y.
+   --  @param X  Input value.
+   --  @param Y  Doubled value.
+   procedure Grow (X : Float; Y : out Float);
+'''
+fixed_body = '''
+   procedure Grow (X : Float; Y : out Float) is
+   begin
+      Y := X;
+   end Grow;
+'''
+
+[[case]]
+name = "flow"
+family = "flow"
+kind = "initialization"
+readme = '''
+# Contract error: flow
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `initialization` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Add an offset to a value.
+   --  @param X  Value to offset.
+   --  @return X plus the offset.
+   function Offset_Of (X : Integer) return Integer
+     with Pre => X in 0 .. 1_000;
+'''
+broken_body = '''
+   function Offset_Of (X : Integer) return Integer is
+      Offset : Integer;
+   begin
+      return X + Offset;
+   end Offset_Of;
+'''
+fixed_spec = '''
+   --  Add an offset to a value.
+   --  @param X  Value to offset.
+   --  @return X plus the offset.
+   function Offset_Of (X : Integer) return Integer
+     with Pre => X in 0 .. 1_000;
+'''
+fixed_body = '''
+   function Offset_Of (X : Integer) return Integer is
+      Offset : Integer := 0;
+   begin
+      return X + Offset;
+   end Offset_Of;
+'''
+
+[[case]]
+name = "ghost_lemma"
+family = "ghost_code"
+kind = "postcondition"
+readme = '''
+# Contract error: ghost_lemma
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the postcondition on a ghost lemma; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  State a fact about X.
+   --  @param X  Value the lemma reasons about.
+   procedure Lemma (X : Integer)
+     with Ghost,
+          Pre  => X > 0,
+          Post => X > 1;
+'''
+broken_body = '''
+   procedure Lemma (X : Integer) is
+   begin
+      null;
+   end Lemma;
+'''
+fixed_spec = '''
+   --  State a fact about X.
+   --  @param X  Value the lemma reasons about.
+   procedure Lemma (X : Integer)
+     with Ghost,
+          Pre  => X > 0,
+          Post => X > 0;
+'''
+fixed_body = '''
+   procedure Lemma (X : Integer) is
+   begin
+      null;
+   end Lemma;
+'''
+
+[[case]]
+name = "index"
+family = "arrays"
+kind = "index check"
+readme = '''
+# Contract error: index
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `index check` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   type Table is array (Positive range <>) of Integer;
+
+   --  Read one element of a table.
+   --  @param T  Table to read.
+   --  @param I  Index to read.
+   --  @return The element at I.
+   function Element (T : Table; I : Positive) return Integer
+     with Pre => I <= T'Length;
+'''
+broken_body = '''
+   function Element (T : Table; I : Positive) return Integer is
+   begin
+      return T (I);
+   end Element;
+'''
+fixed_spec = '''
+   type Table is array (Positive range <>) of Integer;
+
+   --  Read one element of a table.
+   --  @param T  Table to read.
+   --  @param I  Index to read.
+   --  @return The element at I.
+   function Element (T : Table; I : Positive) return Integer
+     with Pre => I in T'Range;
+'''
+fixed_body = '''
+   function Element (T : Table; I : Positive) return Integer is
+   begin
+      return T (I);
+   end Element;
+'''
+
+[[case]]
+name = "invariant"
+family = "loops"
+kind = "postcondition"
+readme = '''
+# Contract error: invariant
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `postcondition` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Sum the values from 1 to N.
+   --  @param N  Upper bound.
+   --  @return The sum.
+   function Sum_To (N : Natural) return Natural
+     with Pre  => N <= 1_000,
+          Post => Sum_To'Result = N * (N + 1) / 2;
+'''
+broken_body = '''
+   function Sum_To (N : Natural) return Natural is
+      Total : Natural := 0;
+   begin
+      for I in 1 .. N loop
+         Total := Total + I;
+      end loop;
+      return Total;
+   end Sum_To;
+'''
+fixed_spec = '''
+   --  Sum the values from 1 to N.
+   --  @param N  Upper bound.
+   --  @return The sum.
+   function Sum_To (N : Natural) return Natural
+     with Pre  => N <= 1_000,
+          Post => Sum_To'Result = N * (N + 1) / 2;
+'''
+fixed_body = '''
+   function Sum_To (N : Natural) return Natural is
+      Total : Natural := 0;
+   begin
+      for I in 1 .. N loop
+         pragma Loop_Invariant (Total = (I - 1) * I / 2);
+         Total := Total + I;
+      end loop;
+      return Total;
+   end Sum_To;
+'''
+
+[[case]]
+name = "invariant_entry"
+family = "loops"
+kind = "loop invariant"
+readme = '''
+# Contract error: invariant_entry
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `loop invariant` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Count down to zero.
+   --  @param N  Start value.
+   --  @return The final value.
+   function Count_Down (N : Natural) return Natural
+     with Pre  => N <= 100,
+          Post => Count_Down'Result = 0;
+'''
+broken_body = '''
+   function Count_Down (N : Natural) return Natural is
+      Left : Natural := N;
+   begin
+      while Left > 0 loop
+         pragma Loop_Invariant (Left < N);
+         pragma Loop_Variant (Decreases => Left);
+         Left := Left - 1;
+      end loop;
+      return Left;
+   end Count_Down;
+'''
+fixed_spec = '''
+   --  Count down to zero.
+   --  @param N  Start value.
+   --  @return The final value.
+   function Count_Down (N : Natural) return Natural
+     with Pre  => N <= 100,
+          Post => Count_Down'Result = 0;
+'''
+fixed_body = '''
+   function Count_Down (N : Natural) return Natural is
+      Left : Natural := N;
+   begin
+      while Left > 0 loop
+         pragma Loop_Invariant (Left <= N);
+         pragma Loop_Variant (Decreases => Left);
+         Left := Left - 1;
+      end loop;
+      return Left;
+   end Count_Down;
+'''
+
+[[case]]
+name = "modular"
+family = "modular_types"
+kind = "range check"
+readme = '''
+# Contract error: modular
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the range check on a modular narrowing; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   type Mod_256 is mod 256;
+   type Mod_16 is mod 16;
+
+   --  Narrow X into Y.
+   --  @param X  Source value.
+   --  @param Y  Narrowed value.
+   procedure Narrow (X : Mod_256; Y : out Mod_16);
+'''
+broken_body = '''
+   procedure Narrow (X : Mod_256; Y : out Mod_16) is
+   begin
+      Y := Mod_16 (X);
+   end Narrow;
+'''
+fixed_spec = '''
+   type Mod_256 is mod 256;
+   type Mod_16 is mod 16;
+
+   --  Narrow X into Y.
+   --  @param X  Source value, already in the target range.
+   --  @param Y  Narrowed value.
+   procedure Narrow (X : Mod_256; Y : out Mod_16)
+     with Pre => X <= Mod_256 (Mod_16'Last);
+'''
+fixed_body = '''
+   procedure Narrow (X : Mod_256; Y : out Mod_16) is
+   begin
+      Y := Mod_16 (X);
+   end Narrow;
+'''
+
+[[case]]
+name = "overflow"
+family = "arithmetic"
+kind = "overflow check"
+readme = '''
+# Contract error: overflow
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `overflow check` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Quadruple a bounded value.
+   --  @param X  Value to quadruple.
+   --  @return Four times X.
+   function Quad (X : Integer) return Integer
+     with Pre  => X in 0 .. 1_000_000_000,
+          Post => Quad'Result = 4 * X;
+'''
+broken_body = '''
+   function Quad (X : Integer) return Integer is
+   begin
+      return 4 * X;
+   end Quad;
+'''
+fixed_spec = '''
+   --  Quadruple a bounded value.
+   --  @param X  Value to quadruple.
+   --  @return Four times X.
+   function Quad (X : Integer) return Integer
+     with Pre  => X in 0 .. 500_000_000,
+          Post => Quad'Result = 4 * X;
+'''
+fixed_body = '''
+   function Quad (X : Integer) return Integer is
+   begin
+      return 4 * X;
+   end Quad;
+'''
+
+[[case]]
+name = "postcondition"
+family = "postconditions"
+kind = "postcondition"
+readme = '''
+# Contract error: postcondition
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `postcondition` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Return the magnitude of X.
+   --  @param X  Value in -100 .. 100.
+   --  @return The magnitude of X.
+   function Magnitude (X : Integer) return Integer
+     with Pre => X in -100 .. 100,
+          Post => Magnitude'Result >= 0;
+'''
+broken_body = '''
+   function Magnitude (X : Integer) return Integer is
+   begin
+      return X;
+   end Magnitude;
+'''
+fixed_spec = '''
+   --  Return the magnitude of X.
+   --  @param X  Value in -100 .. 100.
+   --  @return The magnitude of X.
+   function Magnitude (X : Integer) return Integer
+     with Pre => X in -100 .. 100,
+          Post => Magnitude'Result >= 0;
+'''
+fixed_body = '''
+   function Magnitude (X : Integer) return Integer is
+   begin
+      return (if X < 0 then -X else X);
+   end Magnitude;
+'''
+
+[[case]]
+name = "precondition"
+family = "preconditions"
+kind = "precondition"
+readme = '''
+# Contract error: precondition
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `precondition` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Return a non-negative value.
+   --  @param X  Value to pass.
+   --  @return X.
+   function Non_Neg (X : Integer) return Integer
+     with Pre => X >= 0;
+
+   --  Call the checked subprogram without a guard.
+   --  @param X  Value to pass.
+   --  @return The result.
+   function Unchecked_Call (X : Integer) return Integer
+     with Pre => X in -10 .. 10;
+'''
+broken_body = '''
+   function Non_Neg (X : Integer) return Integer is
+   begin
+      return X;
+   end Non_Neg;
+
+   function Unchecked_Call (X : Integer) return Integer is
+   begin
+      return Non_Neg (X);
+   end Unchecked_Call;
+'''
+fixed_spec = '''
+   --  Return a non-negative value.
+   --  @param X  Value to pass.
+   --  @return X.
+   function Non_Neg (X : Integer) return Integer
+     with Pre => X >= 0;
+
+   --  Call the checked subprogram behind a guard.
+   --  @param X  Value to pass.
+   --  @return The result.
+   function Unchecked_Call (X : Integer) return Integer
+     with Pre => X in 0 .. 10;
+'''
+fixed_body = '''
+   function Non_Neg (X : Integer) return Integer is
+   begin
+      return X;
+   end Non_Neg;
+
+   function Unchecked_Call (X : Integer) return Integer is
+   begin
+      return Non_Neg (X);
+   end Unchecked_Call;
+'''
+
+[[case]]
+name = "predicate"
+family = "records"
+kind = "predicate check"
+readme = '''
+# Contract error: predicate
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the predicate check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   subtype Small is Integer with Dynamic_Predicate => Small in 0 .. 10;
+
+   --  Store a value in X.
+   --  @param X  Destination, which carries the predicate.
+   procedure Set (X : out Small);
+'''
+broken_body = '''
+   procedure Set (X : out Small) is
+   begin
+      X := 100;
+   end Set;
+'''
+fixed_spec = '''
+   subtype Small is Integer with Dynamic_Predicate => Small in 0 .. 10;
+
+   --  Store a value in X.
+   --  @param X  Destination, which carries the predicate.
+   procedure Set (X : out Small);
+'''
+fixed_body = '''
+   procedure Set (X : out Small) is
+   begin
+      X := 5;
+   end Set;
+'''
+
+[[case]]
+name = "range"
+family = "arithmetic"
+kind = "range check"
+readme = '''
+# Contract error: range
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the `range check` check; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   subtype Small is Integer range 0 .. 100;
+
+   --  Narrow X to the Small range.
+   --  @param X  Value to narrow.
+   --  @return X as a Small.
+   function Narrow (X : Integer) return Small with Pre => X >= 0;
+'''
+broken_body = '''
+   function Narrow (X : Integer) return Small is
+   begin
+      return X;
+   end Narrow;
+'''
+fixed_spec = '''
+   subtype Small is Integer range 0 .. 100;
+
+   --  Narrow X to the Small range.
+   --  @param X  Value to narrow.
+   --  @return X as a Small.
+   function Narrow (X : Integer) return Small with Pre => X in 0 .. 100;
+'''
+fixed_body = '''
+   function Narrow (X : Integer) return Small is
+   begin
+      return X;
+   end Narrow;
+'''
+
+[[case]]
+name = "statement_no_effect"
+family = "statements"
+kind = "statement has no effect"
+warning = true
+readme = '''
+# Proof warning: statement has no effect
+
+One call-shape warning with its fixed counterpart. The broken variant keeps an
+`if` statement whose condition is statically true and whose only statement is
+`null`, so the compiler reports the statement as having no effect. The fixed
+variant reads the signature instead, and proves clean.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
+the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  A fixed-size signature.
+   type Signature is array (1 .. 4) of Integer;
+
+   --  Check the signature length.
+   --  @param Sig  Signature to check.
+   --  @return True when the length is the expected one.
+   function Check (Sig : Signature) return Boolean;
+'''
+broken_body = '''
+   function Check (Sig : Signature) return Boolean is
+   begin
+      --  Sig'Length is statically four, so this branch does nothing.
+      if Sig'Length = 4 then
+         null;
+      end if;
+      return True;
+   end Check;
+'''
+fixed_spec = '''
+   --  A fixed-size signature.
+   type Signature is array (1 .. 4) of Integer;
+
+   --  Read the signature and return a result.
+   --  @param Sig  Signature to read.
+   --  @return True when the first element equals itself.
+   function Check (Sig : Signature) return Boolean;
+'''
+fixed_body = '''
+   function Check (Sig : Signature) return Boolean is
+   begin
+      return Sig (1) = Sig (1);
+   end Check;
+'''
+
+[[case]]
+name = "subtype_conversion"
+family = "types"
+kind = "range check"
+readme = '''
+# Contract error: subtype_conversion
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report the range check on a subtype conversion; the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   subtype Byte is Integer range 0 .. 255;
+
+   --  Convert X into Y.
+   --  @param X  Source value.
+   --  @param Y  Converted value.
+   procedure Convert (X : Integer; Y : out Byte);
+'''
+broken_body = '''
+   procedure Convert (X : Integer; Y : out Byte) is
+   begin
+      Y := Byte (X);
+   end Convert;
+'''
+fixed_spec = '''
+   subtype Byte is Integer range 0 .. 255;
+
+   --  Convert X into Y.
+   --  @param X  Source value, already in the target range.
+   --  @param Y  Converted value.
+   procedure Convert (X : Integer; Y : out Byte)
+     with Pre => X in Byte'Range;
+'''
+fixed_body = '''
+   procedure Convert (X : Integer; Y : out Byte) is
+   begin
+      Y := Byte (X);
+   end Convert;
+'''
+
+[[case]]
+name = "termination"
+family = "loops"
+kind = "loop variant"
+readme = '''
+# Contract error: termination
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant carries a loop variant that moves away from the loop exit, so it is
+expected to report the `loop variant` termination check; the fixed variant
+proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   type Counter is range 0 .. 100;
+
+   --  Raise a counter to the last value.
+   --  @param X  Counter to raise.
+   procedure Count_Up (X : in out Counter)
+     with Pre => X < Counter'Last,
+          Post => X = Counter'Last;
+'''
+broken_body = '''
+   procedure Count_Up (X : in out Counter) is
+   begin
+      while X < Counter'Last loop
+         pragma Loop_Variant (Decreases => X);
+         X := X + 1;
+      end loop;
+   end Count_Up;
+'''
+fixed_spec = '''
+   type Counter is range 0 .. 100;
+
+   --  Raise a counter to the last value.
+   --  @param X  Counter to raise.
+   procedure Count_Up (X : in out Counter)
+     with Pre => X < Counter'Last,
+          Post => X = Counter'Last;
+'''
+fixed_body = '''
+   procedure Count_Up (X : in out Counter) is
+   begin
+      while X < Counter'Last loop
+         pragma Loop_Variant (Increases => X);
+         X := X + 1;
+      end loop;
+   end Count_Up;
+'''
+
+[[case]]
+name = "typo_attribute"
+family = "postconditions"
+compile_error = true
+readme = '''
+# Contract error: typo_attribute
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report a compile error (no diagnostics block); the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Double a bounded value.
+   --  @param X  Value to double.
+   --  @return Twice X.
+   function Doubled (X : Integer) return Integer
+     with Pre  => X in 0 .. 1_000,
+          Post => Doubled'Resul = 2 * X;
+'''
+broken_body = '''
+   function Doubled (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Doubled;
+'''
+fixed_spec = '''
+   --  Double a bounded value.
+   --  @param X  Value to double.
+   --  @return Twice X.
+   function Doubled (X : Integer) return Integer
+     with Pre  => X in 0 .. 1_000,
+          Post => Doubled'Result = 2 * X;
+'''
+fixed_body = '''
+   function Doubled (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Doubled;
+'''
+
+[[case]]
+name = "typo_identifier"
+family = "preconditions"
+compile_error = true
+readme = '''
+# Contract error: typo_identifier
+
+One contract-writing mistake with its fixed counterpart. The broken
+variant is expected to report a compile error (no diagnostics block); the fixed variant proves.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
+named in the diagnostics matrix in
+`docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  Double a bounded value.
+   --  @param X  Value to double.
+   --  @return Twice X.
+   function Doubled (X : Integer) return Integer
+     with Pre  => X in 0 .. Max_Value,
+          Post => Doubled'Result = 2 * X;
+'''
+broken_body = '''
+   function Doubled (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Doubled;
+'''
+fixed_spec = '''
+   --  Double a bounded value.
+   --  @param X  Value to double.
+   --  @return Twice X.
+   function Doubled (X : Integer) return Integer
+     with Pre  => X in 0 .. 1_000,
+          Post => Doubled'Result = 2 * X;
+'''
+fixed_body = '''
+   function Doubled (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Doubled;
+'''
+
+[[case]]
+name = "unreachable_statement"
+family = "statements"
+kind = "unreachable statement"
+warning = true
+readme = '''
+# Proof warning: unreachable statement
+
+One call-shape warning with its fixed counterpart. The broken variant lists
+every value of an enumeration and then adds an `others` branch, which the
+compiler proves can never run. The fixed variant removes the redundant branch
+and proves clean.
+
+The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
+the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+'''
+broken_spec = '''
+   --  The three colours the function names.
+   type Colour is (Red, Green, Blue);
+
+   --  The numeric value of a colour.
+   --  @param C  Colour to read.
+   --  @return Its value.
+   function Value (C : Colour) return Integer;
+'''
+broken_body = '''
+   function Value (C : Colour) return Integer is
+   begin
+      case C is
+         when Red => return 1;
+         when Green => return 2;
+         when Blue => return 3;
+         --  Every colour is already covered above.
+         when others => return 4;
+      end case;
+   end Value;
+'''
+fixed_spec = '''
+   --  The three colours the function names.
+   type Colour is (Red, Green, Blue);
+
+   --  The numeric value of a colour.
+   --  @param C  Colour to read.
+   --  @return Its value.
+   function Value (C : Colour) return Integer;
+'''
+fixed_body = '''
+   function Value (C : Colour) return Integer is
+   begin
+      case C is
+         when Red => return 1;
+         when Green => return 2;
+         when Blue => return 3;
+      end case;
+   end Value;
+'''
