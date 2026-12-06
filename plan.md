@@ -148,7 +148,7 @@ path for an unknown strategy.
 the latest stable release that both the local toolchain and the CI compiler
 can install, currently 16.1.0. The pin is `~16.1.0`: a caret let `alr`
 resolve 16.2.0 silently, and the comparison above ran that way. gnatprove
-16.2.0 is published and proves this tree cleanly (1198 VCs, 0 unproved), but
+16.2.0 is published and proves this tree cleanly (1237 VCs, 0 unproved), but
 the newest `gnat_native` crate is 16.2.0-pre0, so CI cannot pair it with a
 stable 16.2 compiler. The only reason to move is the reported 16.2.0 solver
 performance, so revisit when `alr show gnat_native=16.2.0` resolves.
@@ -210,14 +210,15 @@ key with its flag override in the configuration suite.
 wrote.
 
 **Work:**
-- [ ] Group the fixture projects under `src/tests/projects/contract-errors/` into
-  families: preconditions, postconditions, quantifiers, ghost code, arrays and
-  access types, floating point, modular types, discriminants, and expression
-  functions.
-- [ ] Give each family a README that states the contracts it covers and the checks
+- [x] Group the fixture projects under `src/tests/projects/contract-errors/` into
+  families: preconditions, postconditions, ghost code, arrays and access types,
+  records and predicates, arithmetic and ranges, loops, flow, statements and
+  calls, type conversions, floating point, and modular types.
+- [x] Give each family a README that states the contracts it covers and the checks
   it expects.
-- [ ] Generate variants programmatically from one template per family, so a new
-  kind costs a row, not a project.
+- [x] Generate variants programmatically from one template per family, so a new
+  kind costs a row, not a project (`tools/gen-contract-fixtures.py` over
+  `contract-errors/fixtures.toml`).
 
 **Tests:** `prove_diagnostics.py` gains a family run; `test-layout-check` keeps
 every fixture project complete.
@@ -230,12 +231,13 @@ every fixture project complete.
 then proves again and reports whether the warning is gone.
 
 **Work:**
-- [ ] Fix `statement has no effect` and `this statement is never reached` only.
-  Each fix is a source edit with a stated rationale, and nothing else changes.
-- [ ] Re-run the affected unit after the edit. A warning that survives is reported
+- [x] Fix `statement has no effect` and `this statement is never reached` only.
+  Each fix is a source edit with a stated rationale, and nothing else changes
+  (`Adacovex.Prove_Fix`).
+- [x] Re-run the affected unit after the edit. A warning that survives is reported
   as not fixed, and the edit is rolled back unless `--keep-fix` is given.
-- [ ] Never fix a file the user did not opt into: the default report names the
-  files and the exit code stays 1.
+- [x] Never fix a file the user did not opt into: the default report names the
+  files and the exit code stays 1 (`--fix` reports; `--fix=PATH` opts in).
 
 **Tests:** a fixture pair per warning; an end-to-end check that the fix lands,
 the warning disappears, and a second run is clean.

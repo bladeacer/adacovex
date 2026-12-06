@@ -266,12 +266,13 @@ end record;
 | `Toolkit_Dir` | Output buffer for the toolkit bin directory. |
 | `Version_Spec` | Prover version choice: "" or `auto` keeps the automatic order, the manifest pin first; a latest strategy or a pinned version overrides the manifest and resolves through the Alire index. |
 
-### procedure Run_Prove (Target_Dir : Standard.String; Opts : Adacovex.Prove.Prove_Options; Success : Standard.Boolean)
+### procedure Run_Prove (Target_Dir : Standard.String; Opts : Adacovex.Prove.Prove_Options; Success : Standard.Boolean; Findings : Adacovex.Prove_Output.Failure_Stats)
 
 > Run gnatprove against a target project's root .gpr file. The procedure resolves gnatprove (see Resolve_GNATprove) and spawns `gnatprove -P <gpr> <options>` directly. When the deployment is not already on PATH, it prepends the toolkit bin directory to PATH for the child. It forwards the options (jobs, level, timeout, steps, memlimit, force, unrolling, inlining) to gnatprove. On success, gnatprove writes a fresh <target>/obj/gnatprove/gnatprove.out, and both the success marker and the summary content go into the proof result cache. A later run over unchanged inputs short-circuits: it restores the cached gnatprove.out (so the assessment pipeline can parse it even when obj/gnatprove/ was wiped) and skips the prover entirely. The command's stdout and stderr stream to the parent's terminal.
 
 | Parameter | Description |
 |-----------|-------------|
+| `Findings` | The findings the concise pass collected, which the autofix reads. A warm cache hit that replays a stored summary collects none, so a run with --fix uses --no-cache. |
 | `Opts` | GNATprove invocation options. |
 | `Success` | True if gnatprove ran and exited 0. |
 | `Target_Dir` | Project root directory. |

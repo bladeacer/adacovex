@@ -31,7 +31,7 @@ Prerequisites:
 git clone https://github.com/bladeacer/adacovex.git
 cd adacovex
 just build        # compiles bin/adacovex + bin/test_runner (covex alias)
-just test         # builds + runs the native test suite (2701 tests)
+just test         # builds + runs the native test suite (2711 tests)
 just run-self     # assess adacovex itself: 100% docs, Gold, DAL-C
 just prove        # SPARK proof (full-proof gate) + regenerates docs/badges/
 just check        # the whole quality gate CI runs before a release
@@ -172,9 +172,11 @@ verdict about the tree.
 The prove diagnostics suite (`just prove-e2e`,
 `src/tests/e2e/prove/prove_diagnostics.py`) proves one committed [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) project
 per contract-writing mistake, each with a broken variant and a fixed
-counterpart under `src/tests/projects/contract-errors/`: `index`, `overflow`,
-`division`, `precondition`, `invariant`, `invariant_entry`, `flow`,
-`typo_attribute`, and `typo_identifier`.
+counterpart under `src/tests/projects/contract-errors/<family>/`, grouped by
+the kind of contract they cover: `index`, `overflow`, `division`,
+`precondition`, `invariant`, `invariant_entry`, `flow`, `typo_attribute`, and
+`typo_identifier`, among others. `tools/gen-contract-fixtures.py` writes every
+tree from `src/tests/projects/contract-errors/fixtures.toml`.
 It runs the real `prove` command over each pair and checks the quiet replay,
 the [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block), the compile-error shape for a typo, and the `--verbose`
 mode. Add `--case=NAME` to run one case and `--debug` to print every prover

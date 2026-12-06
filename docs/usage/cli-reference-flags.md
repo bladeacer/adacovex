@@ -270,6 +270,9 @@ Vendored dependencies then participate in the proof without their sources being 
 | `--coverage` | on | Print the proof-coverage summary line after a successful run. It reports statement, subprogram, and VC coverage, and it wins over a config file that sets `[prove] coverage = false` |
 | `--no-coverage` | off | Hide the proof-coverage summary line, for every run shape. `[prove] coverage = false` in the global config file gives the same result without a flag |
 | `--diagnostics=text\|json\|md\|jsonl` | `text` | Shape of the finding detail after the replay. `text` prints the compiler-style block, `json` one JSON object, `md` a Markdown table, and `jsonl` one JSON object per finding line. Every non-text shape carries the same fields |
+| `--fix` | off | Report the files that hold a fixable proof warning (`statement has no effect` or `unreachable statement`) and exit `1`, without editing anything |
+| `--fix=PATH` | off | Edit exactly that file (repeatable): remove the named statement, prove the target again, and report whether the warning is gone. Exit `0` when every fixable warning of the file is gone |
+| `--keep-fix` | off | Keep a `--fix` edit even when the warning survives. Without it, a surviving warning rolls the edit back |
 
 A local `prove` run is quiet by default. It captures the gnatprove output
 and replays it once the run finishes. The replay keeps every actionable
@@ -327,6 +330,29 @@ numbers are the self tree):
 ```
 
 `--no-coverage` removes that line and leaves the proof alone.
+
+### Autofix for two warnings
+
+Two proof warnings have a mechanical fix: `statement has no effect` and
+`unreachable statement`. A bare `--fix` reports the files that hold one and
+exits `1`; it never edits a file.
+Add `--fix=PATH` to opt one file in.
+
+The run then removes the named statement (the `if ... end if` block with a
+bare `null;` body, the case alternative, or the whole line), proves the
+target again with a full reanalysis, and says whether the warning is gone.
+The backup file is removed when the warning is gone. A warning that survives
+rolls the edit back, and `--keep-fix` keeps it instead.
+
+```
+  fix:       1 fixable warning(s)
+    prove_diag_statement_no_effect_broken.adb:8: statement has no effect
+  fix:       pass --fix=PATH to apply the edit for one file, or --fix=PATH --keep-fix to keep an edit whose warning survives
+```
+
+The pass edits nothing else, so a comment that describes the removed branch
+stays. `--fix` runs in the concise replay mode; `--verbose` is an error
+beside it.
 
 A warm cache hit is not a silent run. The plain replay text is cached under
 the proof input hash and printed again, so a cached run and a fresh run show

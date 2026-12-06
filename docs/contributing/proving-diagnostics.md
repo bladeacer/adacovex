@@ -270,11 +270,15 @@ they drift:
 
 1. add or change the branch in `Fix_Hint` in
    `src/core/adacovex-prove_output.adb`;
-2. add a broken/fixed fixture pair under
-   `src/tests/projects/contract-errors/<class>/`, with its `case.toml` and
-   README;
-3. change the row above, including its keyword and counterexample shape;
-4. regenerate the worked examples on
+2. add one row to
+   `src/tests/projects/contract-errors/fixtures.toml`: its family, the check
+   kind, its shape flags, its README prose, and the spec and body declarations
+   of the broken and fixed variants;
+3. run `python3 tools/gen-contract-fixtures.py` to write the pair under
+   `src/tests/projects/contract-errors/<family>/<class>/`, with its
+   `case.toml` and READMEs;
+4. change the row above, including its keyword and counterexample shape;
+5. regenerate the worked examples on
    [Diagnostics block examples](../usage/prove-diagnostics.md) with
    `prove_diagnostics.py --write-examples`.
 
@@ -334,8 +338,10 @@ reads `none (the provers gave up before searching)`, and its fix hint raises
 
 `src/tests/e2e/prove/prove_diagnostics.py` copies one committed project per
 case on this page into a scratch root, each with a broken variant and a fixed
-counterpart under `src/tests/projects/contract-errors/`. The script reads the
-case list from that directory, so every row above has a pair.
+counterpart under `src/tests/projects/contract-errors/<family>/<class>/`. The
+script reads the case list from the `case.toml` files under that directory,
+so every row above has a pair. One family groups the cases that cover one kind
+of contract.
 
 ```bash
 python3 src/tests/e2e/prove/prove_diagnostics.py --keep
@@ -379,8 +385,14 @@ warning names no failing input)`.
 The first two warnings are also real defects in the audited library, not
 tooling noise. An `out` parameter that the caller never reads leaves the
 SHA-256 context's final block unused, and a statement with no effect means a
-parameter was dropped at the call site. The 1.80.0 release adds the autofix
-for the last two classes.
+parameter was dropped at the call site.
+
+The 1.80.0 release adds the autofix for the last two classes: `--fix` reports
+the files, `--fix=PATH` edits one of them, and the pass proves again with a
+full reanalysis before it reports the warning gone or rolls the edit back.
+The edit planner lives in `Adacovex.Prove_Fix`, and the two warning fixtures
+carry its end-to-end check. A new fixable kind needs a branch in `Fixable`,
+an edit rule, and the same three e2e checks.
 
 The dogfood run found one gap, and it is fixed: `--suppress-warnings=all` was matched as a tag name, so it suppressed nothing and said so nowhere. The reserved name `all` now hides every tagged informational block, and a regression test in `adacovex_prove_runner_tests` pins it. `--verbose` still streams the raw output, and the default quiet replay still keeps every actionable line.
 

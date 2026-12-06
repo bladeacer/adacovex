@@ -90,6 +90,7 @@ glossary means the sentence is not yet STE100-clean.
 - [Adacovex.Paths](adacovex-paths.md)
 - [Adacovex.Progress](adacovex-progress.md)
 - [Adacovex.Prove](adacovex-prove.md)
+- [Adacovex.Prove_Fix](adacovex-prove_fix.md)
 - [Adacovex.Prove_Output](adacovex-prove_output.md)
 - [Adacovex.Prove_Patch](adacovex-prove_patch.md)
 - [Adacovex.Prove_Units](adacovex-prove_units.md)

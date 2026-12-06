@@ -23,6 +23,17 @@ Every finding states its counterexample.
 When the prover found none, the field reads `none` and names the reason, for example `none (flow analysis names no failing input)`.
 A warning and a flow finding name no single breaking input, and a check the provers gave up on says so.
 
+## Autofix
+
+Two warnings have a mechanical fix: `statement has no effect` and `unreachable statement`.
+Run `adacovex prove --fix` to list the files that hold one.
+The command exits `1` and changes nothing.
+
+Add `--fix=PATH` to edit one file.
+The run removes the statement, proves the target again, and reports the warning gone.
+A warning that survives rolls the edit back, unless you add `--keep-fix`.
+The flag details are on [CLI flag details](../usage/cli-reference-flags.md#autofix-for-two-warnings).
+
 One JSON object:
 
 ```json
@@ -72,7 +83,7 @@ A compile error is not a finding.
 The proof never starts, no block appears, and the replay keeps the compiler message with its location.
 The two typo cases below show that shape.
 
-> **For contributors:** the fixtures live under `src/tests/projects/contract-errors/`.
+> **For contributors:** the fixtures live under `src/tests/projects/contract-errors/<family>/`, and `tools/gen-contract-fixtures.py` writes them from `fixtures.toml`.
 > Run `python3 src/tests/e2e/prove/prove_diagnostics.py --write-examples` to regenerate the section below from a real run.
 > The end-to-end suite checks each case against this page, so an edit here without a matching fixture fails the suite.
 
@@ -333,7 +344,7 @@ The broken variant fails the check. The fixed variant, `prove_diag_ghost_lemma_f
 
 ```
   proof:      1 unproved check(s) (prover alr:16.1.0)
-    prove_diag_ghost_lemma_broken.ads:11:19: error: postcondition
+    prove_diag_ghost_lemma_broken.ads:10:19: error: postcondition
       counterexample: when X = 1
                 Post => X > 1;
                         ^

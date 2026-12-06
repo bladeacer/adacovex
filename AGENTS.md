@@ -189,11 +189,11 @@ parser, the optional entry rule, and the reason).
 
 Self-assessment (`just run-self`) must always show:
 - 100% docstring coverage (strict mode on by default, cannot be disabled)
-- Gold SPARK level: 1198 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
+- Gold SPARK level: 1237 VCs under gnatprove 16.1.0, 0 unproved, 0 justified
   (see `docs/proof/16.1.0-ledger.md`). Platinum additionally requires full
   proof coverage, which the SPARK coverage report does not show (subprograms
   in `SPARK_Mode (Off)` units stay outside the proof)
-- 2701/2701 native tests passing
+- 2711/2711 native tests passing
 - DAL-C Achieved (and, via `--standard=all`, ASIL B + Class A Achieved;
   `run-self` emits `do178c.svg` / `iso26262.svg` / `iec62304.svg` badges)
 
@@ -232,6 +232,7 @@ src/
 |   |-- adacovex-paths.ads/.adb               -- Platform-agnostic path helpers (Is_Absolute / Join / Expand_User / Home_Directory; DOS vs Unix separators)
 |   |-- adacovex-progress.ads/.adb            -- One-line ASCII progress renderer (in-place terminal bar, plain per-phase lines otherwise)
 |   |-- adacovex-prove.ads/.adb               -- GNATprove runner (alire-first toolkit resolution; --args passthrough; no-covex-spark-proof unit opt-outs via -u)
+|   |-- adacovex-prove_fix.ads/.adb           -- Autofix for the two mechanical proof warnings (statement has no effect, unreachable statement; opt-in file edit, re-proof, rollback)
 |   |-- adacovex-prove_output.ads/.adb        -- Proof diagnostics and output (finding model, captured-stream pass, diagnostics block, CI annotations, coloured replay printer, replay cache)
 |   |-- adacovex-prove_patch.ads/.adb         -- Proof patches for vendored deps (SPARK aspect merge + patched proof tree)
 |   |-- adacovex-prove_units.ads/.adb         -- Per-unit proof cache identity (resolved path + content + with closure + options + prover identity; reports the unit hit split)
@@ -342,7 +343,7 @@ src/
     |-- adacovex_cache_tests.ads/.adb         -- Result-cache tests (56)
     |-- adacovex_completion_tests.ads/.adb    -- Shell completion script tests (24)
     |-- adacovex_complexity_tests.ads/.adb    -- Complexity check tests (28)
-    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (433)
+    |-- adacovex_config_tests.ads/.adb        -- CLI config tests (441)
     |-- adacovex_cpus_tests.ads/.adb          -- Host CPU and job-resolution tests (24)
     |-- adacovex_dal_tests.ads/.adb           -- DAL compliance tests (23)
     |-- adacovex_diff_tests.ads/.adb          -- Differential-report regression tests (36)
@@ -350,7 +351,7 @@ src/
     |-- adacovex_do178c_tests.ads/.adb        -- HLR/LLR parsing and line-reader tests (33)
     |-- adacovex_install_tests.ads/.adb       -- Installation-method tests (23)
     |-- adacovex_ir_tests.ads/.adb            -- IR synthesis tests (42)
-    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (134)
+    |-- adacovex_man_tests.ads/.adb           -- Man page renderer tests (136)
     |-- adacovex_opt_outs_tests.ads/.adb      -- Per-file opt-out marker tests (20)
     |-- adacovex_paths_tests.ads/.adb         -- Platform-agnostic path helper tests (54)
     |-- adacovex_prove_patch_tests.ads/.adb   -- Proof patch merge tests (35)
@@ -368,7 +369,7 @@ src/
     |-- adacovex_types_tests.ads/.adb         -- Type conversion tests (72)
     |-- adacovex_tz_ansi_tests.ads/.adb       -- Timezone + ANSI tests (73)
     |-- adacovex_vcs_tests.ads/.adb           -- VCS support tests (37)
-    `-- test_runner.adb                       -- Test suite entry point (2701 tests)
+    `-- test_runner.adb                       -- Test suite entry point (2711 tests)
 ```
 <!-- agents-tree:end -->
 
@@ -449,7 +450,12 @@ version. An explicit choice overrides the manifest, deploys with
 banner, and records them for the SBOM. A successful `prove` prints a
 proof-coverage summary line by default -- statement, subprogram, and VC
 coverage -- which `--no-coverage` hides for one run and `[prove] coverage =
-false` in `adacovex.toml` hides for every run. The concise replay is
+false` in `adacovex.toml` hides for every run. `--fix` reports the files that
+hold a fixable warning (`statement has no effect`, `unreachable statement`)
+and exits 1 without editing; `--fix=PATH` (repeatable) edits that file,
+proves again with a full reanalysis, and reports the warning gone or rolls
+the edit back unless `--keep-fix` is given. A file the list does not name is
+never touched. The concise replay is
 coloured by severity (`Adacovex.Ansi`, off under CI / `NO_COLOR` / a dumb
 terminal) and cached as plain text, so a warm cache hit prints the same
 warnings and diagnostics block as the fresh run it serves. Every phase draws
@@ -674,9 +680,12 @@ CLI flag, a dispatched server route, or a hand-written usage/contributing
 page is missing from the user docs.
 `tools/check-test-layout.py` (`just test-layout-check`) keeps the test root
 honest: every fixture under `src/tests/projects/` carries an `alire.toml`, a
-GNAT project file, a `src/` tree, and a README, every contract-error class has
-`case.toml` plus `broken/` and `fixed/`, and no workflow writes a project
-inline with a heredoc.
+GNAT project file, a `src/` tree, and a README, every contract-error case
+sits under a family with a README and has `case.toml` plus `broken/` and
+`fixed/`, and no workflow writes a project inline with a heredoc. The same
+gate runs `tools/gen-contract-fixtures.py --check`, which fails when a
+committed contract-error tree drifts from
+`src/tests/projects/contract-errors/fixtures.toml`.
 `tools/check-test-portability.py` (`just portability-check`) flags a `/tmp`
 path, a `/dev/null`, a hard-coded shell, a `chmod`, a `uname`, or another
 host-specific shape in a test source, with a documented allow-list for the
@@ -709,6 +718,12 @@ inside an inline construct (a code span, a link, or a badge), and it keeps
 the existing line wrapping at every line a break does not fall between. It
 is a manual helper (not part of `just check`); the report names a paragraph
 it cannot split without corrupting the Markdown.
+`tools/gen-contract-fixtures.py` writes every contract-error fixture tree
+from `src/tests/projects/contract-errors/fixtures.toml`, one template per
+family: a case row carries the metadata, the README prose, and the broken and
+fixed declarations, and the family template supplies the package wrapper, the
+manifests, the project file, and the README tables. `--check` fails when a
+committed tree drifts from its row, and `test-layout-check` runs it.
 `tools/check-docs.py` also enforces **one space after a sentence** (a `.`, `!`,
 or `?` followed by two or more spaces and more text is an error) over the
 docs, the changelogs, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, the
@@ -811,7 +826,7 @@ compatibility shim. The table names the canonical target for each task.
 | `check` | **The single verification entry point.** Run it after any change. `fmt` and `build` run first and alone, then the docs-tree regeneration, the manual, API-docs, SBOM, proof, and tools gates, then one parallel phase for the independent read-only gates, then the sync gates -- which **regenerate** the dynamic content (test counts and the AGENTS.md source tree, proof metrics and badges, the crate-description copies, `requirements.txt`) instead of failing a stale one. Build, docs bundle, proof, formatting, and gnatdoc are memoised or content-stamped, so a warm tree runs in about 39 s. A missing host tool SKIPs its gate with the reason; the summary is PASS/FAIL/SKIP. Order, timings, and the preflight rule: [The `just check` pipeline](docs/contributing/perf/check-pipeline.md). `just prove` is the SPARK sub-gate if you only changed proof-affecting code |
 | `build` | Regenerate `src/adacovex_version_info.ads` from alire-dev.toml (or `ADACOVEX_VERSION`), then `alr build` (adacovex + test_runner, covex alias) |
 | `man` | Install the man page into the local man database + refresh mandb (warns when mandb is missing) |
-| `test` | Build + run the 2701-test native suite |
+| `test` | Build + run the 2711-test native suite |
 | `prove` | SPARK proof at gnatprove `--level=4` (full-proof gate) + regenerates SVG badges in `docs/badges/` |
 | `doc` / `api-docs` | Generate API docs (gnatdoc + rst2md) |
 | `book` | Build the offline manual from the Sphinx docs and regenerate `src/adacovex-docs_template.ads` (tools/gen-docs.py; incremental + verified Sphinx build, `--fresh` forces a clean one; safe to run without sphinx) |
@@ -833,7 +848,7 @@ compatibility shim. The table names the canonical target for each task.
 | `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), when a keyed flag has no action input and no CLI_ONLY reason, when that input has no row in the docs/usage/ci-cd-action.md `### Inputs` table, or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written usage/contributing page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/contributing/proving-diagnostics.md` and `docs/usage/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
-| `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, or a workflow writes a project inline (tools/check-test-layout.py; feature gate) |
+| `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, a contract-error family lacks its README, or a workflow writes a project inline (tools/check-test-layout.py), and when a contract-error tree drifts from its table (tools/gen-contract-fixtures.py --check; feature gate) |
 | `portability-check` | Fail when a test source carries a POSIX path, shell invocation, permission bit, or another host-specific shape without a documented allow-list entry (tools/check-test-portability.py; feature gate) |
 | `surface-parity-check` | Fail when the `--help` usage block, the man SYNOPSIS, the cli-reference fence, or a completion script stops advertising the parser's subcommand set, when a surface shows a stale subcommand/flag, or when the tldr/help/man/AGENTS prose drops the README tagline (tools/check-surface-parity.py; feature gate) |
 | `version-consistency-check` | Fail when a manifest, the generated version spec, the built binary, or the committed SBOM names a different version (tools/check-version-consistency.py; feature gate) |
@@ -971,9 +986,9 @@ a runner needs neither `make` nor `just`; the Ubuntu runner images ship
 
 | Check | Command | Requirement |
 |-------|---------|-------------|
-| Unit tests | `just test` | 2701/2701 passing |
+| Unit tests | `just test` | 2711/2711 passing |
 | Self-assessment | `just run-self` | 100% docs, Gold, DAL-C Achieved |
-| SPARK proof | `just prove` | Gold (1198 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
+| SPARK proof | `just prove` | Gold (1237 VCs, 0 unproved, 0 justified under gnatprove 16.1.0), verified at `--level=4` (the deepest effort; the prove subcommand always sends a level -- the requested one, else 4 -- so the overhead is gnatprove's own) |
 | Ada_CRDT regression | `just run-ada-crdt` | Stable against CRDT library (strict mode) |
 
 **The true test of proof performance is the `prove` subcommand at the
@@ -1048,7 +1063,7 @@ rules: [CONTRIBUTING.md](CONTRIBUTING.md#changelog-format).
 
 ## Unit tests
 
-Native zero-dependency suite (`src/tests/`, 2701 tests across 30 categories).
+Native zero-dependency suite (`src/tests/`, 2711 tests across 30 categories).
 Per-category counts and framework details:
 [CONTRIBUTING.md](CONTRIBUTING.md#unit-tests). The Python end-to-end suites
 live under `src/tests/e2e/` in category directories (`cli/`, `prove/`,
