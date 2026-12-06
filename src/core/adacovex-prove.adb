@@ -2224,7 +2224,10 @@ package body Adacovex.Prove is
    end Render_Diagnostics;
 
    procedure Run_Prove
-     (Target_Dir : String; Opts : Prove_Options; Success : out Boolean)
+     (Target_Dir : String;
+      Opts       : Prove_Options;
+      Success    : out Boolean;
+      Findings   : out Failure_Stats)
    is
       Exe     : String (1 .. Types.Max_Path);
       Exe_Len : Natural := 0;
@@ -2609,6 +2612,9 @@ package body Adacovex.Prove is
          return Put ("gnatprove.sarif");
       end Restore_Proof_Output;
    begin
+      --  A run that returns before the concise capture (a failed resolution,
+      --  a warm cache hit, or a patched-tree error) collected no finding.
+      Findings := F_Stats;
       Resolve_GNATprove
         (Target_Dir,
          Ada.Strings.Unbounded.To_String (Opts.GNATprove_Version),
@@ -2904,6 +2910,9 @@ package body Adacovex.Prove is
                      F_Stats,
                      Strip_Trailing_Slash (Target_Dir)
                      & "/obj/gnatprove/gnatprove.out");
+                  --  Publish the findings to the caller, which the autofix
+                  --  pass reads after the run.
+                  Findings := F_Stats;
                   Adacovex.Prove_Output.Append_Text
                     (Tmp_Replay,
                      Render_Diagnostics

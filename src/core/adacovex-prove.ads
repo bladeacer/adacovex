@@ -356,8 +356,14 @@ package Adacovex.Prove is
    --  @param Target_Dir  Project root directory.
    --  @param Opts  GNATprove invocation options.
    --  @param Success  True if gnatprove ran and exited 0.
+   --  @param Findings  The findings the concise pass collected, which the
+   --  autofix reads. A warm cache hit that replays a stored summary
+   --  collects none, so a run with --fix uses --no-cache.
    procedure Run_Prove
-     (Target_Dir : String; Opts : Prove_Options; Success : out Boolean);
+     (Target_Dir : String;
+      Opts       : Prove_Options;
+      Success    : out Boolean;
+      Findings   : out Adacovex.Prove_Output.Failure_Stats);
 
    --  Print the proof-coverage summary line (statement, subprogram, and VC
    --  coverage) for a target whose obj/gnatprove/ artefacts are readable.

@@ -246,6 +246,17 @@ package Adacovex.Config is
       Prove_No_Loop_Unroll  : Boolean := False;
       Prove_No_Inlining     : Boolean := False;
 
+      --  True when `--fix` is given. With no path the prove subcommand only
+      --  reports the files that hold a fixable warning; with one or more
+      --  `--fix=PATH` values it edits exactly those files.
+      Prove_Fix      : Boolean := False;
+      Prove_Keep_Fix : Boolean := False;
+
+      --  The `--fix=PATH` opt-in list, separated by commas. A file the list
+      --  does not name is never edited.
+      Fix_Paths     : String (1 .. Types.Max_Path);
+      Fix_Paths_Len : Natural := 0;
+
       --  True when the prove subcommand asks gnatprove for a counterexample
       --  on every failed check (--counterexamples=on, the default).
       --  --counterexamples=off turns the search off, so a run that only

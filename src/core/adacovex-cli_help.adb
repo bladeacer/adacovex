@@ -191,6 +191,16 @@ package body Adacovex.Cli_Help is
            "How the prover version is chosen (default: auto): auto,"
            & " latest-major, latest-minor, latest-patch, or a pinned"
            & " version.  Related flag of --level.";
+      elsif Flag = "fix" then
+         return
+           "Report the files with a fixable proof warning; with a path,"
+           & " edit that file, prove again, and roll the edit back when"
+           & " the warning survives.  Repeatable.  Related flag of"
+           & " --keep-fix.";
+      elsif Flag = "keep-fix" then
+         return
+           "Keep a --fix edit even when the warning survives (default:"
+           & " roll it back).  Related flag of --fix.";
       elsif Flag = "force" then
          return "Force full gnatprove reanalysis and man page reinstall.";
       elsif Flag = "no-loop-unrolling" then
@@ -396,6 +406,8 @@ package body Adacovex.Cli_Help is
         or else Flag = "no-loop-unrolling"
         or else Flag = "no-inlining"
         or else Flag = "counterexamples"
+        or else Flag = "fix"
+        or else Flag = "keep-fix"
         or else Flag = "args"
         or else Flag = "suppress-warnings"
         or else Flag = "quiet"

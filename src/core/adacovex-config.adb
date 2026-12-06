@@ -212,6 +212,27 @@ package body Adacovex.Config is
       end if;
    end Add_Skip_Dir;
 
+   --  Append one `--fix=PATH` opt-in path, comma-separated. The prove
+   --  subcommand edits a file only when this list names it, so a repeated
+   --  flag accumulates and a bare `--fix` keeps the list empty.
+   procedure Add_Fix_Path (Cfg : in out CLI_Config; Path : String) is
+   begin
+      if Path'Length = 0 then
+         return;
+      end if;
+      if Cfg.Fix_Paths_Len > 0 and then Cfg.Fix_Paths_Len < Types.Max_Path then
+         Cfg.Fix_Paths_Len := Cfg.Fix_Paths_Len + 1;
+         Cfg.Fix_Paths (Cfg.Fix_Paths_Len) := ',';
+      end if;
+      if Cfg.Fix_Paths_Len < Types.Max_Path then
+         for I in Path'Range loop
+            exit when Cfg.Fix_Paths_Len >= Types.Max_Path;
+            Cfg.Fix_Paths_Len := Cfg.Fix_Paths_Len + 1;
+            Cfg.Fix_Paths (Cfg.Fix_Paths_Len) := Path (I);
+         end loop;
+      end if;
+   end Add_Fix_Path;
+
    procedure Set_Error (Cfg : in out CLI_Config; Msg : String) is
    begin
       Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error, "Error: " & Msg);
@@ -604,7 +625,7 @@ package body Adacovex.Config is
      & "serve-workers watch no-watch no-progress no-gitignore tz timezone "
      & "excludes skip-path "
      & "workers svg-path md-path emit-md no-md strict diff base delta spark "
-     & "gnatprove-version "
+     & "gnatprove-version fix keep-fix "
      & "docstrs tests spark-coverage group metric spark-format "
      & "min-coverage require-coverage gate-metric "
      & "coverage no-coverage diagnostics fail-on";
@@ -2160,6 +2181,14 @@ package body Adacovex.Config is
                      end if;
                   elsif Has_Prefix (A, "--gnatprove-version=") then
                      Set_Prover_Version (Cfg, A (A'First + 20 .. A'Last));
+                  elsif A = "--fix" then
+                     Cfg.Prove_Fix := True;
+                  elsif Has_Prefix (A, "--fix=") then
+                     Cfg.Prove_Fix := True;
+                     Add_Fix_Path (Cfg, A (A'First + 6 .. A'Last));
+                  elsif A = "--keep-fix" then
+                     Cfg.Prove_Fix := True;
+                     Cfg.Prove_Keep_Fix := True;
                   elsif A = "--force" then
                      --  --force is shared between prove (bypass the result cache)
                      --  and man (override an existing/up-to-date man page).
@@ -2641,6 +2670,7 @@ package body Adacovex.Config is
                      or Cfg.Prove_Suppress_Explicit
                      or Cfg.Prove_Coverage_Explicit
                      or Cfg.Prove_Diagnostics_Explicit
+                     or Cfg.Prove_Fix
                      or Ada.Strings.Unbounded.Length (Cfg.Prove_Args) > 0)
          then
             Set_Error
@@ -2648,8 +2678,16 @@ package body Adacovex.Config is
                "prove options (--jobs, --level, --timeout, --steps, --memlimit, "
                & "--gnatprove-version, --force, --no-loop-unrolling, --no-inlining, "
                & "--counterexamples, --args, --suppress-warnings, --quiet, "
-               & "--coverage, "
+               & "--coverage, --fix, --keep-fix, "
                & "--no-coverage, --diagnostics) require the prove subcommand");
+         end if;
+
+         --  --fix acts on the findings the concise pass collects, so it
+         --  cannot run beside --verbose (which streams and collects none).
+         if Cfg.Prove_Fix and then Cfg.Verbose then
+            Set_Error
+              (Cfg,
+               "--fix needs the concise replay; drop --verbose or the fix");
          end if;
 
          -- --serve-workers only makes sense with --serve; reject a silent no-op.

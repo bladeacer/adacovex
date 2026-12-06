@@ -12,6 +12,8 @@ with Adacovex.Config;
 with Adacovex.Completion;
 with Adacovex.Diff;
 with Adacovex.Prove;
+with Adacovex.Prove_Fix;
+with Adacovex.Prove_Output;
 with Adacovex.Parsers.Source;
 with Adacovex.Parsers.GNATprove;
 with Adacovex.Parsers.Tests;
@@ -1126,8 +1128,8 @@ begin
    if Cfg.Prove_Mode then
       Verbose ("prove mode: resolving gnatprove and running proof...");
       declare
-         OK   : Boolean;
-         Opts : constant Adacovex.Prove.Prove_Options :=
+         OK        : Boolean;
+         Opts      : constant Adacovex.Prove.Prove_Options :=
            (Jobs              => Cfg.Prove_Jobs,
             Level             => Cfg.Prove_Level,
             Timeout           => Cfg.Prove_Timeout,
@@ -1152,7 +1154,10 @@ begin
             Suppress_Warnings =>
               Cfg.Prove_Suppress_Warnings and then not Cfg.Verbose,
             Suppress_Sets     => Cfg.Prove_Suppress_Sets,
-            Cache             => Cfg.Cache_Enabled,
+            --  --fix reads the findings of this run, and a warm cache hit
+            --  replays a stored summary without collecting any, so the fix
+            --  pass always proves afresh.
+            Cache             => Cfg.Cache_Enabled and then not Cfg.Prove_Fix,
             --  The coverage summary is on by default. --coverage and
             --  --no-coverage win over `[prove] coverage` in the global
             --  config file, which is read only for an unflagged run.
@@ -1161,9 +1166,24 @@ begin
             --  default), one JSON object, a Markdown table, or one JSON
             --  object per finding line.
             Diagnostics       => Cfg.Prove_Diagnostics);
+         Findings  : Adacovex.Prove_Output.Failure_Stats;
+         Fix_List  : Adacovex.Prove_Fix.Fix_List;
+         All_Fixed : Boolean := True;
       begin
-         Adacovex.Prove.Run_Prove (Target (1 .. TLen), Opts, OK);
-         if not OK then
+         Adacovex.Prove.Run_Prove (Target (1 .. TLen), Opts, OK, Findings);
+         if Cfg.Prove_Fix and then OK then
+            Fix_List := Adacovex.Prove_Fix.Collect (Findings);
+            if Fix_List.Count > 0 then
+               Adacovex.Prove_Fix.Run
+                 (Target    => Target (1 .. TLen),
+                  List      => Fix_List,
+                  Opted     => Cfg.Fix_Paths (1 .. Cfg.Fix_Paths_Len),
+                  Keep      => Cfg.Prove_Keep_Fix,
+                  Opts      => Opts,
+                  All_Fixed => All_Fixed);
+            end if;
+         end if;
+         if not OK or else not All_Fixed then
             Ada.Command_Line.Set_Exit_Status (1);
             return;
          end if;
