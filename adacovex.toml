@@ -26,6 +26,9 @@ coverage = true
 # Prover memory limit in MB.
 # memlimit = 4096
 
+# How the prover version is chosen: auto, latest-major, latest-minor, latest-patch, or a pinned version.
+# gnatprove-version = auto
+
 [complexity]
 # File extensions the complexity/LOC gate skips (no dots).
 # excludes = "md,rst"
@@ -44,3 +47,6 @@ coverage = true
 [scan]
 # Honour the target's root .gitignore in the source walk. false scans every directory.
 # gitignore = true
+
+# Comma-separated directory names the source walk skips, in addition to the built-in defaults.
+# skip-dir = demo,deps,examples

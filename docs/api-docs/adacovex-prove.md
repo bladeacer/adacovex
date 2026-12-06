@@ -21,23 +21,25 @@ stripped to yield the bare version that alr accepts. A
 manifest-declared prover is authoritative. When it cannot be
 deployed, the run fails instead of falling back. A different
 gnatprove version can change which VCs are discharged. Results must
-always come from the pinned prover. Priorities 2 to 5 apply only to
-projects whose manifest does not declare gnatprove. The first
-deployment downloads a ~130 MB bundle through alr (one-time per
-version; a progress line says so up front). Every later run reuses
-the deployed crate under <data>/toolkit with no download, and
-two projects pinning different versions keep both toolchains side
-by side there.
+always come from the pinned prover. The first deployment downloads
+a ~130 MB bundle through alr (one-time per version; a progress line
+says so up front). Every later run reuses the deployed crate under
+<data>/toolkit with no download, and two projects pinning different
+versions keep both toolchains side by side there.
 
-#. A gnatprove version pinned globally. The pin comes from the
-ADACOVEX_GNATPROVE_VERSION environment variable or the
-``[prove] gnatprove-version = "16.1.0"`` key in
-<config>/adacovex.toml. Run_Prove reads it and passes it in as
-Pinned_Version. The exact version is deployed via
-``alr -n get gnatprove=<version>`` and run directly. Like the manifest
-pin, it is authoritative. A failure to deploy is a failure to run.
-It is folded into the proof result-cache identity. A different pinned
-version can never reuse a stale proof.
+#. An explicit prover version choice (``--gnatprove-version``, the
+``[prove] gnatprove-version`` key, or ADACOVEX_GNATPROVE_VERSION).
+The value is ``latest-major``, ``latest-minor``, ``latest-patch``, or a
+pinned version. A latest strategy asks the Alire index for the
+newest release, measured from the manifest-declared version, or from
+the supported floor 15.1.0 when the manifest declares none. The
+resolved release is deployed via ``alr -n get gnatprove=<version>`` and
+run directly. An explicit choice overrides the manifest declaration
+above, because it states a decision. Like the manifest pin it is
+authoritative: a failure to deploy is a failure to run. The concrete
+version is folded into the proof result-cache identity, so a
+different prover never reuses a stale proof, and the run banner
+states the version and the rule that chose it.
 
 #. A gnatprove already on $PATH.
 
@@ -48,8 +50,8 @@ previously ``alr get``-deployed gnatprove_*/ crate under the same dir.
 used only when no deployable, on-PATH, or cached gnatprove is
 available.
 
-So the order is: manifest pin > global pin (config/env) > PATH > cache >
-download.
+So the order is: manifest pin (automatic choice only) > explicit strategy
+or pin > PATH > cache > download.
 HLR-PROVE: GNATprove subcommand
 
 **See also:** [Architecture -- toolkit resolution](../contributing/architecture-dependencies.md#gnatprove-toolchain-resolution-prove-subcommand)
@@ -86,11 +88,13 @@ subtype Prove_Failure is Adacovex.Prove_Output.Prove_Failure;
 
 ```ada
 type Prove_Options is record
-Jobs        : Integer := -1;
-Level       : Integer := -1;
-Timeout     : Integer := -1;
-Steps       : Integer := -1;
-Memlimit    : Integer := -1;
+Jobs     : Integer := -1;
+Level    : Integer := -1;
+Timeout  : Integer := -1;
+Steps    : Integer := -1;
+Memlimit : Integer := -1;
+GNATprove_Version : Ada.Strings.Unbounded.Unbounded_String :=
+Ada.Strings.Unbounded.Null_Unbounded_String;
 Force       : Boolean := False;
 No_Inlining : Boolean := False;
 Counterexamples : Boolean := True;
@@ -246,9 +250,9 @@ end record;
 |-----------|-------------|
 | `Totals` | Measured statement, subprogram, and VC coverage. |
 
-### procedure Resolve_GNATprove (Target_Dir : Standard.String; Pinned_Version : Standard.String; Exe_Path : Standard.String; Exe_Len : Standard.Natural; Toolkit_Dir : Standard.String; Dir_Len : Standard.Natural; Identity : Standard.String; Ident_Len : Standard.Natural; Success : Standard.Boolean)
+### procedure Resolve_GNATprove (Target_Dir : Standard.String; Version_Spec : Standard.String; Exe_Path : Standard.String; Exe_Len : Standard.Natural; Toolkit_Dir : Standard.String; Dir_Len : Standard.Natural; Identity : Standard.String; Ident_Len : Standard.Natural; Success : Standard.Boolean)
 
-> Resolve how to run gnatprove for a target project. The priority is manifest-declared deployment via `alr get`. Then the global version pin follows (see Pinned_Version in the package comment). Then PATH, then <data>/toolkit/bin, then a platform toolkit download. Pinned_Version applies only when the manifest does not declare gnatprove. The manifest pin is authoritative and always wins. When Pinned_Version is not empty, the exact gnatprove version is deployed via `alr -n get gnatprove=<version>` and run directly. A failure to deploy is a failure to run. It is never a silent fallback to a different prover. This is how mission-critical CI fixes the proof toolchain across projects that do not pin one themselves. Exe_Path always holds a directly-executable gnatprove binary. It is never the `alr` wrapper. The deployment path runs the deployed binary itself. Toolkit_Dir is the bin directory to prepend to PATH for the child. It is empty when the binary is already on PATH. Identity is a short fingerprint of the resolved prover. For the deploy path it is the pinned version. Otherwise it is the executable or toolchain path. Run_Prove folds Identity into the result-cache key. Proofs from different gnatprove deployments are then never mixed.
+> Resolve how to run gnatprove for a target project. The priority is manifest-declared deployment via `alr get`. Then the prover version choice follows (see Version_Spec in the package comment). Then PATH, then <data>/toolkit/bin, then a platform toolkit download. When Version_Spec names a strategy or a pinned version it overrides the manifest declaration, because it states a decision. It resolves the release through the Alire index when it is a latest strategy, deploys it via `alr -n get gnatprove=<version>`, and runs it directly. A failure to deploy is a failure to run. It is never a silent fallback to a different prover. This is how mission-critical CI fixes the proof toolchain across projects that do not pin one themselves. Exe_Path always holds a directly-executable gnatprove binary. It is never the `alr` wrapper. The deployment path runs the deployed binary itself. Toolkit_Dir is the bin directory to prepend to PATH for the child. It is empty when the binary is already on PATH. Identity is a short fingerprint of the resolved prover. For the deploy path it is the pinned version. Otherwise it is the executable or toolchain path. Run_Prove folds Identity into the result-cache key. Proofs from different gnatprove deployments are then never mixed.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -257,10 +261,10 @@ end record;
 | `Exe_Path` | Output buffer for the executable path. |
 | `Ident_Len` | Length of the identity fingerprint. |
 | `Identity` | Output buffer for the prover identity fingerprint. |
-| `Pinned_Version` | Global gnatprove version pin ("" = none. The manifest pin is still preferred when the target declares one). |
 | `Success` | True if a usable gnatprove was found. |
 | `Target_Dir` | Project root directory. |
 | `Toolkit_Dir` | Output buffer for the toolkit bin directory. |
+| `Version_Spec` | Prover version choice: "" or `auto` keeps the automatic order, the manifest pin first; a latest strategy or a pinned version overrides the manifest and resolves through the Alire index. |
 
 ### procedure Run_Prove (Target_Dir : Standard.String; Opts : Adacovex.Prove.Prove_Options; Success : Standard.Boolean)
 

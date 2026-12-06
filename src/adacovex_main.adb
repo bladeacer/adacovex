@@ -520,6 +520,23 @@ procedure Adacovex_Main is
 begin
    Cfg := Adacovex.Config.Parse_CLI;
 
+   --  The prover version choice reads the environment before the config
+   --  files: it fills the field only when --gnatprove-version did not, so
+   --  the order is flag > environment > project file > global file.
+   if Cfg.GNATprove_Version_Len = 0
+     and then Ada.Environment_Variables.Exists ("ADACOVEX_GNATPROVE_VERSION")
+   then
+      declare
+         V : constant String :=
+           Ada.Environment_Variables.Value ("ADACOVEX_GNATPROVE_VERSION");
+      begin
+         if V'Length > 0 and then V'Length <= Cfg.GNATprove_Version'Length then
+            Cfg.GNATprove_Version (1 .. V'Length) := V;
+            Cfg.GNATprove_Version_Len := V'Length;
+         end if;
+      end;
+   end if;
+
    --  Apply the configuration files now that the target is resolved. The
    --  global file is read first and the project file second, so the project
    --  wins; Apply_Settings leaves every field an explicit CLI flag already
@@ -1116,6 +1133,12 @@ begin
             Timeout           => Cfg.Prove_Timeout,
             Steps             => Cfg.Prove_Steps,
             Memlimit          => Cfg.Prove_Memlimit,
+            --  The prover version choice (auto, a latest strategy, or a
+            --  pinned version), already resolved through the flag, the
+            --  environment, the project file, and the global file.
+            GNATprove_Version =>
+              Ada.Strings.Unbounded.To_Unbounded_String
+                (Cfg.GNATprove_Version (1 .. Cfg.GNATprove_Version_Len)),
             Force             => Cfg.Prove_Force,
             No_Inlining       => Cfg.Prove_No_Inlining,
             --  Counterexamples are on by default so a failed check names the

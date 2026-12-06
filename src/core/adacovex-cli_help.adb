@@ -186,6 +186,11 @@ package body Adacovex.Cli_Help is
          return "Max proof steps (default: 10000).";
       elsif Flag = "memlimit" then
          return "Prover memory limit in MB.";
+      elsif Flag = "gnatprove-version" then
+         return
+           "How the prover version is chosen (default: auto): auto,"
+           & " latest-major, latest-minor, latest-patch, or a pinned"
+           & " version.  Related flag of --level.";
       elsif Flag = "force" then
          return "Force full gnatprove reanalysis and man page reinstall.";
       elsif Flag = "no-loop-unrolling" then
@@ -386,6 +391,7 @@ package body Adacovex.Cli_Help is
         or else Flag = "timeout"
         or else Flag = "steps"
         or else Flag = "memlimit"
+        or else Flag = "gnatprove-version"
         or else Flag = "force"
         or else Flag = "no-loop-unrolling"
         or else Flag = "no-inlining"

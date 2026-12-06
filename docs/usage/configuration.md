@@ -76,6 +76,9 @@ coverage = true
 # Prover memory limit in MB.
 # memlimit = 4096
 
+# How the prover version is chosen: auto, latest-major, latest-minor, latest-patch, or a pinned version.
+# gnatprove-version = auto
+
 [complexity]
 # File extensions the complexity/LOC gate skips (no dots).
 # excludes = "md,rst"
@@ -94,6 +97,9 @@ coverage = true
 [scan]
 # Honour the target's root .gitignore in the source walk. false scans every directory.
 # gitignore = true
+
+# Comma-separated directory names the source walk skips, in addition to the built-in defaults.
+# skip-dir = demo,deps,examples
 ```
 <!-- config-sample:end -->
 
@@ -112,14 +118,13 @@ file can set one value and inherit the rest.
 One table lists every key, the files that accept it, its type, its default,
 and the flag it mirrors.
 A key whose Flag cell reads `none` has no command-line flag: `[init] scaffold`
-is a global-only switch, and `[prove] gnatprove-version` is a global pin that
-the environment variable overrides first.
+is a global-only switch.
 
 <!-- config-keys:begin -->
 | Key | File | Type | Default | Flag |
 |-----|------|------|---------|------|
 | `[prove] coverage` | both | boolean | `true` | `--coverage`, `--no-coverage` |
-| `[prove] gnatprove-version` | global | string | empty | none |
+| `[prove] gnatprove-version` | both | string | `auto` | `--gnatprove-version` |
 | `[prove] jobs` | both | integer | auto | `--jobs` |
 | `[prove] level` | both | integer | `4` | `--level` |
 | `[prove] timeout` | both | integer | gnatprove default | `--timeout` |
@@ -130,6 +135,7 @@ the environment variable overrides first.
 | `[cache] expiry-days` | both | integer | `7` | `--cache-expiry` |
 | `[output] progress` | both | boolean | `true` | `--no-progress` |
 | `[scan] gitignore` | both | boolean | `true` | `--no-gitignore` |
+| `[scan] skip-dir` | both | string list | empty | `--skip-dir` |
 | `[init] scaffold` | global | boolean | `true` | none |
 <!-- config-keys:end -->
 
@@ -141,8 +147,8 @@ output path such as `--emit-svg` says where a report goes, and the dashboard
 options belong to a local server.
 
 The assessment selection has no key yet: `--standard`, `--dal`, `--asil`,
-`--class`, `--relaxed`, `--skip-dir`, the `--require-*` gates, and
-`--fail-on` stay on the command line.
+`--class`, `--relaxed`, the `--require-*` gates, and `--fail-on` stay on the
+command line.
 The prove options beyond the six in the table, the cache policy flags, and
 `--diagnostics` are the same.
 A project file cannot set them today, and the sample below does not name
@@ -156,26 +162,41 @@ them.
 
 ### `[prove] gnatprove-version`
 
-This key pins the [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) version that the `prove` [subcommand](../glossary/ste100/tooling-terms.md#technical-name-subcommand) runs. It
-applies **only** when the target project does not declare `gnatprove` in its
-own `alire.toml` or `alire-dev.toml`; a project manifest pin always wins.
-adacovex deploys the pinned version standalone with
-`alr -n get gnatprove=<version>` into `<data>/toolkit/` and runs that
-binary directly.
+This key states how the [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) version is chosen for the `prove`
+[subcommand](../glossary/ste100/tooling-terms.md#technical-name-subcommand). The value is one of:
 
-The pin is authoritative and never falls back. When the pinned version cannot
-be deployed, the run fails instead of using a different prover, because a
-different gnatprove can change which [verification conditions](../glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) are discharged.
-The pin is also folded into the proof [result-cache](../glossary/ste100/tooling-terms.md#technical-name-result-cache) identity, so changing it
-forces a fresh proof instead of serving a stale one. The value must be a bare
-version such as `16.1.0`, or a constraint such as `^16.1.0` whose leading
-operator is stripped.
+| Value | Meaning |
+|-------|---------|
+| `auto` | The default. The target manifest decides, then a gnatprove on `$PATH`, then the cached [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit), then the platform download |
+| `latest-major` | The newest release in the Alire index |
+| `latest-minor` | The newest release with the baseline's major version |
+| `latest-patch` | The newest release with the baseline's major and minor version |
+| a version | That exact release: `16.1.0`, `=16.1.0`, or a constraint such as `^16.1.0`, whose leading operator is stripped |
 
-The environment variable `ADACOVEX_GNATPROVE_VERSION` overrides this key. The
-full resolution order is: project manifest pin, then the global pin
-(environment variable, then this file), then a gnatprove on `$PATH`, then the
-cached [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit) under `<data>/toolkit/`, and finally the last-resort
-platform download.
+A latest strategy measures from the version the target manifest declares, or
+from `15.1.0` when the manifest declares no gnatprove. That floor is the
+oldest release whose output, SARIF, unit, and option features adacovex reads.
+A strategy or a pinned version is an explicit choice, so it overrides a
+manifest declaration. `auto` defers to the manifest.
+
+adacovex resolves a latest strategy through the Alire index, deploys the
+release standalone with `alr -n get gnatprove=<version>` into
+`<data>/toolkit/`, and runs that binary directly. An explicit strategy or pin
+prints the version and the rule that chose it on the run banner, for example
+`prover:    gnatprove 16.2.0 (latest minor of 16.1.0)`, and an SBOM written
+after that run carries the same pair. `auto` keeps the banner it printed
+before this key existed, so an unchanged project reads the same output.
+
+An explicit choice is authoritative and never falls back. When the release
+cannot be resolved or deployed, the run fails instead of using a different
+prover, because a different gnatprove can change which
+[verification conditions](../glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) are discharged. The concrete version is also
+folded into the proof [result-cache](../glossary/ste100/tooling-terms.md#technical-name-result-cache) identity, so changing it forces a fresh
+proof instead of serving a stale one.
+
+The full order is: `--gnatprove-version`, then
+`ADACOVEX_GNATPROVE_VERSION`, then the project file, then the global file.
+For `auto` only, the target manifest declaration is read first.
 
 ### `[prove] coverage`
 
@@ -247,6 +268,15 @@ The key mirrors `--no-gitignore`, and an explicit flag wins. The built-in skip
 list and an explicit `--skip-dir` name always apply. The system-tool scan
 keeps its own rule and skips a generated build tree by the build-system
 predicate whatever the file says.
+
+### `[scan] skip-dir`
+
+A comma-separated list of directory names the source walk skips, in addition
+to the built-in list. The key mirrors the repeatable `--skip-dir` flag, and an
+explicit flag value replaces the file list for that run. A skip name wins over
+a `.gitignore` negation, because the walk never descends into the directory.
+
+Both files accept the key, and the project file wins.
 
 ### `[init] scaffold`
 

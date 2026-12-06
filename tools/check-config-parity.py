@@ -63,14 +63,14 @@ FLAG_TO_KEY: Dict[str, Key] = {
     "cache-expiry": ("cache", "expiry-days"),
     "no-progress": ("output", "progress"),
     "no-gitignore": ("scan", "gitignore"),
+    "skip-dir": ("scan", "skip-dir"),
+    "gnatprove-version": ("prove", "gnatprove-version"),
 }
 
 # Keys with no mirroring flag: global-only settings, and a key whose flag was
 # removed when the environment variable took over.
 KEY_ONLY: Dict[Key, str] = {
     ("init", "scaffold"): "global-only switch for `adacovex init`",
-    ("prove", "gnatprove-version"): "global reachability pin, read from"
-                                   " ADACOVEX_GNATPROVE_VERSION first",
 }
 
 # CLI flags that intentionally have NO configuration key.  Keep this list to
@@ -84,7 +84,6 @@ FLAG_ONLY: Dict[str, str] = {
     "asil": "assessment selection (no key yet)",
     "class": "assessment selection (no key yet)",
     "relaxed": "assessment mode (no key yet)",
-    "skip-dir": "scan scope for one run (no key yet)",
     "require-spark": "assessment gate (no key yet)",
     "require-docstrings": "assessment gate (no key yet)",
     "require-tests": "assessment gate (no key yet)",

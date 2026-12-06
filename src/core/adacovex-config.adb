@@ -4,6 +4,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Adacovex.CPUs;
 with Adacovex.Paths;
+with Adacovex.Prover_Version;
 with Adacovex.Timezones;
 
 package body Adacovex.Config is
@@ -216,6 +217,23 @@ package body Adacovex.Config is
       Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error, "Error: " & Msg);
       Cfg.CLI_Error := True;
    end Set_Error;
+
+   --  Record the prover version choice. An unknown strategy token is
+   --  rejected here, so a typo fails the command line instead of silently
+   --  falling back to the automatic resolution.
+   procedure Set_Prover_Version (Cfg : in out CLI_Config; Value : String) is
+   begin
+      if not Adacovex.Prover_Version.Is_Valid (Value) then
+         Set_Error
+           (Cfg,
+            "unknown gnatprove version or strategy '"
+            & Value
+            & "' (use auto, latest-major, latest-minor, latest-patch, or a"
+            & " version such as 16.1.0)");
+         return;
+      end if;
+      Set_String (Cfg.GNATprove_Version, Cfg.GNATprove_Version_Len, Value);
+   end Set_Prover_Version;
 
    --  Parse a SPARK level name into a Types.SPARK_Level. Accepts the exact
    --  names returned by Types.To_String (case matters) or ignores case for
@@ -586,6 +604,7 @@ package body Adacovex.Config is
      & "serve-workers watch no-watch no-progress no-gitignore tz timezone "
      & "excludes skip-path "
      & "workers svg-path md-path emit-md no-md strict diff base delta spark "
+     & "gnatprove-version "
      & "docstrs tests spark-coverage group metric spark-format "
      & "min-coverage require-coverage gate-metric "
      & "coverage no-coverage diagnostics fail-on";
@@ -2129,6 +2148,18 @@ package body Adacovex.Config is
                         1,
                         1_000_000,
                         "--memlimit");
+                  elsif A = "--gnatprove-version" then
+                     I := I + 1;
+                     if I <= Count then
+                        Set_Prover_Version (Cfg, Args (I));
+                     else
+                        Set_Error
+                          (Cfg,
+                           "--gnatprove-version requires a version or"
+                           & " strategy");
+                     end if;
+                  elsif Has_Prefix (A, "--gnatprove-version=") then
+                     Set_Prover_Version (Cfg, A (A'First + 20 .. A'Last));
                   elsif A = "--force" then
                      --  --force is shared between prove (bypass the result cache)
                      --  and man (override an existing/up-to-date man page).
@@ -2602,6 +2633,7 @@ package body Adacovex.Config is
                      or Cfg.Prove_Timeout >= 0
                      or Cfg.Prove_Steps >= 0
                      or Cfg.Prove_Memlimit >= 0
+                     or Cfg.GNATprove_Version_Len > 0
                      or Cfg.Prove_Force
                      or Cfg.Prove_No_Loop_Unroll
                      or Cfg.Prove_No_Inlining
@@ -2614,7 +2646,7 @@ package body Adacovex.Config is
             Set_Error
               (Cfg,
                "prove options (--jobs, --level, --timeout, --steps, --memlimit, "
-               & "--force, --no-loop-unrolling, --no-inlining, "
+               & "--gnatprove-version, --force, --no-loop-unrolling, --no-inlining, "
                & "--counterexamples, --args, --suppress-warnings, --quiet, "
                & "--coverage, "
                & "--no-coverage, --diagnostics) require the prove subcommand");
@@ -2973,6 +3005,11 @@ package body Adacovex.Config is
                            Set_Int (Result.Steps, Val);
                         elsif In_Prove and then Key = "memlimit" then
                            Set_Int (Result.Memlimit, Val);
+                        elsif In_Prove and then Key = "gnatprove-version" then
+                           Set_Field
+                             (Result.Prover_Version,
+                              Result.Prover_Version_Len,
+                              Val);
                         elsif In_Complexity and then Key = "excludes" then
                            Set_Field
                              (Result.Excludes, Result.Excludes_Len, Val);
@@ -3004,6 +3041,11 @@ package body Adacovex.Config is
                              or else Val = "True"
                              or else Val = "TRUE";
                            Result.Gitignore_Set := True;
+                        elsif In_Scan and then Key = "skip-dir" then
+                           Set_Field
+                             (Result.Scan_Skip_Dirs,
+                              Result.Scan_Skip_Dirs_Len,
+                              Val);
                         end if;
                      end;
                   end if;
@@ -3040,6 +3082,16 @@ package body Adacovex.Config is
       end if;
       if Override.Memlimit >= 0 then
          Result.Memlimit := Override.Memlimit;
+      end if;
+      if Override.Prover_Version_Len > 0 then
+         Result.Prover_Version_Len := Override.Prover_Version_Len;
+         Result.Prover_Version (1 .. Override.Prover_Version_Len) :=
+           Override.Prover_Version (1 .. Override.Prover_Version_Len);
+      end if;
+      if Override.Scan_Skip_Dirs_Len > 0 then
+         Result.Scan_Skip_Dirs_Len := Override.Scan_Skip_Dirs_Len;
+         Result.Scan_Skip_Dirs (1 .. Override.Scan_Skip_Dirs_Len) :=
+           Override.Scan_Skip_Dirs (1 .. Override.Scan_Skip_Dirs_Len);
       end if;
       if Override.Excludes_Len > 0 then
          Result.Excludes_Len := Override.Excludes_Len;
@@ -3089,6 +3141,17 @@ package body Adacovex.Config is
       end if;
       if Settings.Memlimit >= 0 and then Cfg.Prove_Memlimit < 0 then
          Cfg.Prove_Memlimit := Settings.Memlimit;
+      end if;
+      if Settings.Prover_Version_Len > 0 and then Cfg.GNATprove_Version_Len = 0
+      then
+         Cfg.GNATprove_Version (1 .. Settings.Prover_Version_Len) :=
+           Settings.Prover_Version (1 .. Settings.Prover_Version_Len);
+         Cfg.GNATprove_Version_Len := Settings.Prover_Version_Len;
+      end if;
+      if Settings.Scan_Skip_Dirs_Len > 0 and then Cfg.Skip_Dir_Ct = 0 then
+         Cfg.Skip_Dirs (1 .. Settings.Scan_Skip_Dirs_Len) :=
+           Settings.Scan_Skip_Dirs (1 .. Settings.Scan_Skip_Dirs_Len);
+         Cfg.Skip_Dir_Ct := Settings.Scan_Skip_Dirs_Len;
       end if;
       if Settings.Excludes_Len > 0 and then Cfg.Excludes_Len = 0 then
          Cfg.Complexity_Excludes (1 .. Settings.Excludes_Len) :=
@@ -3177,6 +3240,12 @@ package body Adacovex.Config is
          Put_Line (F, "# Prover memory limit in MB.");
          Put_Line (F, "# memlimit = 4096");
          Put_Line (F, "");
+         Put_Line
+           (F,
+            "# How the prover version is chosen: auto, latest-major,"
+            & " latest-minor, latest-patch, or a pinned version.");
+         Put_Line (F, "# gnatprove-version = auto");
+         Put_Line (F, "");
          Put_Line (F, "[complexity]");
          Put_Line
            (F, "# File extensions the complexity/LOC gate skips (no dots).");
@@ -3202,6 +3271,12 @@ package body Adacovex.Config is
             "# Honour the target's root .gitignore in the source walk."
             & " false scans every directory.");
          Put_Line (F, "# gitignore = true");
+         Put_Line (F, "");
+         Put_Line
+           (F,
+            "# Comma-separated directory names the source walk skips, in"
+            & " addition to the built-in defaults.");
+         Put_Line (F, "# skip-dir = demo,deps,examples");
          Close (F);
       exception
          when others =>
@@ -3293,6 +3368,8 @@ package body Adacovex.Config is
         ("  --counterexamples=on|off   breaking input on a failed check (default: on)");
       Ada.Text_IO.Put_Line
         ("  --args=FLAGS            extra raw gnatprove flags");
+      Ada.Text_IO.Put_Line
+        ("  --gnatprove-version=RULE   prover choice: auto, latest-major, latest-minor, latest-patch, or a version");
       Ada.Text_IO.Put_Line
         ("  --quiet, --suppress-warnings[=SETS]   hide notices (--verbose shows all)");
       Head ("Cache and scope:");
@@ -3866,6 +3943,7 @@ package body Adacovex.Config is
         or else T = "timeout"
         or else T = "steps"
         or else T = "memlimit"
+        or else T = "gnatprove-version"
         or else T = "force"
         or else T = "no-loop-unrolling"
         or else T = "no-inlining"
@@ -3910,6 +3988,21 @@ package body Adacovex.Config is
             & "  --memlimit=N"
             & ASCII.LF
             & "      Prover memory limit in MB."
+            & ASCII.LF
+            & ASCII.LF
+            & "  --gnatprove-version=RULE"
+            & ASCII.LF
+            & "      How the prover version is chosen (default: auto)."
+            & ASCII.LF
+            & "      auto defers to the target manifest, then PATH, the"
+            & ASCII.LF
+            & "      cache, and the download.  latest-major, latest-minor,"
+            & ASCII.LF
+            & "      and latest-patch resolve through the Alire index from"
+            & ASCII.LF
+            & "      the manifest version, or 15.1.0 when it declares"
+            & ASCII.LF
+            & "      none.  Any other value is a pinned version."
             & ASCII.LF
             & ASCII.LF
             & "  --force"

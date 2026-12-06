@@ -229,14 +229,22 @@ package Adacovex.Config is
       --  its own --steps=10000 default when --steps is not passed (see
       --  Build_Option_String). Proofs then get a reproducible budget
       --  instead of gnatprove's step-limit false negatives.
-      Prove_Jobs           : Integer := -1;
-      Prove_Level          : Integer := -1;
-      Prove_Timeout        : Integer := -1;
-      Prove_Steps          : Integer := -1;
-      Prove_Memlimit       : Integer := -1;
-      Prove_Force          : Boolean := False;
-      Prove_No_Loop_Unroll : Boolean := False;
-      Prove_No_Inlining    : Boolean := False;
+      Prove_Jobs     : Integer := -1;
+      Prove_Level    : Integer := -1;
+      Prove_Timeout  : Integer := -1;
+      Prove_Steps    : Integer := -1;
+      Prove_Memlimit : Integer := -1;
+
+      --  How the prove subcommand chooses the gnatprove version
+      --  (`--gnatprove-version`): `auto` (the default), `latest-major`,
+      --  `latest-minor`, `latest-patch`, or a pinned version. Empty keeps
+      --  the automatic resolution order. The grammar and the resolution
+      --  live in Adacovex.Prover_Version.
+      GNATprove_Version     : String (1 .. Types.Max_Id_Str);
+      GNATprove_Version_Len : Natural := 0;
+      Prove_Force           : Boolean := False;
+      Prove_No_Loop_Unroll  : Boolean := False;
+      Prove_No_Inlining     : Boolean := False;
 
       --  True when the prove subcommand asks gnatprove for a counterexample
       --  on every failed check (--counterexamples=on, the default).
@@ -388,26 +396,35 @@ package Adacovex.Config is
    --  takes true or false and sets whether the source walk honours the
    --  target's root `.gitignore`.
    type Config_Settings is record
-      Coverage       : Boolean := True;
-      Coverage_Set   : Boolean := False;
-      Scaffold       : Boolean := True;
-      Scaffold_Set   : Boolean := False;
-      Progress       : Boolean := True;
-      Progress_Set   : Boolean := False;
-      Gitignore      : Boolean := True;
-      Gitignore_Set  : Boolean := False;
-      Jobs           : Integer := -1;
-      Level          : Integer := -1;
-      Timeout        : Integer := -1;
-      Steps          : Integer := -1;
-      Memlimit       : Integer := -1;
-      Excludes       : String (1 .. Types.Max_Filename);
-      Excludes_Len   : Natural := 0;
-      Skip_Paths     : String (1 .. Types.Max_Path);
-      Skip_Paths_Len : Natural := 0;
+      Coverage           : Boolean := True;
+      Coverage_Set       : Boolean := False;
+      Scaffold           : Boolean := True;
+      Scaffold_Set       : Boolean := False;
+      Progress           : Boolean := True;
+      Progress_Set       : Boolean := False;
+      Gitignore          : Boolean := True;
+      Gitignore_Set      : Boolean := False;
+      Jobs               : Integer := -1;
+      Level              : Integer := -1;
+      Timeout            : Integer := -1;
+      Steps              : Integer := -1;
+      Memlimit           : Integer := -1;
+      Excludes           : String (1 .. Types.Max_Filename);
+      Excludes_Len       : Natural := 0;
+      Skip_Paths         : String (1 .. Types.Max_Path);
+      Skip_Paths_Len     : Natural := 0;
+      --  Comma-separated directory names the source walk skips
+      --  (`[scan] skip-dir`). The list adds to the built-in defaults and
+      --  wins over a `.gitignore` negation, like `--skip-dir`.
+      Scan_Skip_Dirs     : String (1 .. Types.Max_Filename);
+      Scan_Skip_Dirs_Len : Natural := 0;
+      --  The prover version choice (`[prove] gnatprove-version`): auto,
+      --  a latest strategy, or a pinned version.
+      Prover_Version     : String (1 .. Types.Max_Id_Str);
+      Prover_Version_Len : Natural := 0;
       --  Cache entry lifetime in days (`[cache] expiry-days`). -1 means the
       --  file does not set it; 0 is a valid value (never expire).
-      Expiry_Days    : Integer := -1;
+      Expiry_Days        : Integer := -1;
    end record;
 
    --  Read one `adacovex.toml`. A missing or unreadable file returns the

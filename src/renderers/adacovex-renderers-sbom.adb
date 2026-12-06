@@ -3,6 +3,7 @@ with Ada.Directories;
 with Ada.Environment_Variables;
 with Ada.Text_IO;
 with Adacovex;
+with Adacovex.Prover_Version;
 
 package body Adacovex.Renderers.SBOM is
 
@@ -708,6 +709,14 @@ package body Adacovex.Renderers.SBOM is
         (if Standard_All
          then All_Levels_Property (DAL_Target)
          else Level_Property (Standard, DAL_Target));
+      --  The prover the last prove run resolved, and the rule that chose it.
+      --  The record is written when a strategy, a pin, or a manifest
+      --  declaration deployed a specific release, so this report states the
+      --  version that was used and why it was chosen.
+      PVer         : String (1 .. Adacovex.Prover_Version.Max_Version);
+      PLen         : Natural := 0;
+      PRul         : String (1 .. Adacovex.Prover_Version.Max_Rule);
+      PRLn         : Natural := 0;
    begin
       if Integer (Graph.Length) = 0 then
          return;
@@ -735,8 +744,30 @@ package body Adacovex.Renderers.SBOM is
          "      {""vendor"": ""bladeacer"", ""name"": ""adacovex"", ""version"": ");
       JStr (F, Tool_Version);
       Raw (F, "}");
+      Adacovex.Prover_Version.Read_State (PVer, PLen, PRul, PRLn);
+      if PLen > 0 then
+         Raw (F, ",");
+         NL (F);
+         Raw
+           (F,
+            "      {""vendor"": ""AdaCore"", ""name"": ""gnatprove"", ""version"": ");
+         JStr (F, PVer (1 .. PLen));
+         Raw (F, "}");
+      end if;
       NL (F);
       Raw (F, "    ],");
+      if PLen > 0 and then PRLn > 0 then
+         --  The rule that chose the version, so a reader can tell a pinned
+         --  report from one that followed a latest strategy.
+         NL (F);
+         Raw (F, "    ""properties"": [");
+         NL (F);
+         Raw (F, "      {""name"": ""adacovex:prover-rule"", ""value"": ");
+         JStr (F, PRul (1 .. PRLn));
+         Raw (F, "}");
+         NL (F);
+         Raw (F, "    ],");
+      end if;
       NL (F);
       Raw (F, "    ""component"": ");
       Write_CDX_Component
@@ -941,7 +972,21 @@ package body Adacovex.Renderers.SBOM is
       NL (F);
       Raw (F, "    ""creators"": [""Tool: adacovex-");
       Raw (F, Adacovex.Version);
-      Raw (F, """]");
+      Raw (F, """");
+      declare
+         PVer : String (1 .. Adacovex.Prover_Version.Max_Version);
+         PLen : Natural := 0;
+         PRul : String (1 .. Adacovex.Prover_Version.Max_Rule);
+         PRLn : Natural := 0;
+      begin
+         Adacovex.Prover_Version.Read_State (PVer, PLen, PRul, PRLn);
+         if PLen > 0 then
+            Raw (F, ", ""Tool: gnatprove-");
+            Raw (F, PVer (1 .. PLen));
+            Raw (F, """");
+         end if;
+      end;
+      Raw (F, "]");
       NL (F);
       Raw (F, "  },");
 

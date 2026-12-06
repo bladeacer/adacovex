@@ -93,6 +93,7 @@ glossary means the sentence is not yet STE100-clean.
 - [Adacovex.Prove_Output](adacovex-prove_output.md)
 - [Adacovex.Prove_Patch](adacovex-prove_patch.md)
 - [Adacovex.Prove_Units](adacovex-prove_units.md)
+- [Adacovex.Prover_Version](adacovex-prover_version.md)
 - [Adacovex.Renderers](adacovex-renderers.md)
 - [Adacovex.Server](adacovex-server.md)
 - [Adacovex.Spark_Coverage](adacovex-spark_coverage.md)

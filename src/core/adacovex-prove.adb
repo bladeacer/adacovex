@@ -20,6 +20,7 @@ with Adacovex.Parsers.GNATprove;
 with Adacovex.VCS;
 with Adacovex.Prove_Patch;
 with Adacovex.Prove_Units;
+with Adacovex.Prover_Version;
 with Adacovex.Opt_Outs;
 with Adacovex.Spark_Coverage;
 
@@ -27,6 +28,7 @@ package body Adacovex.Prove is
 
    use GNAT.OS_Lib;
    use Ada.Strings.Fixed;
+   use type Adacovex.Prover_Version.Strategy;
 
    --  The toolkit cache lives in the platform data directory
    --  (Adacovex.Paths.Data_Root: XDG_DATA_HOME on Linux, ~/Library/
@@ -1069,23 +1071,104 @@ package body Adacovex.Prove is
    --  then take digits and dots up to the first other character. Returns ""
    --  when no version could be extracted.
    function Bare_Version (Con : String) return String is
-      Start : Natural := Con'First;
-      I     : Natural := Con'First;
+      --  Adacovex.Prover_Version owns the grammar: the manifest pin, the
+      --  configured pin, and the strategy baseline all read one rule, so a
+      --  constraint such as `^16.1.0` and `=16.1.0` name the same version.
    begin
-      while Start <= Con'Last and then Con (Start) not in '0' .. '9' loop
-         Start := Start + 1;
-      end loop;
-      if Start > Con'Last then
-         return "";
-      end if;
-      I := Start;
-      while I <= Con'Last
-        and then (Con (I) in '0' .. '9' or else Con (I) = '.')
-      loop
-         I := I + 1;
-      end loop;
-      return Con (Start .. I - 1);
+      return Adacovex.Prover_Version.Bare (Con);
    end Bare_Version;
+
+   --  The configured prover version choice, with an empty value read as the
+   --  automatic resolution order.
+   function Configured_Spec (Value : String) return String is
+      Automatic : constant String := "auto";
+   begin
+      if Value'Length > 0 then
+         return Value;
+      end if;
+      return Automatic;
+   end Configured_Spec;
+
+   --  The version the target manifest declares for gnatprove, or "" when
+   --  it declares none. alire-dev.toml is read first because it extends
+   --  alire.toml with the proof toolchain for local task targets.
+   function Manifest_GNATprove_Version (Target_Dir : String) return String is
+      T : constant String := Strip_Trailing_Slash (Target_Dir);
+      V : constant String := File_GNATprove_Version (T & "/alire-dev.toml");
+   begin
+      if V'Length > 0 then
+         return V;
+      end if;
+      return File_GNATprove_Version (T & "/alire.toml");
+   end Manifest_GNATprove_Version;
+
+   --  Ask the Alire index which release a selector resolves to: `alr show
+   --  gnatprove~16.1.0` answers with a first line shaped
+   --  `gnatprove=16.1.0: Automatic formal verification ...`. The command's
+   --  output is captured in a temporary file so the run banner is never
+   --  mixed with the index's property dump. Success is False when alr is
+   --  missing, the index has no matching release, or the output does not
+   --  name one.
+   procedure Resolve_Index_Version
+     (Selector : String;
+      Version  : out String;
+      VLen     : out Natural;
+      Success  : out Boolean)
+   is
+      Tmp     : constant String :=
+        Adacovex.CPUs.Get_Temp_Directory & "/adacovex-prover.txt";
+      Line    : String (1 .. 1024);
+      Line_Ln : Natural := 0;
+      F       : Ada.Text_IO.File_Type;
+      OK      : Boolean;
+      Code    : Integer;
+   begin
+      VLen := 0;
+      Success := False;
+      Run_Command
+        ((new String'("-c"),
+          new String'
+            ("alr show '" & Selector & "' > '" & Tmp & "' 2>/dev/null")),
+         "/dev/null",
+         OK,
+         Code);
+      if not OK or else Code /= 0 then
+         return;
+      end if;
+      begin
+         Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Tmp);
+         if not Ada.Text_IO.End_Of_File (F) then
+            Ada.Text_IO.Get_Line (F, Line, Line_Ln);
+         end if;
+         Ada.Text_IO.Close (F);
+      exception
+         when others =>
+            if Ada.Text_IO.Is_Open (F) then
+               Ada.Text_IO.Close (F);
+            end if;
+            return;
+      end;
+      begin
+         Ada.Directories.Delete_File (Tmp);
+      exception
+         when others =>
+            null;
+      end;
+      if Line_Ln = 0 then
+         return;
+      end if;
+      declare
+         V : constant String :=
+           Adacovex.Prover_Version.Resolved_Version (Line (1 .. Line_Ln));
+      begin
+         if V'Length = 0 or else V'Length > Version'Length then
+            return;
+         end if;
+         Version (Version'First .. Version'First + V'Length - 1) := V;
+         VLen := V'Length;
+         Success := True;
+      end;
+   end Resolve_Index_Version;
 
    --  Locate a gnatprove crate previously deployed under Root by `alr get`:
    --  a `gnatprove_<version>_<hash>/` directory containing bin/gnatprove.
@@ -1205,15 +1288,15 @@ package body Adacovex.Prove is
    end Deploy_GNATprove;
 
    procedure Resolve_GNATprove
-     (Target_Dir     : String;
-      Pinned_Version : String;
-      Exe_Path       : out String;
-      Exe_Len        : out Natural;
-      Toolkit_Dir    : out String;
-      Dir_Len        : out Natural;
-      Identity       : out String;
-      Ident_Len      : out Natural;
-      Success        : out Boolean)
+     (Target_Dir   : String;
+      Version_Spec : String;
+      Exe_Path     : out String;
+      Exe_Len      : out Natural;
+      Toolkit_Dir  : out String;
+      Dir_Len      : out Natural;
+      Identity     : out String;
+      Ident_Len    : out Natural;
+      Success      : out Boolean)
    is
       Toolkit : constant String := Toolkit_Cache;
       Bin_Dir : constant String := Toolkit & "/bin";
@@ -1233,8 +1316,97 @@ package body Adacovex.Prove is
             Identity (I) := S (S'First + I - 1);
          end loop;
       end Set_Identity;
+      --  The configured value, and the strategy it names. An empty value is
+      --  the automatic resolution order; anything else is an explicit
+      --  choice that overrides the manifest declaration below.
+      Spec  : constant String := Configured_Spec (Version_Spec);
+      Strat : constant Adacovex.Prover_Version.Strategy :=
+        Adacovex.Prover_Version.Kind (Spec);
+      --  A latest strategy measures from the manifest-declared version, or
+      --  from the documented floor when the manifest declares none.
+      Base  : constant String :=
+        Adacovex.Prover_Version.Baseline
+          (Manifest_GNATprove_Version (Target_Dir));
    begin
       Ident_Len := 0;
+
+      --  An explicit strategy or pin: resolve the release, deploy it, state
+      --  the rule in the banner, and record it for the SBOM. It is
+      --  authoritative and never falls back, because a different gnatprove
+      --  can change which VCs are discharged.
+      if Strat /= Adacovex.Prover_Version.Auto then
+         declare
+            Rule     : constant String :=
+              Adacovex.Prover_Version.Rule (Spec, Base);
+            Selector : constant String :=
+              Adacovex.Prover_Version.Alr_Selector (Spec, Base);
+            Resolved : String (1 .. Types.Max_Id_Str);
+            RLen     : Natural := 0;
+            Found    : Boolean := False;
+         begin
+            if Strat = Adacovex.Prover_Version.Pinned then
+               declare
+                  B : constant String := Bare_Version (Spec);
+               begin
+                  if B'Length = 0 then
+                     Ada.Text_IO.Put_Line
+                       (Ada.Text_IO.Standard_Error,
+                        "  ERROR: gnatprove pin '"
+                        & Spec
+                        & "' is not a parseable gnatprove version.");
+                     Success := False;
+                     return;
+                  end if;
+                  Resolved (1 .. B'Length) := B;
+                  RLen := B'Length;
+                  Found := True;
+               end;
+            else
+               Resolve_Index_Version (Selector, Resolved, RLen, Found);
+               if not Found then
+                  Ada.Text_IO.Put_Line
+                    (Ada.Text_IO.Standard_Error,
+                     "  ERROR: could not resolve '"
+                     & Selector
+                     & "' through the Alire index ('"
+                     & Rule
+                     & "').");
+                  Ada.Text_IO.Put_Line
+                    (Ada.Text_IO.Standard_Error,
+                     "  Install Alire, or pin a version with"
+                     & " --gnatprove-version=16.1.0.");
+                  Success := False;
+                  return;
+               end if;
+            end if;
+            Deploy_GNATprove
+              (Resolved (1 .. RLen),
+               Exe_Path,
+               Exe_Len,
+               Toolkit_Dir,
+               Dir_Len,
+               Success);
+            if not Success then
+               Ada.Text_IO.Put_Line
+                 (Ada.Text_IO.Standard_Error,
+                  "  ERROR: gnatprove "
+                  & Resolved (1 .. RLen)
+                  & " could not be deployed via `alr -n get`; refusing to"
+                  & " fall back to a different gnatprove.  Install Alire and"
+                  & " re-run.");
+               return;
+            end if;
+            Set_Identity ("alr:" & Resolved (1 .. RLen));
+            Ada.Text_IO.Put_Line
+              ("  prover:    gnatprove "
+               & Resolved (1 .. RLen)
+               & " ("
+               & Rule
+               & ")");
+            Adacovex.Prover_Version.Write_State (Resolved (1 .. RLen), Rule);
+            return;
+         end;
+      end if;
 
       --  Priority 1: the target declares gnatprove in alire.toml /
       --  alire-dev.toml -- deploy only that binary crate and run it directly.
@@ -1254,6 +1426,9 @@ package body Adacovex.Prove is
                  (Bare, Exe_Path, Exe_Len, Toolkit_Dir, Dir_Len, Success);
                if Success then
                   Set_Identity ("alr:" & Bare);
+                  --  Record the version this run used, so a later SBOM can
+                  --  state it. An automatic choice states the manifest rule.
+                  Adacovex.Prover_Version.Write_State (Bare, "manifest");
                   return;
                end if;
                --  A manifest-declared prover is authoritative: fail the run
@@ -1284,48 +1459,7 @@ package body Adacovex.Prove is
          end;
       end if;
 
-      --  Priority 2: a global gnatprove version pin (the
-      --  ADACOVEX_GNATPROVE_VERSION environment variable or the
-      --  `[prove] gnatprove-version` key in the global config file (see
-      --  Config_File, read by Global_GNATprove_Pin): deploy ONLY that
-      --  gnatprove version and run it
-      --  directly. Authoritative -- a failure to deploy the pinned version is
-      --  a failure to run, because a different gnatprove can change which VCs
-      --  are discharged (results must always come from the pinned prover, and
-      --  reproducibility is the whole point of pinning). The manifest pin
-      --  above always wins; this applies only to projects that do not declare
-      --  gnatprove themselves.
-      if Pinned_Version'Length > 0 then
-         declare
-            Bare : constant String := Bare_Version (Pinned_Version);
-         begin
-            if Bare'Length = 0 then
-               Ada.Text_IO.Put_Line
-                 (Ada.Text_IO.Standard_Error,
-                  "  ERROR: global gnatprove pin '"
-                  & Pinned_Version
-                  & "' is not a parseable gnatprove version.");
-               Success := False;
-               return;
-            end if;
-            Deploy_GNATprove
-              (Bare, Exe_Path, Exe_Len, Toolkit_Dir, Dir_Len, Success);
-            if not Success then
-               Ada.Text_IO.Put_Line
-                 (Ada.Text_IO.Standard_Error,
-                  "  ERROR: global gnatprove pin '"
-                  & Bare
-                  & "' could not be deployed via `alr -n get`; refusing to "
-                  & "fall back to a different gnatprove.  Install Alire and "
-                  & "re-run.");
-               return;
-            end if;
-            Set_Identity ("alr:" & Bare);
-            return;
-         end;
-      end if;
-
-      --  Priority 3: a gnatprove already on $PATH.
+      --  Priority 2: a gnatprove already on $PATH.
       Exe := Locate_Exec_On_Path ("gnatprove");
       if Exe /= null then
          Copy_To (Exe_Path, Exe_Len, Exe.all);
@@ -1336,7 +1470,7 @@ package body Adacovex.Prove is
          return;
       end if;
 
-      --  Priority 4: the local toolkit directory -- the download layout
+      --  Priority 3: the local toolkit directory -- the download layout
       --  (<toolkit>/bin) or a previously alr-get-deployed gnatprove_* crate.
       if Ada.Directories.Exists (Gnatprove_Binary (Bin_Dir)) then
          Copy_To (Exe_Path, Exe_Len, Gnatprove_Binary (Bin_Dir));
@@ -1358,7 +1492,7 @@ package body Adacovex.Prove is
          end if;
       end;
 
-      --  Priority 5: last resort, download the platform toolkit into the
+      --  Priority 4: last resort, download the platform toolkit into the
       --  toolkit cache (see Toolkit_Cache).
       Ada.Text_IO.Put_Line
         ("  gnatprove not found via alire, PATH, or " & Toolkit);
@@ -2100,8 +2234,6 @@ package body Adacovex.Prove is
       GLen    : Natural := 0;
       Ident   : String (1 .. Types.Max_Path);
       ILen    : Natural := 0;
-      Vers    : String (1 .. Types.Max_Id_Str);
-      VLen    : Natural := 0;
       OK      : Boolean;
       Code    : Integer;
       Args    : GNAT.OS_Lib.Argument_List (1 .. 2048);
@@ -2477,17 +2609,9 @@ package body Adacovex.Prove is
          return Put ("gnatprove.sarif");
       end Restore_Proof_Output;
    begin
-      declare
-         Pin : constant String := Global_GNATprove_Pin;
-      begin
-         VLen := Natural'Min (Pin'Length, Vers'Length);
-         for I in 1 .. VLen loop
-            Vers (I) := Pin (Pin'First + I - 1);
-         end loop;
-      end;
       Resolve_GNATprove
         (Target_Dir,
-         Vers (1 .. VLen),
+         Ada.Strings.Unbounded.To_String (Opts.GNATprove_Version),
          Exe,
          Exe_Len,
          TDir,

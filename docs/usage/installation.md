@@ -73,12 +73,19 @@ different gnatprove versions keep both toolchains side by side under
 gnatprove with an unparseable version expression fails loudly rather than
 guessing.
 
-Projects that do *not* declare gnatprove fall back to (in order): a global
-pin (`ADACOVEX_GNATPROVE_VERSION`, or `[prove] gnatprove-version` in
-the global configuration file, deployed through the same `alr -n get` path),
-a gnatprove on `$PATH`, a cached [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit) in `<data>/toolkit/`, and
-finally the platform toolkit download. `adacovex status` reports which
-tier applies without deploying anything. The global pin is documented on
+A version strategy states the choice once, instead of a manifest pin per
+project. `--gnatprove-version` (or the `[prove] gnatprove-version` key, or
+`ADACOVEX_GNATPROVE_VERSION`) accepts `auto`, `latest-major`, `latest-minor`,
+`latest-patch`, or a pinned version. A latest strategy resolves through the
+Alire index from the manifest-declared version, or from `15.1.0` when the
+manifest declares none. An explicit choice overrides the manifest and deploys
+through the same `alr -n get` path.
+
+Projects whose choice is `auto` and that do not declare gnatprove fall back
+to (in order): a gnatprove on `$PATH`, a cached [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit) in
+`<data>/toolkit/`, and finally the platform toolkit download. `adacovex
+status` reports which tier applies without deploying anything. The prover
+version keys are documented on
 [Global configuration and state](configuration.md), and the environment
 variables and state directories on
 [Configuration state and environment](configuration-state.md).
