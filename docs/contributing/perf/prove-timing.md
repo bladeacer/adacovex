@@ -37,14 +37,15 @@ from an older version never fills the gap.
 - **1.61.0-1.62.0** (closed, representative 1.62.0): every figure records
   `/proc/loadavg`, because this shared box moves the cold rows by more than 50
   percent on one binary.
-- **1.63.0-1.79.0** (open, representative 1.79.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
+- **1.63.0-1.80.0** (open, representative 1.80.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
   the concurrent pre-build bundle, and the `just bench` step breakdown opened
   the phase. 1.69.0-1.75.0 fold in: the campaign grew to 1060 [VCs](../../glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) and the
   tooling moved, but the prove path and the measurement did not. 1.76.0 folds
   in with the D16 fix and a quiet-host re-measure, 1.77.0 with a documentation
-  and configuration release, 1.78.0 with the terminal-voice release, and
-  1.79.0 with the scan-scope release. The walk gains one `.gitignore` read, and
-  no release moves the prove path.
+  and configuration release, 1.78.0 with the terminal-voice release, 1.79.0
+  with the scan-scope release, and 1.80.0 with the proof-diagnostics release.
+  The 1.79.0 walk gains one `.gitignore` read, 1.80.0 adds one docs page to the
+  bundled manual, and no release moves the prove path.
 
 ## Pipeline timing by phase
 
@@ -53,7 +54,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 41 ms | 66 ms |
 | 1.57.0-1.60.0 | 1.58.0 | 35.5 ms +/- 1.8 ms | 62.3 ms +/- 0.8 ms |
 | 1.61.0-1.62.0 | 1.62.0 | 41.7 ms | about 72 ms |
-| 1.63.0-1.79.0 | 1.79.0 | 384.4 ms +/- 9.4 ms | 442.8 ms +/- 20.4 ms |
+| 1.63.0-1.80.0 | 1.80.0 | 786.4 ms +/- 43.0 ms | 825.9 ms +/- 12.8 ms |
 
 ## Prove timing by phase
 
@@ -62,7 +63,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 50 ms | 72-82 s / 878 VCs |
 | 1.57.0-1.60.0 | 1.58.0 | 45.8 ms +/- 3.9 ms | 63.8 s / 1047 VCs |
 | 1.61.0-1.62.0 | 1.62.0 | 54.1 ms +/- 3.2 ms | 64.5 s +/- 4.2 s / 1054 VCs |
-| 1.63.0-1.79.0 | 1.79.0 | 721.9 ms +/- 18.6 ms | not measured |
+| 1.63.0-1.80.0 | 1.80.0 | 1.53 s +/- 81.2 ms | not measured |
 
 ## Warm-run syscalls by phase
 
@@ -71,11 +72,28 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | ~7.3k |
 | 1.57.0-1.60.0 | 1.58.0 | 7 508 |
 | 1.61.0-1.62.0 | 1.62.0 | 14 106 |
-| 1.63.0-1.79.0 | 1.79.0 | 20 133 |
+| 1.63.0-1.80.0 | 1.80.0 | 20 550 |
 
 ## Reading the numbers
 
-### 1.79.0 (open phase)
+### 1.80.0 (open phase)
+
+- The column is one session on 2026-12-08 on the release profile and the same
+  12-core i7-1255U, with a 1-minute load of 3.13. Pipeline warm reads 786.4 ms
+  (10 runs), pipeline cold 825.9 ms (5 runs), and prove warm 1.53 s (5 runs).
+  Prove cold was not measured in this session, so its cell reads "not
+  measured" rather than carrying the 1.79.0 gap forward.
+- **The wall is governor-bound, and the stat count is the comparable figure.**
+  The `powersave` governor held the cores at 400-960 MHz for the session, the
+  shape the 1.79.0 notes describe, so the wall reads about twice that column.
+  The warm run makes 20 550 `newfstatat` calls, 2.1 percent above the 20 133 of
+  1.79.0 for a tree with one more docs page and an unchanged source walk. That
+  is far below 2x, so no stat gap opened and no debt row is needed.
+- The release adds the proof-diagnostics page and its gate, which touch the
+  bundled manual and the test suite only. No warm-path shape moves, so the
+  column stays inside the phase and the representative moves to 1.80.0.
+
+### 1.79.0 (the scan-scope column)
 
 - The column is one session on 2026-12-05 on the release profile and the same
   12-core i7-1255U, with a 1-minute load of 3.44. Pipeline warm reads 384.4 ms

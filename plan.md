@@ -1,21 +1,23 @@
 # adacovex release plan: v1.77.0 - v1.85.0
 
-Current version: `1.79.0`. `v1.77.0` and `v1.78.0` are closed and recorded in
-their changelogs. The work ahead runs from **`v1.79.0`** to **`v1.85.0`**:
+Current version: `1.80.0`. `v1.77.0`, `v1.78.0`, and `v1.79.0` are closed and
+recorded in their changelogs. The work ahead runs from **`v1.80.0`** to
+**`v1.85.0`**:
 configuration and scan scope, proof depth, SBOM parity, documentation
 structure, performance, packaging, and the accuracy pass that prepares
 `v2.0.0`.
 
 ## Proof-timing phase note
 
-v1.78.0 and v1.79.0 fold into the **open `v1.63.0 - v1.79.0` phase**,
-represented by `1.79.0`, in `docs/contributing/perf/prove-timing.md`. The
-release-profile session read pipeline warm 384.4 ms +/- 9.4 ms, pipeline cold
-442.8 ms +/- 20.4 ms, prove warm 721.9 ms +/- 18.6 ms, and 20 133 `newfstatat`
-calls at load 3.44. The wall is within 2 percent of 1.78.0's 377.8 ms, and the
-stat count is flat (20 170 to 20 133) for a tree with one more source file and
-one `.gitignore` read per scan, far below 2x. Prove cold reads "not measured"
-until the next quiet session fills it in.
+v1.78.0, v1.79.0, and v1.80.0 fold into the **open `v1.63.0 - v1.80.0`
+phase**, represented by `1.80.0`, in
+`docs/contributing/perf/prove-timing.md`. The release-profile session read
+pipeline warm 786.4 ms +/- 43.0 ms, pipeline cold 825.9 ms +/- 12.8 ms,
+prove warm 1.53 s +/- 81.2 ms, and 20 550 `newfstatat` calls at load 3.13.
+The `powersave` governor held the cores at a low clock, so the wall reads
+about twice the 1.79.0 column (384.4 ms) while the stat count is 2.1 percent
+above 20 133, far below 2x. Prove cold reads "not measured" until the next
+quiet session fills it in.
 
 ## How work is distributed
 
@@ -23,39 +25,33 @@ until the next quiet session fills it in.
 |---------|--------|-------|-------|
 | v1.77.0 | closed | Glossary, diagnostics depth, and developer configuration | [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md) |
 | v1.78.0 | closed | Terminal voice: progress, paths, and diagnostics formats | [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md) |
-| v1.79.0 | current | Configuration and scan scope | R13 |
-| v1.80.0 | planned | Proof diagnostics depth and autofix | R14 |
+| v1.79.0 | closed | Configuration and scan scope | [`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md) |
+| v1.80.0 | current | Proof diagnostics depth and autofix | [`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md) |
 | v1.81.0 | planned | SBOM parity and housekeeping | R15 |
 | v1.82.0 | planned | Documentation structure and attribution | R16 |
 | v1.83.0 | planned | Proof performance and contract quality | R17 |
 | v1.84.0 | planned | Packaging and third-party credit | R18 |
 | v1.85.0 | planned | Release readiness before `v2.0.0` | R19 |
 
-## Status (2026-12-05)
+## Status (2026-12-08)
 
-v1.78.0 is closed: its work is recorded in
-[`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md), and the tree holds
-version `1.79.0` (manifests, generated version spec, release and index
+v1.79.0 and v1.80.0 are closed: their work is recorded in
+[`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md) and
+[`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md), and the tree holds
+version `1.80.0` (manifests, generated version spec, release and index
 manifests, SBOM).
 
-R13.1 is shipped: `--gnatprove-version` (with the project and global
-`[prove] gnatprove-version` keys and `ADACOVEX_GNATPROVE_VERSION`) accepts
-`auto`, `latest-major`, `latest-minor`, `latest-patch`, or a pinned version,
-resolves a latest strategy through the Alire index (`alr show`), deploys the
-release, and states the version and the rule in the run banner and the SBOM.
-R13.2 is shipped: the source walk honours the target's root `.gitignore`,
-`--no-gitignore` turns it off, and `[scan] gitignore` sets the project default.
-R13.3 is shipped: the configuration parity gate now covers the action input
-and the CI input table, and `[scan] skip-dir` closed one D17 key.
-
-R13.1 covers gnatprove only. A target's other Alire dependencies keep the
-constraints its manifest declares, because adacovex never rewrites a manifest.
-Calendar versioning and an LTS channel are recorded on the debt register as
-low priority, with no release assigned, because neither has a definition the
-tool can check.
+R14.1 is shipped: the contract-error fixtures are grouped into twelve
+families, each with a README, and `tools/gen-contract-fixtures.py` writes every
+case tree from `contract-errors/fixtures.toml`, gated by `--check`. R14.2 is
+shipped: `prove --fix` reports the fixable files, `--fix=PATH` edits one and
+re-proves it, and a surviving warning rolls back unless `--keep-fix` is given;
+the planner is `Adacovex.Prove_Fix`. R14.3 is shipped: the counterexamples page
+states every switch and its cache effect, shows one block per contract kind,
+and is enforced by `just diagnostics-coverage-check`.
 
 The debt register keeps its open row (D17, configuration keys the flags have
-yet to gain) and now names the remaining surface. The 1.79.0 session is folded
+yet to gain) and names the remaining surface. The 1.80.0 session is folded
 into the open proof-timing phase, and `docs/stats/` carries its complete
 measured set.
 

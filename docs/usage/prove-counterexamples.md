@@ -3,7 +3,8 @@
 <!-- no-covex-docs-loc: one worked block per contract kind, the line cap does not apply -->
 
 `adacovex prove` asks the prover for a breaking input on every failed check.
-The [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block) prints that input beside its fix hint.
+That input is the counterexample.
+The [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block) prints the input beside its fix hint.
 This page states how to enable or disable the search, and it shows the block for each contract kind.
 
 ## Enabling the search
@@ -24,7 +25,8 @@ Every form reaches the same gnatprove switch.
 ## What the switch costs
 
 The search costs proof time on a failed check.
-The prover looks for one input that breaks the check, and it prints that input when it finds one.
+The prover looks for one input that breaks the check.
+It prints that input when it finds one.
 A run that only needs the verdict can turn the search off and save that time.
 
 The switch is part of the [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) option string.
@@ -36,7 +38,8 @@ A later run reuses the entry that matches its own switch, and `--force` bypasses
 
 The counterexample line names the input that breaks the check, for example `when I = 1 and T = (2 => 2)`.
 A check with no single breaking input says `none` and names the reason.
-A flow finding has no input to name, and a check the provers gave up on says that they gave up before searching.
+A flow finding has no input to name.
+A check the provers gave up on says so, and names the reason.
 
 A finding that carries a counterexample is never a budget finding.
 A `(provers gave up)` marker on such a finding covers a sibling sub-check that needs a larger `--steps`.

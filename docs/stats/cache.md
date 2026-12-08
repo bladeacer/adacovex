@@ -3,11 +3,11 @@
 The result cache is content-addressed per file, so a second run on an unchanged tree is a hit for every scanned file. The readings below come from one warm-up run and one captured run, so they describe the steady state and not a cold start.
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.79.0` on 2026-12-05.
+Measured on adacovex `1.80.0` on 2026-12-08.
 
 | Reading | Count |
 |---------|-------|
-| cache hits | 52 |
+| cache hits | 54 |
 | cache misses | 0 |
 | evicted entries | 0 |
 | hit rate | 100.0% |
