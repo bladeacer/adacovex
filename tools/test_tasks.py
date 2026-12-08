@@ -331,6 +331,17 @@ class DiagnosticCoverageTests(unittest.TestCase):
                          "the matrix and the worked-example page list"
                          " different cases")
 
+    def test_every_counterexample_kind_has_a_block(self) -> None:
+        kinds = diagnostic_coverage.counterexample_kinds()
+        self.assertTrue(kinds, "no matrix kind can print a counterexample")
+        sections = diagnostic_coverage.counterexample_sections()
+        self.assertEqual(list(sections), kinds,
+                         "the counterexample page and the matrix list"
+                         " different kinds")
+        for kind, block in sections.items():
+            self.assertIn("counterexample:", block,
+                          f"counterexample block {kind!r} prints no input")
+
 class ConfigParityTests(unittest.TestCase):
     """The configuration keys, the CLI flags, and the docs agree."""
 

@@ -14,7 +14,10 @@ This gate fails when the three sources drift:
 * a row marked Supported names a fixture that does not exist;
 * a row names a fixture but is not marked Supported;
 * a matrix case has no worked example on the usage page, or the page names a
-  case the matrix does not.
+  case the matrix does not;
+* a check kind that can print a counterexample has no block on
+  `docs/usage/prove-counterexamples.md`, a block names no matrix kind, or a
+  block prints no counterexample line.
 
 
 Usage: python3 tools/check-diagnostic-coverage.py
@@ -32,11 +35,18 @@ MATRIX: Path = ROOT / "docs" / "contributing" / "proving-diagnostics.md"
 PROVE_OUTPUT: Path = ROOT / "src" / "core" / "adacovex-prove_output.adb"
 CONTRACT_DIR: Path = ROOT / "src" / "tests" / "projects" / "contract-errors"
 EXAMPLES: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
+COUNTEREXAMPLE_PAGE: Path = (ROOT / "docs" / "usage" /
+                             "prove-counterexamples.md")
 
 BEGIN_MARKER: str = "<!-- diagnostic-matrix:begin -->"
 END_MARKER: str = "<!-- diagnostic-matrix:end -->"
 EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
 EXAMPLES_END: str = "<!-- diagnostics-examples:end -->"
+COUNTEREXAMPLE_BEGIN: str = "<!-- counterexample-examples:begin -->"
+COUNTEREXAMPLE_END: str = "<!-- counterexample-examples:end -->"
+#  The matrix counterexample shapes that print a breaking input or the
+#  reason the provers found none.
+COUNTEREXAMPLE_SHAPES: Set[str] = {"yes", "budget"}
 
 Row = Dict[str, str]
 
@@ -93,6 +103,41 @@ def example_cases() -> Set[str]:
     return set(re.findall(r"^### `([^`]+)`", block, re.MULTILINE))
 
 
+def counterexample_kinds() -> List[str]:
+    """The distinct check kinds whose matrix row shows a counterexample."""
+    kinds: List[str] = []
+    for row in matrix_rows():
+        if row["counterexample"] in COUNTEREXAMPLE_SHAPES:
+            if row["kind"] not in kinds:
+                kinds.append(row["kind"])
+    return kinds
+
+
+def counterexample_sections() -> Dict[str, str]:
+    """The generated counterexample blocks, keyed by their contract kind."""
+    if not COUNTEREXAMPLE_PAGE.is_file():
+        return {}
+    text = COUNTEREXAMPLE_PAGE.read_text(encoding="utf-8")
+    if COUNTEREXAMPLE_BEGIN not in text or COUNTEREXAMPLE_END not in text:
+        return {}
+    block = text[text.index(COUNTEREXAMPLE_BEGIN):
+                 text.index(COUNTEREXAMPLE_END)]
+    sections: Dict[str, str] = {}
+    current: str = ""
+    buffer: List[str] = []
+    for line in block.splitlines():
+        if line.startswith("### "):
+            if current:
+                sections[current] = "\n".join(buffer)
+            current = line[len("### "):].strip()
+            buffer = [line]
+        elif current:
+            buffer.append(line)
+    if current:
+        sections[current] = "\n".join(buffer)
+    return sections
+
+
 def main() -> int:
     rows = matrix_rows()
     cases = {row["case"] for row in rows}
@@ -138,6 +183,26 @@ def main() -> int:
         problems.append(
             f"worked example {name!r} has no matrix row")
 
+    kinds = counterexample_kinds()
+    counterexamples = counterexample_sections()
+    for kind in kinds:
+        if kind not in counterexamples:
+            problems.append(
+                f"contract kind {kind!r} has no counterexample block on"
+                f" {COUNTEREXAMPLE_PAGE.relative_to(ROOT)}")
+    for kind in sorted(set(counterexamples) - set(kinds)):
+        problems.append(
+            f"counterexample block {kind!r} names no matrix kind")
+    for kind, block in counterexamples.items():
+        if "counterexample:" not in block:
+            problems.append(
+                f"counterexample block {kind!r} prints no counterexample"
+                " line")
+    if list(counterexamples) != [k for k in kinds if k in counterexamples]:
+        problems.append(
+            f"the counterexample blocks on"
+            f" {COUNTEREXAMPLE_PAGE.relative_to(ROOT)} are out of matrix order")
+
     if problems:
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
@@ -146,6 +211,7 @@ def main() -> int:
         return 1
     print(f"Diagnostic coverage: {len(rows)} matrix row(s), "
           f"{len(fixtures)} fixture(s), {len(examples)} worked example(s), "
+          f"{len(counterexamples)} counterexample block(s), "
           f"{len(keywords)} hint keyword(s).")
     return 0
 
