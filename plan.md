@@ -249,10 +249,10 @@ the warning disappears, and a second run is clean.
 **Goal:** Every way to enable a counterexample is documented with its output.
 
 **Work:**
-- [ ] Document `--counterexamples=on|off`, its cache-identity effect, and one
+- [x] Document `--counterexamples=on|off`, its cache-identity effect, and one
   worked block per supported contract kind.
-- [ ] Add the page to the diagnostics coverage gate, so a removed example fails CI.
-- [ ] Audit the contextual help and the man page for the flag: one description,
+- [x] Add the page to the diagnostics coverage gate, so a removed example fails CI.
+- [x] Audit the contextual help and the man page for the flag: one description,
   one default, one related flag.
 
 **Tests:** `diagnostics-coverage-check` and `docs-coverage-check`.

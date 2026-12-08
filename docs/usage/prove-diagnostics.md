@@ -428,6 +428,8 @@ The broken variant proves, but it prints a proof warning. The fixed variant, `pr
 
 ## See also
 
+- [Counterexamples](prove-counterexamples.md) -- how the breaking-input search
+  works, and one block per contract kind
 - [Reading a prove failure](../contributing/proving-diagnostics.md) -- the
   output modes, the matrix of check kinds, and the fix for each one
 - [CLI reference -- the `prove` subcommand](cli-reference-flags.md#the-prove-subcommand)

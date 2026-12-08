@@ -1138,6 +1138,7 @@ docs/
 |   |-- installation.md -- Installing adacovex
 |   |-- performance.md -- Performance and benchmarks
 |   |-- platforms.md -- Platforms and the `status` subcommand
+|   |-- prove-counterexamples.md -- Counterexamples
 |   |-- prove-diagnostics.md -- Diagnostics block examples
 |   |-- sbom-resolution.md -- SBOM dependency resolution
 |   |-- sbom-syft.md -- SBOM comparison with syft

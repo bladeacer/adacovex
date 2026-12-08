@@ -210,6 +210,9 @@ a later language version is out of scope for now.
 provers gave up, so there is no input and the hint raises the proof budget
 instead. `n/a` means the finding has no single violating input, as with flow
 analysis, and `none` means the run stopped before any check was analysed.
+Every `yes` and `budget` kind also has a block on
+[Counterexamples](../usage/prove-counterexamples.md), so the page states what
+the switch prints for that kind.
 
 <!-- diagnostic-matrix:begin -->
 | Case | Check or kind | Hint keywords | Counterexample | Status | Fixture |
@@ -279,7 +282,9 @@ they drift:
    `case.toml` and READMEs;
 4. change the row above, including its keyword and counterexample shape;
 5. regenerate the worked examples on
-   [Diagnostics block examples](../usage/prove-diagnostics.md) with
+   [Diagnostics block examples](../usage/prove-diagnostics.md) and the
+   counterexample block on
+   [Counterexamples](../usage/prove-counterexamples.md) with
    `prove_diagnostics.py --write-examples`.
 
 A check kind absent from this matrix is a fallback by definition, so a new
