@@ -36,7 +36,9 @@ diagnostics block appears.  A finding is not an error.
 
 Each case is also compared with its worked example on
 `docs/usage/prove-diagnostics.md`, so the page a reader sees is the output the
-fixtures produce.  `--write-examples` rewrites that section from a real run.
+fixtures produce.  The same run renders one counterexample block per contract
+kind on `docs/usage/prove-counterexamples.md`.  `--write-examples` rewrites
+both sections from a real run.
 
   python3 src/tests/e2e/prove/prove_diagnostics.py
   python3 src/tests/e2e/prove/prove_diagnostics.py --keep
@@ -44,7 +46,8 @@ fixtures produce.  `--write-examples` rewrites that section from a real run.
   python3 src/tests/e2e/prove/prove_diagnostics.py --case=index --debug
       # one case, full output
   python3 src/tests/e2e/prove/prove_diagnostics.py --write-examples
-      # rewrite the worked examples in docs/usage/prove-diagnostics.md
+      # rewrite the examples on docs/usage/prove-diagnostics.md and
+      # docs/usage/prove-counterexamples.md
 
 The fixture pins gnatprove in its own `alire.toml` (the same version
 `alire-dev.toml` pins), so a host that ran `just prove` already holds the
@@ -96,6 +99,30 @@ FIXABLE_KINDS: Tuple[str, ...] = ("statement has no effect",
 EXAMPLES_PAGE: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
 EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
 EXAMPLES_END: str = "<!-- diagnostics-examples:end -->"
+
+#  The counterexample page prints one block per contract kind, from the case
+#  that is the representative of that kind in the diagnostics matrix.
+COUNTEREXAMPLE_PAGE: Path = ROOT / "docs" / "usage" / "prove-counterexamples.md"
+CE_BEGIN: str = "<!-- counterexample-examples:begin -->"
+CE_END: str = "<!-- counterexample-examples:end -->"
+COUNTEREXAMPLE_KINDS: Tuple[Tuple[str, str], ...] = (
+    ("array index check", "index"),
+    ("overflow check", "overflow"),
+    ("divide by zero", "division"),
+    ("range check", "range"),
+    ("discriminant check", "discriminant"),
+    ("precondition", "precondition"),
+    ("postcondition", "postcondition"),
+    ("assertion", "assertion"),
+    ("loop invariant", "invariant_entry"),
+    ("loop variant", "termination"),
+    ("pointer dereference check", "access"),
+    ("range check (subtype conversion)", "subtype_conversion"),
+    ("predicate check", "predicate"),
+    ("postcondition (lemma)", "ghost_lemma"),
+    ("range check (modular narrowing)", "modular"),
+    ("float overflow check", "floating_point"),
+)
 
 #  The documented order keeps the index case first (the output-mode checks
 #  prove it) and the typo cases last.
@@ -458,6 +485,97 @@ def write_examples(sections: Dict[str, str]) -> None:
         EXAMPLES_PAGE.write_text(updated, encoding="utf-8")
 
 
+def render_counterexample(kind: str, case: Case, text: str) -> str:
+    """Render one contract kind's counterexample block.
+
+    @param kind  The contract kind heading the block sits under.
+    @param case  The case whose broken run prints the block.
+    @param text  Combined output of that run.
+    @return The Markdown section for the kind, heading included.
+    """
+    lines: List[str] = [f"### {kind}", ""]
+    lines.append(f"The `{case.name}` fixture fails this check.")
+    lines.append("")
+    lines.extend(["```", diagnostics_block(text), "```"])
+    return "\n".join(lines) + "\n"
+
+
+def counterexample_sections() -> Dict[str, str]:
+    """Read every generated counterexample section, keyed by its heading.
+
+    @return Contract kind to rendered section, in page order.
+    """
+    if not COUNTEREXAMPLE_PAGE.is_file():
+        return {}
+    text: str = COUNTEREXAMPLE_PAGE.read_text(encoding="utf-8")
+    begin: int = text.find(CE_BEGIN)
+    end: int = text.find(CE_END)
+    if begin < 0 or end < begin:
+        return {}
+    body: str = text[begin + len(CE_BEGIN):end]
+    sections: Dict[str, str] = {}
+    current: str = ""
+    buffer: List[str] = []
+    for line in body.splitlines():
+        if line.startswith("### "):
+            if current:
+                sections[current] = "\n".join(buffer).strip("\n")
+            current = line[len("### "):].strip()
+            buffer = [line]
+        elif current:
+            buffer.append(line)
+    if current:
+        sections[current] = "\n".join(buffer).strip("\n")
+    return sections
+
+
+def write_counterexamples(texts: Dict[str, str]) -> None:
+    """Rewrite the generated counterexample section of the page.
+
+    @param texts  Combined output of every broken run, keyed by case name.
+    """
+    text: str = COUNTEREXAMPLE_PAGE.read_text(encoding="utf-8")
+    begin: int = text.find(CE_BEGIN)
+    end: int = text.find(CE_END)
+    if begin < 0 or end < begin:
+        raise SystemExit(f"error: {COUNTEREXAMPLE_PAGE} is missing the"
+                         " counterexample markers")
+    by_name: Dict[str, Case] = {case.name: case for case in CASES}
+    body: List[str] = [""]
+    for kind, name in COUNTEREXAMPLE_KINDS:
+        body.append(render_counterexample(kind, by_name[name], texts[name]))
+    replacement: str = "\n".join(body) + "\n"
+    updated: str = (text[:begin + len(CE_BEGIN)] + replacement
+                    + text[end:])
+    if updated != text:
+        COUNTEREXAMPLE_PAGE.write_text(updated, encoding="utf-8")
+
+
+def check_counterexample_examples(r: Results,
+                                  texts: Dict[str, str]) -> None:
+    """Check the counterexample page against the broken runs.
+
+    @param r  Check recorder.
+    @param texts  Combined output of every broken run, keyed by case name.
+    """
+    by_name: Dict[str, Case] = {case.name: case for case in CASES}
+    sections: Dict[str, str] = counterexample_sections()
+    r.check(list(sections) == [kind for kind, _ in COUNTEREXAMPLE_KINDS],
+            "counterexamples: the page lists every contract kind once,"
+            " in order")
+    for kind, name in COUNTEREXAMPLE_KINDS:
+        if kind not in sections:
+            r.check(False,
+                    f"counterexamples: {kind}: the block appears on"
+                    f" {COUNTEREXAMPLE_PAGE.name}")
+            continue
+        expected: str = render_counterexample(kind, by_name[name],
+                                              texts[name]).strip("\n")
+        r.check(sections[kind] == expected,
+                f"counterexamples: {kind}: the block matches the fixture"
+                " output")
+
+
 def _dump(case: Case, variant: str, text: str) -> None:
     """Print one run's full output (--debug)."""
     print("")
@@ -590,7 +708,7 @@ def check_modes(r: Results, root: Path, debug: bool) -> None:
 
 
 def check_case(r: Results, root: Path, case: Case, debug: bool,
-               sections: Dict[str, str]) -> None:
+               sections: Dict[str, str]) -> str:
     """Check one case's broken and fixed variants.
 
     A finding case must render a block that names the check kind and a source
@@ -603,10 +721,12 @@ def check_case(r: Results, root: Path, case: Case, debug: bool,
     @param case  Case to check.
     @param debug  True to dump each full run output.
     @param sections  Worked examples read from the page.
+    @return The combined output of the broken run.
     """
     broken: Path = stage_project(root, case, fixed=False)
     proc = run_prove(broken)
     text: str = proc.stdout + proc.stderr
+    broken_text: str = text
     block: str = diagnostics_block(text)
     if debug:
         _dump(case, "broken", text)
@@ -689,6 +809,8 @@ def check_case(r: Results, root: Path, case: Case, debug: bool,
     if case.kind in FIXABLE_KINDS:
         check_fix(r, root, case, debug)
 
+    return broken_text
+
 
 def check_fix(r: Results, root: Path, case: Case, debug: bool) -> None:
     """Check the --fix pass on one proof warning.
@@ -750,6 +872,7 @@ def write_examples_from_runs(root: Path, debug: bool) -> int:
     """
     print("=== adacovex prove diagnostics: worked examples ===")
     sections: Dict[str, str] = {}
+    texts: Dict[str, str] = {}
     for case in CASES:
         project: Path = stage_project(root, case, fixed=False)
         proc = run_prove(project)
@@ -762,9 +885,12 @@ def write_examples_from_runs(root: Path, debug: bool) -> int:
                   file=sys.stderr)
             return 1
         sections[case.name] = section
+        texts[case.name] = text
         print(f"  {case.name}: rendered")
     write_examples(sections)
+    write_counterexamples(texts)
     print(f"worked examples written to {EXAMPLES_PAGE}")
+    print(f"counterexamples written to {COUNTEREXAMPLE_PAGE}")
     return 0
 
 
@@ -830,9 +956,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             check_modes(r, root, args.debug)
         if not args.modes_only:
             sections: Dict[str, str] = load_examples()
+            texts: Dict[str, str] = {}
             for case in selected:
                 print("")
-                check_case(r, root, case, args.debug, sections)
+                texts[case.name] = check_case(r, root, case, args.debug,
+                                              sections)
+            if selected == CASES:
+                check_counterexample_examples(r, texts)
     finally:
         if cleanup is not None:
             cleanup.cleanup()
