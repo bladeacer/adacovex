@@ -3989,6 +3989,7 @@ package body Adacovex.Config is
         or else T = "quiet"
         or else T = "args"
         or else T = "diagnostics"
+        or else T = "counterexamples"
       then
          Print_Section
            ("adacovex prove",
@@ -4064,7 +4065,11 @@ package body Adacovex.Config is
             & ASCII.LF
             & "      Ask the prover for a breaking input on every failed"
             & ASCII.LF
-            & "      check (default: on)."
+            & "      check (default: on).  off skips the search; the switch"
+            & ASCII.LF
+            & "      is part of the proof result-cache identity, and the"
+            & ASCII.LF
+            & "      input shows in the --diagnostics block."
             & ASCII.LF
             & ASCII.LF
             & "  --args=FLAGS"

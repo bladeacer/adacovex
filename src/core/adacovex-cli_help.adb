@@ -211,7 +211,8 @@ package body Adacovex.Cli_Help is
       elsif Flag = "counterexamples" then
          return
            "Ask the prover for a breaking input on every failed"
-           & " check (on by default; off skips the search).";
+           & " check (default: on; off skips the search).  Related flag of"
+           & " --diagnostics.";
       elsif Flag = "suppress-warnings" then
          return
            "Suppress GNATprove benign info messages (--suppress-warnings[=SETS]).";
