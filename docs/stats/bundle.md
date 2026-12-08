@@ -7,11 +7,11 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 
 | Reading | Value |
 |---------|-------|
-| spec size | 2.8 MiB (2927139 bytes) |
+| spec size | 2.8 MiB (2927700 bytes) |
 | bundled assets | 309 |
-| source fingerprint | `5cace189afc8fe6a54e627f17b51831e173839f19d6fd51b36f35fe2a776fe8e` |
-| docs cold tree | 172.9 ms |
-| docs fresh | 26.2 s |
+| source fingerprint | `7c947cf8ca04291b58ee2ebe934f75c5f7fe678972ddaedeb09d6917e5bc7f47` |
+| docs cold tree | 80.5 ms |
+| docs fresh | 14.4 s |
 <!-- perf-report:end -->
 
 The rebuild decision tree and the encoder rules are on [The bundled offline manual](../usage/dashboard-docs.md). The build-phase timings that run beside it are on [Timings](timings.md).

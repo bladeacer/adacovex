@@ -54,7 +54,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 41 ms | 66 ms |
 | 1.57.0-1.60.0 | 1.58.0 | 35.5 ms +/- 1.8 ms | 62.3 ms +/- 0.8 ms |
 | 1.61.0-1.62.0 | 1.62.0 | 41.7 ms | about 72 ms |
-| 1.63.0-1.80.0 | 1.80.0 | 786.4 ms +/- 43.0 ms | 825.9 ms +/- 12.8 ms |
+| 1.63.0-1.80.0 | 1.80.0 | 417.8 ms +/- 50.6 ms | 417.0 ms +/- 14.8 ms |
 
 ## Prove timing by phase
 
@@ -63,7 +63,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 50 ms | 72-82 s / 878 VCs |
 | 1.57.0-1.60.0 | 1.58.0 | 45.8 ms +/- 3.9 ms | 63.8 s / 1047 VCs |
 | 1.61.0-1.62.0 | 1.62.0 | 54.1 ms +/- 3.2 ms | 64.5 s +/- 4.2 s / 1054 VCs |
-| 1.63.0-1.80.0 | 1.80.0 | 1.53 s +/- 81.2 ms | not measured |
+| 1.63.0-1.80.0 | 1.80.0 | 718.5 ms +/- 11.2 ms | not measured |
 
 ## Warm-run syscalls by phase
 
@@ -72,23 +72,27 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | ~7.3k |
 | 1.57.0-1.60.0 | 1.58.0 | 7 508 |
 | 1.61.0-1.62.0 | 1.62.0 | 14 106 |
-| 1.63.0-1.80.0 | 1.80.0 | 20 550 |
+| 1.63.0-1.80.0 | 1.80.0 | 20 562 |
 
 ## Reading the numbers
 
 ### 1.80.0 (open phase)
 
 - The column is one session on 2026-12-08 on the release profile and the same
-  12-core i7-1255U, with a 1-minute load of 3.13. Pipeline warm reads 786.4 ms
-  (10 runs), pipeline cold 825.9 ms (5 runs), and prove warm 1.53 s (5 runs).
-  Prove cold was not measured in this session, so its cell reads "not
-  measured" rather than carrying the 1.79.0 gap forward.
-- **The wall is governor-bound, and the stat count is the comparable figure.**
-  The `powersave` governor held the cores at 400-960 MHz for the session, the
-  shape the 1.79.0 notes describe, so the wall reads about twice that column.
-  The warm run makes 20 550 `newfstatat` calls, 2.1 percent above the 20 133 of
-  1.79.0 for a tree with one more docs page and an unchanged source walk. That
-  is far below 2x, so no stat gap opened and no debt row is needed.
+  12-core i7-1255U. The measurement started at a 1-minute load of 0.77, and
+  its own release build raised the recorded reading to 1.90. Pipeline warm
+  reads 417.8 ms (10 runs), pipeline cold 417.0 ms (5 runs), and prove warm
+  718.5 ms (5 runs). Prove cold was not measured in this session, so its cell
+  reads "not measured" rather than carrying the 1.79.0 gap forward.
+- **A loaded sample was set aside.** The release dry run measured the same
+  binary at load 2.94 and read 418.6 ms pipeline warm, so the two sessions
+  agree within 1 percent. The earlier 786.4 ms sample at load 3.13 was the
+  `powersave` governor holding the cores at 400-960 MHz, the shape the 1.79.0
+  notes describe, and it is not the column.
+- **The stat count is flat.** The warm run makes 20 562 `newfstatat` calls,
+  2.1 percent above the 20 133 of 1.79.0 for a tree with one more docs page and
+  an unchanged source walk. That is far below 2x, so no stat gap opened and no
+  debt row is needed.
 - The release adds the proof-diagnostics page and its gate, which touch the
   bundled manual and the test suite only. No warm-path shape moves, so the
   column stays inside the phase and the representative moves to 1.80.0.

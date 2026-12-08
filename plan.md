@@ -12,12 +12,12 @@ structure, performance, packaging, and the accuracy pass that prepares
 v1.78.0, v1.79.0, and v1.80.0 fold into the **open `v1.63.0 - v1.80.0`
 phase**, represented by `1.80.0`, in
 `docs/contributing/perf/prove-timing.md`. The release-profile session read
-pipeline warm 786.4 ms +/- 43.0 ms, pipeline cold 825.9 ms +/- 12.8 ms,
-prove warm 1.53 s +/- 81.2 ms, and 20 550 `newfstatat` calls at load 3.13.
-The `powersave` governor held the cores at a low clock, so the wall reads
-about twice the 1.79.0 column (384.4 ms) while the stat count is 2.1 percent
-above 20 133, far below 2x. Prove cold reads "not measured" until the next
-quiet session fills it in.
+pipeline warm 417.8 ms +/- 50.6 ms, pipeline cold 417.0 ms +/- 14.8 ms,
+prove warm 718.5 ms +/- 11.2 ms, and 20 562 `newfstatat` calls. The session
+started at load 0.77, and its own build raised the recorded reading to 1.90;
+the release dry run read the same shape (418.6 ms at load 2.94), so the two
+agree within 1 percent. The stat count is 2.1 percent above 20 133, far below
+2x. Prove cold reads "not measured" until the next quiet session fills it in.
 
 ## How work is distributed
 

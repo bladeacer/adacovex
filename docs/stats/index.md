@@ -11,12 +11,12 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 786.4 ms | [Timings](timings.md) |
-| Pipeline cold | 825.9 ms | [Timings](timings.md) |
-| Prove warm | 1.53 s | [Timings](timings.md) |
-| Build warm (no-op) | 1.21 s | [Timings](timings.md) |
+| Pipeline warm | 417.8 ms | [Timings](timings.md) |
+| Pipeline cold | 417.0 ms | [Timings](timings.md) |
+| Prove warm | 718.5 ms | [Timings](timings.md) |
+| Build warm (no-op) | 688.5 ms | [Timings](timings.md) |
 | Binary size | 11.2 MiB (11753328 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.8 MiB (2927139 bytes) | [Docs bundle](bundle.md) |
+| Bundled manual spec | 2.8 MiB (2927700 bytes) | [Docs bundle](bundle.md) |
 | Cache hits (warm run) | 54 | [Cache](cache.md) |
 | Native tests | 2711 passed | [Tests](tests.md) |
 
@@ -34,7 +34,7 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 | Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `3.13` |
+| Load average (1 min) | `1.90` |
 <!-- perf-report:end -->
 
 ## What the numbers mean

@@ -75,11 +75,15 @@ The gate reads 1237 VCs under gnatprove 16.1.0 with 0 unproved and 0
 justified, 39 more than the 1198 the 1.79.0 session recorded, all from the new
 unit. The SPARK level stays Gold, and `just run-self` keeps the DAL-C tier.
 
-The release-profile session read 20 550 `newfstatat` calls at load 3.13,
-2.1 percent above the 20 133 recorded for 1.79.0 and far below 2x. Pipeline
-warm read 786.4 ms while the `powersave` governor held the cores at a low
-clock, so the stat count is the comparable figure. No change widened the stat
-gap, and the 1.80.0 column supplies the complete measured set.
+The quiet release-profile session read 20 562 `newfstatat` calls, 2.1 percent
+above the 20 133 recorded for 1.79.0 and far below 2x. It started at load
+0.77, and its own build raised the recorded reading to 1.90. Pipeline warm
+read 417.8 ms, within 9 percent of the 1.79.0 column, and the release dry run
+read 418.6 ms at load 2.94.
+
+The earlier 786.4 ms sample at load 3.13 was the `powersave` governor, not the
+code. No change widened the stat gap, and the 1.80.0 column supplies the
+complete measured set.
 
 ## Traceability
 

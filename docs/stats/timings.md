@@ -7,12 +7,12 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 
 | Scenario | Mean | Std. dev. | Runs | Command |
 |----------|------|-----------|------|---------|
-| pipeline cold | 825.9 ms | 12.8 ms | 5 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-q9woowzk` |
-| pipeline warm | 786.4 ms | 43.0 ms | 10 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-q9woowzk` |
-| prove warm | 1.53 s | 81.2 ms | 5 | `./bin/adacovex prove --cache-dir=/tmp/adacovex-perf-report-prove-kumg2m7v` |
-| build warm | 1.21 s | 77.0 ms | 3 | `/usr/bin/python3 tools/build.py --release` |
-| docs cold tree | 172.9 ms | 38.7 ms | 2 | `/usr/bin/python3 tools/gen-docs.py` |
-| docs fresh | 26.2 s | 1.17 s | 2 | `/usr/bin/python3 tools/gen-docs.py --fresh` |
+| pipeline cold | 417.0 ms | 14.8 ms | 5 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-epij3fha` |
+| pipeline warm | 417.8 ms | 50.6 ms | 10 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-epij3fha` |
+| prove warm | 718.5 ms | 11.2 ms | 5 | `./bin/adacovex prove --cache-dir=/tmp/adacovex-perf-report-prove-ag6zg_3t` |
+| build warm | 688.5 ms | 72.4 ms | 3 | `/usr/bin/python3 tools/build.py --release` |
+| docs cold tree | 80.5 ms | 5.7 ms | 2 | `/usr/bin/python3 tools/gen-docs.py` |
+| docs fresh | 14.4 s | 1.42 s | 2 | `/usr/bin/python3 tools/gen-docs.py --fresh` |
 
 Measured with: hyperfine.
 <!-- perf-report:end -->
