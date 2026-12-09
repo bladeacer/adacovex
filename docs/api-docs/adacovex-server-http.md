@@ -210,12 +210,6 @@ end record;
 
 **Returns:** The path with any query string (and fragment) removed.
 
-### function Watch_Generation return Standard.Natural
-
-> The current watch generation: 0 before the first refresh. The native suite and the /api/watch handler read it.
-
-**Returns:** The refresh counter.
-
 ## Procedures
 
 ### procedure Start (State : Adacovex.Server.HTTP.Server_State) `[Pre]`

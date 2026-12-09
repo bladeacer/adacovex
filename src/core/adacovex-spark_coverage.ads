@@ -123,21 +123,6 @@ package Adacovex.Spark_Coverage is
       Total  : out Natural)
    with Global => null;
 
-   --  Numerator and denominator of one metric in a group rollup.
-   --  Every count in a group is a sum over its member units, so a
-   --  group percentage is always a ratio of sums and never a mean
-   --  of its children. A denominator of zero is reported as zero.
-   --  @param G  Group rollup.
-   --  @param M  Metric to select.
-   --  @param Proved  Numerator (the verified count).
-   --  @param Total  Denominator (the assessed count).
-   procedure Group_Values
-     (G      : Types.Implementation.Spark_Coverage_Group;
-      M      : Types.Spark_Metric_Kind;
-      Proved : out Natural;
-      Total  : out Natural)
-   with Global => null;
-
    --  Build the whole report for the project rooted at Target_Dir.
    --  Proof_Dir holds the gnatprove artefacts; an empty string
    --  selects <target>/obj/gnatprove. The Ada source tree under

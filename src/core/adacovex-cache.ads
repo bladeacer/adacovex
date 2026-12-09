@@ -139,10 +139,6 @@ package Adacovex.Cache is
    --  @param Days  Entry lifetime in days (0 = never expire).
    procedure Set_Cache_Expiry (Days : Natural);
 
-   --  The entry lifetime in days currently in force.
-   --  @return The configured lifetime (0 = never expire).
-   function Cache_Expiry return Natural;
-
    --  Remove every entry under the configured cache root. The count is
    --  taken before removal. The procedure refuses an empty root, a
    --  file-system root ("/" or a drive root), and the user's home

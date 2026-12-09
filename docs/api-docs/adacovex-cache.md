@@ -31,12 +31,6 @@ HLR-CACHE: Result caching
 
 ## Functions
 
-### function Cache_Expiry return Standard.Natural
-
-> The entry lifetime in days currently in force.
-
-**Returns:** The configured lifetime (0 = never expire).
-
 ### function Exists (Key : Standard.String) return Standard.Boolean
 
 > True when an entry exists for Key (without loading its payload).

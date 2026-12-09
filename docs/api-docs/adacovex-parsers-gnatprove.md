@@ -66,16 +66,6 @@ record with proved/unproved VC counts per category.
 | `Summary` | Output proof summary record. |
 | `Target_Dir` | Project root directory. |
 
-### procedure Parse_Prove_JSON (File_Path : Standard.String; Summary : Adacovex.Types.Proof_Summary; Success : Standard.Boolean) `[Pre]`
-
-> Parse VC summary from a JSON file containing GNATprove results. Expects top-level keys: "total_vcs", "proved_vcs", "unproved_vcs", "flow_deps", "flow_proved", and more. Falls back to Parse_Prove_Out on failure (not yet implemented).
-
-| Parameter | Description |
-|-----------|-------------|
-| `File_Path` | Path to GNATprove JSON results file. |
-| `Success` | True if JSON was parsed successfully. |
-| `Summary` | Output proof summary record. |
-
 ### procedure Parse_Prove_Out (File_Path : Standard.String; Summary : Adacovex.Types.Proof_Summary; Success : Standard.Boolean) `[Pre]`
 
 > Parse a gnatprove.out file, extracting VC counts per check type. Reads the GNATprove summary table and populates the Proof_Summary record with proved/unproved VC counts per category.

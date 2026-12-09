@@ -537,27 +537,6 @@ package body Adacovex.Spark_Coverage is
       end case;
    end Metric_Values;
 
-   procedure Group_Values
-     (G      : Types.Implementation.Spark_Coverage_Group;
-      M      : Types.Spark_Metric_Kind;
-      Proved : out Natural;
-      Total  : out Natural) is
-   begin
-      case M is
-         when Types.Metric_Statements  =>
-            Proved := G.Stmts_Proved;
-            Total := G.Stmts_Total;
-
-         when Types.Metric_Subprograms =>
-            Proved := G.Subs_Proved;
-            Total := G.Subs_Total;
-
-         when Types.Metric_Checks      =>
-            Proved := G.Checks_Proved;
-            Total := G.Checks_Total;
-      end case;
-   end Group_Values;
-
    --  The Ada package name of a unit name: '-' separates package levels
    --  and becomes '.', and each segment's first letter is capitalised, so
    --  the Group_Package rows read as the package names the source declares.

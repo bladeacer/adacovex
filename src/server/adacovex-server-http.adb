@@ -114,11 +114,6 @@ package body Adacovex.Server.HTTP is
       end Generation;
    end Watch_Store;
 
-   function Watch_Generation return Natural is
-   begin
-      return Watch_Store.Generation;
-   end Watch_Generation;
-
    --  Rescan the target and publish the metrics when they changed. The
    --  server's main loop calls this every two seconds; request handlers
    --  only read the protected store, so a scan never blocks a response.

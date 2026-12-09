@@ -2486,15 +2486,6 @@ package body Adacovex.Config is
          Parse_Tokens (NA, Cfg);
       end Parse_Args;
 
-      procedure Parse_Command_Line (Cfg : out CLI_Config) is
-         Args : Arg_Vectors.Vector;
-      begin
-         for I in 1 .. Ada.Command_Line.Argument_Count loop
-            Arg_Vectors.Append (Args, Ada.Command_Line.Argument (I));
-         end loop;
-         Parse_Args (Args, Cfg);
-      end Parse_Command_Line;
-
       function Parse_All (Args : Arg_Vectors.Vector) return CLI_Config is
          Cfg : CLI_Config;
       begin

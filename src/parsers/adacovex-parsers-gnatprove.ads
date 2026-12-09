@@ -56,19 +56,6 @@ package Adacovex.Parsers.GNATprove is
    function Total_Row_Unproved (Row : String) return Natural
    with SPARK_Mode => On, Pre => Row'First >= 1 and Row'Last < Natural'Last;
 
-   --  Parse VC summary from a JSON file containing GNATprove results.
-   --  Expects top-level keys: "total_vcs", "proved_vcs", "unproved_vcs",
-   --  "flow_deps", "flow_proved", and more.
-   --  Falls back to Parse_Prove_Out on failure (not yet implemented).
-   --  @param File_Path  Path to GNATprove JSON results file.
-   --  @param Summary  Output proof summary record.
-   --  @param Success  True if JSON was parsed successfully.
-   procedure Parse_Prove_JSON
-     (File_Path : String;
-      Summary   : out Types.Proof_Summary;
-      Success   : out Boolean)
-   with Pre => File_Path'Length > 0;
-
    --  Derive an overall SPARK certification level from proof results.
    --  Platinum requires a complete formal specification and full proof
    --  coverage: at least one functional contract to prove with every one

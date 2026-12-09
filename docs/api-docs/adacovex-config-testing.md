@@ -30,11 +30,3 @@ command line and then finalises filesystem defaults.
 |-----------|-------------|
 | `Args` | Argument strings in command-line order. |
 | `Cfg` | Config record to populate (fields are overwritten in argument order). |
-
-### procedure Parse_Command_Line (Cfg : Adacovex.Config.CLI_Config)
-
-> Read the real Ada.Command_Line into an argument vector and delegate to Parse_Args. Kept here (non-SPARK). Parse_CLI's body stays free of access-type objects.
-
-| Parameter | Description |
-|-----------|-------------|
-| `Cfg` | Config record to populate from the command line. |

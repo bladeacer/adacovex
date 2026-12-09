@@ -514,12 +514,6 @@ package Adacovex.Config is
       --  @param Args  Argument strings in command-line order.
       --  @return Fully populated CLI_Config after validation.
       function Parse_All (Args : Arg_Vectors.Vector) return CLI_Config;
-
-      --  Read the real Ada.Command_Line into an argument vector and delegate
-      --  to Parse_Args. Kept here (non-SPARK). Parse_CLI's body stays free
-      --  of access-type objects.
-      --  @param Cfg  Config record to populate from the command line.
-      procedure Parse_Command_Line (Cfg : out CLI_Config);
    end Testing;
 
 end Adacovex.Config;

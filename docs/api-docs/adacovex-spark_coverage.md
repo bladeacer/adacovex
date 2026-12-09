@@ -133,17 +133,6 @@ HLR-SPARK: SPARK coverage report
 | `Proved` | Numerator (the verified count). |
 | `Total` | Denominator (the assessed count). |
 
-### procedure Group_Values (G : Adacovex.Types.Implementation.Spark_Coverage_Group; M : Adacovex.Types.Spark_Metric_Kind; Proved : Standard.Natural; Total : Standard.Natural) `[Global]`
-
-> Numerator and denominator of one metric in a group rollup. Every count in a group is a sum over its member units, so a group percentage is always a ratio of sums and never a mean of its children. A denominator of zero is reported as zero.
-
-| Parameter | Description |
-|-----------|-------------|
-| `G` | Group rollup. |
-| `M` | Metric to select. |
-| `Proved` | Numerator (the verified count). |
-| `Total` | Denominator (the assessed count). |
-
 ### procedure Metric_Values (Totals : Adacovex.Types.Implementation.Spark_Coverage_Totals; M : Adacovex.Types.Spark_Metric_Kind; Proved : Standard.Natural; Total : Standard.Natural) `[Global]`
 
 > Numerator and denominator of one metric in the whole-tree rollup. A denominator of zero is reported as zero, never as a division by zero and never as 100 percent.

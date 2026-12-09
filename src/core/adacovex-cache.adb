@@ -1771,11 +1771,6 @@ package body Adacovex.Cache is
       Cache_Expiry_Days := Days;
    end Set_Cache_Expiry;
 
-   function Cache_Expiry return Natural is
-   begin
-      return Cache_Expiry_Days;
-   end Cache_Expiry;
-
    procedure Evict_If_Needed (Max_Entries : Positive) is
    begin
       --  Expiry runs before the count cap: an entry past its TTL must never

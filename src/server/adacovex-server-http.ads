@@ -255,11 +255,6 @@ package Adacovex.Server.HTTP is
      (Watching : Boolean; Generation : Natural) return String
    with Post => Render_Watch_JSON'Result'Length > 0, Global => null;
 
-   --  The current watch generation: 0 before the first refresh. The
-   --  native suite and the /api/watch handler read it.
-   --  @return The refresh counter.
-   function Watch_Generation return Natural;
-
    --  Start the HTTP server (runs until Ctrl+C or socket error).
    --  The server creates a bounded task pool of 4 workers for concurrent
    --  request handling. It supports HTTP/1.1 keep-alive. The server binds to
