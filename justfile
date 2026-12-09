@@ -254,6 +254,10 @@ test-layout-check:
 portability-check:
     @python3 tools/tasks.py portability-check
 
+# Fail when a public spec subprogram nothing in the tree uses.
+unused-check:
+    @python3 tools/tasks.py unused-check
+
 # Run the CLI end-to-end checks.
 cli-e2e:
     @python3 tools/tasks.py cli-e2e
