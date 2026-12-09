@@ -83,17 +83,12 @@ cross-standard tier mapping.
 
 ## Properties
 
-Only the root component -- the project adacovex actually assessed -- carries:
-
-- `adacovex:proof_level` -- `Stone`..`Platinum`, the honest assessed level.
-- `adacovex:standard` -- `DO-178C` / `ISO 26262` / `IEC 62304`.
-- `adacovex:dal_target` -- `DAL-A`..`DAL-D` (omitted for `DAL-E`).
-- `adacovex:level` -- the standard-specific label (`DAL-C` / `ASIL B` /
-  `Class A`, omitted for `DAL-E`).
-
-Dependency components report `adacovex:proof_level = "Not proved"` (adacovex
-only proves the target itself, never third-party dependencies). Properties are
-encoded as `attributionTexts` in SPDX.
+Only the root component -- the project adacovex actually assessed -- carries
+`adacovex:proof_level`, `adacovex:standard`, `adacovex:dal_target`, and
+`adacovex:level`. A dependency reports `adacovex:proof_level = "Not proved"`,
+because adacovex proves the target alone. SPDX encodes these as
+`attributionTexts` on the root package. [Key fields](#key-fields) states each
+value.
 
 ## Determinism
 
@@ -111,6 +106,7 @@ Both formats validate against the official
 [CycloneDX 1.5](https://github.com/CycloneDX/specification) and
 [SPDX 2.3](https://spdx.dev) JSON schemas (see
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
+
 ## Root project declarations
 
 The root project declares dependencies in its own manifests, not only in
@@ -171,45 +167,49 @@ first.
 
 ### Manifest-declared ecosystems
 
-A vendored manifest maps directly onto its language and PURL type:
+A vendored manifest maps directly onto its language and PURL type. The
+fixture column names the committed mini project that backs the row, so a
+table entry that no fixture holds fails the test layout gate:
 
-| Manifest file       | PURL type         | Language   |
-|---------------------|-------------------|------------|
-| `package.json`      | `pkg:npm`         | JavaScript |
-| `Cargo.toml`        | `pkg:cargo`       | Rust       |
-| `go.mod`            | `pkg:golang`      | Go         |
-| `pyproject.toml`    | `pkg:pypi`        | Python     |
-| `setup.cfg`         | `pkg:pypi`        | Python     |
-| `requirements*.txt` | `pkg:pypi`        | Python     |
-| `composer.json`     | `pkg:composer`    | PHP        |
-| `META.json`         | `pkg:cpan`        | Perl       |
-| `Gemfile`           | `pkg:gem`         | Ruby       |
-| `*.gemspec`         | `pkg:gem`         | Ruby       |
-| `pom.xml`           | `pkg:maven`       | Java       |
-| `build.gradle`      | `pkg:maven`       | Java       |
-| `build.gradle.kts`  | `pkg:maven`       | Kotlin     |
-| `Package.swift`     | `pkg:swift`       | Swift      |
-| `*.podspec`         | `pkg:cocoapods`   | Swift      |
-| `pubspec.yaml`      | `pkg:pub`         | Dart       |
-| `*.csproj`          | `pkg:nuget`       | C#         |
-| `mix.exs`           | `pkg:hex`         | Elixir     |
-| `rebar.config`      | `pkg:hex`         | Erlang     |
-| `DESCRIPTION`       | `pkg:cran`        | R          |
-| `conanfile.py`      | `pkg:conan`       | C++        |
-| `conanfile.txt`     | `pkg:conan`       | C++        |
-| `*.rockspec`        | `pkg:luarocks`    | Lua        |
-| `*.opam`            | `pkg:opam`        | OCaml      |
-| `*.cabal`           | `pkg:hackage`     | Haskell    |
-| Alire manifest      | `pkg:alire`       | Ada        |
-| `.gpr` project file | `pkg:gpr`         | Ada        |
+| Manifest file       | PURL type         | Language   | Fixture                    |
+|---------------------|-------------------|------------|----------------------------|
+| `package.json`      | `pkg:npm`         | JavaScript | `ecosystems/npm`           |
+| `Cargo.toml`        | `pkg:cargo`       | Rust       | `ecosystems/cargo`         |
+| `go.mod`            | `pkg:golang`      | Go         | `ecosystems/golang`        |
+| `pyproject.toml`    | `pkg:pypi`        | Python     | `ecosystems/pypi-pyproject`|
+| `setup.cfg`         | `pkg:pypi`        | Python     | `ecosystems/pypi-setupcfg` |
+| `requirements*.txt` | `pkg:pypi`        | Python     | `ecosystems/pypi-requirements` |
+| `composer.json`     | `pkg:composer`    | PHP        | `ecosystems/composer`      |
+| `META.json`         | `pkg:cpan`        | Perl       | `ecosystems/cpan`          |
+| `Gemfile`           | `pkg:gem`         | Ruby       | `ecosystems/gemfile`       |
+| `*.gemspec`         | `pkg:gem`         | Ruby       | `ecosystems/gemspec`       |
+| `pom.xml`           | `pkg:maven`       | Java       | `ecosystems/maven-pom`     |
+| `build.gradle`      | `pkg:maven`       | Java       | `ecosystems/gradle`        |
+| `build.gradle.kts`  | `pkg:maven`       | Kotlin     | `ecosystems/gradle-kts`    |
+| `Package.swift`     | `pkg:swift`       | Swift      | `ecosystems/swift`         |
+| `*.podspec`         | `pkg:cocoapods`   | Swift      | `ecosystems/cocoapods`     |
+| `pubspec.yaml`      | `pkg:pub`         | Dart       | `ecosystems/pub`           |
+| `*.csproj`          | `pkg:nuget`       | C#         | `ecosystems/nuget`         |
+| `mix.exs`           | `pkg:hex`         | Elixir     | `ecosystems/hex-elixir`    |
+| `rebar.config`      | `pkg:hex`         | Erlang     | `ecosystems/hex-erlang`    |
+| `DESCRIPTION`       | `pkg:cran`        | R          | `ecosystems/cran`          |
+| `conanfile.py`      | `pkg:conan`       | C++        | `ecosystems/conan-py`      |
+| `conanfile.txt`     | `pkg:conan`       | C++        | `ecosystems/conan-txt`     |
+| `*.rockspec`        | `pkg:luarocks`    | Lua        | `ecosystems/luarocks`      |
+| `*.opam`            | `pkg:opam`        | OCaml      | `ecosystems/opam`          |
+| `*.cabal`           | `pkg:hackage`     | Haskell    | `ecosystems/hackage`       |
+| Alire manifest      | `pkg:alire`       | Ada        | `ecosystems/ada`           |
+| `.gpr` project file | `pkg:gpr`         | Ada        | `ecosystems/ada`           |
 
 The set is the union of the ecosystems adacovex reads and the languages
 syft catalogues, plus Ada. Six ecosystems name their manifest after the
 package rather than the ecosystem (`*.csproj`, `*.gemspec`, `*.podspec`,
 `*.rockspec`, `*.opam`, `*.cabal`), so a row may carry a suffix.
 
-> **For contributors:** each row has a committed mini project under
-`src/tests/fixtures/ecosystems/`, so the suite checks it against a manifest.
+> **For contributors:** the suite copies one mini project per row into a
+vendor tree and checks its parsed name, version, licence, PURL, language,
+and scope. The fixtures are written from the published package manifest
+formats, never from another scanner's source.
 
 `pkg:maven` covers a Gradle build too. A Gradle build states a group id
 rather than an artefact name, so the component keeps the directory name
