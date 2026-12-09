@@ -23,7 +23,7 @@ from .gates import (task_action_parity_check, task_ascii_check,
                     task_requirements, task_requirements_check,
                     task_spark_off_check, task_surface_parity_check,
                     task_test_count, task_test_layout_check,
-                    task_tldr_check, task_tools_check,
+                    task_tldr_check, task_tools_check, task_unused_check,
                     task_version_consistency_check, task_version_source_check)
 
 
@@ -39,6 +39,7 @@ CHECK_GATES: List[Tuple[str, Callable[[], int],
     ("documentation coverage", task_docs_coverage_check, None),
     ("test layout", task_test_layout_check, None),
     ("test portability", task_portability_check, None),
+    ("unused subprograms", task_unused_check, None),
     ("diagnostics coverage", task_diagnostics_coverage_check, None),
     ("CLI surface parity", task_surface_parity_check, None),
     ("tools unit tests", task_tools_check, None),

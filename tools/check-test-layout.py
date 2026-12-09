@@ -8,8 +8,11 @@ The test tree has one root (`src/tests`) and one shape:
 * every fixture under `src/tests/projects/` is a real project -- an
   `alire.toml`, a GNAT project file, a `src/` tree, and a README that names
   the check it exercises;
-* a contract-error class holds `case.toml` plus a `broken/` and a `fixed/`
-  project, and its metadata agrees with the fixture shape;
+* a contract-error class holds `case.toml` plus a `broken/` and a
+  `fixed/` project, and its metadata agrees with the fixture shape;
+* every SBOM ecosystem fixture has a README and is named by exactly one row
+  of the support table in `docs/usage/sbom.md`, and every row names a
+  fixture that exists, so a published row can never lose its evidence;
 * no workflow writes an Ada project or manifest inline with a heredoc.
 
 A fixture that exists only as a heredoc in a workflow is invisible to the
@@ -30,7 +33,10 @@ ROOT: Path = Path(__file__).resolve().parent.parent
 TEST_ROOT: Path = ROOT / "src" / "tests"
 E2E_ROOT: Path = TEST_ROOT / "e2e"
 PROJECTS_ROOT: Path = TEST_ROOT / "projects"
+ECOSYSTEMS_ROOT: Path = TEST_ROOT / "fixtures" / "ecosystems"
+SBOM_DOC: Path = ROOT / "docs" / "usage" / "sbom.md"
 WORKFLOWS: Path = ROOT / ".github" / "workflows"
+ECOSYSTEM_REF = re.compile(r"`ecosystems/(?P<name>[A-Za-z0-9._-]+)`")
 
 E2E_CATEGORIES: Tuple[str, ...] = (
     "action", "cli", "dashboard", "lib", "prove")
@@ -118,6 +124,58 @@ def _case_gaps() -> List[str]:
     return problems
 
 
+def _rel(path: Path) -> str:
+    """Return a path relative to the repository root, or the path itself.
+
+    A test points the gate at a temporary tree, where `relative_to` has no
+    answer; the full path is then the readable form.
+
+    @param path  Path to describe.
+    @return Repository-relative path when one exists.
+    """
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def _ecosystem_gaps() -> List[str]:
+    """Return every SBOM ecosystem fixture or support-table row that drifts.
+
+    The support table in `docs/usage/sbom.md` names the fixture that backs
+    each manifest row. A fixture without a README, a named fixture that does
+    not exist, and a fixture the table never names are all reported, so the
+    published table and the committed evidence cannot disagree.
+
+    @return Problem strings, empty when the table and the fixtures agree.
+    """
+    problems: List[str] = []
+    if not ECOSYSTEMS_ROOT.is_dir():
+        return [f"{_rel(ECOSYSTEMS_ROOT)} is missing"]
+    fixtures = sorted(path for path in ECOSYSTEMS_ROOT.iterdir()
+                      if path.is_dir())
+    for fixture in fixtures:
+        readme = fixture / "README.md"
+        if not readme.is_file() or not readme.read_text(
+                encoding="utf-8", errors="replace").strip():
+            problems.append(f"{_rel(fixture)} has no README.md")
+    if not SBOM_DOC.is_file():
+        problems.append(f"{_rel(SBOM_DOC)} is missing")
+        return problems
+    named = {match.group("name") for match in ECOSYSTEM_REF.finditer(
+        SBOM_DOC.read_text(encoding="utf-8", errors="replace"))}
+    existing = {fixture.name for fixture in fixtures}
+    for name in sorted(named - existing):
+        problems.append(
+            f"{_rel(SBOM_DOC)} names ecosystems/{name}, "
+            "which has no fixture")
+    for name in sorted(existing - named):
+        problems.append(
+            f"{_rel(ECOSYSTEMS_ROOT)}/{name} is not named in "
+            f"the {_rel(SBOM_DOC)} ecosystem table")
+    return problems
+
+
 def _e2e_gaps() -> List[str]:
     """Return every end-to-end category or suite file that is misplaced.
 
@@ -181,6 +239,7 @@ def main() -> int:
     problems.extend(_e2e_gaps())
     problems.extend(_project_gaps())
     problems.extend(_case_gaps())
+    problems.extend(_ecosystem_gaps())
     problems.extend(_workflow_gaps())
 
     if problems:
@@ -191,8 +250,11 @@ def main() -> int:
         return 1
     projects = len(list(PROJECTS_ROOT.rglob("alire.toml")))
     cases = len(list((PROJECTS_ROOT / "contract-errors").rglob("case.toml")))
+    ecosystems = len([path for path in ECOSYSTEMS_ROOT.iterdir()
+                      if path.is_dir()])
     print(f"Test layout: {len(E2E_CATEGORIES)} e2e categories, "
-          f"{projects} fixture project(s), {cases} contract-error case(s).")
+          f"{projects} fixture project(s), {cases} contract-error case(s), "
+          f"{ecosystems} SBOM ecosystem fixture(s).")
     return 0
 
 

@@ -449,10 +449,99 @@ class TestLayoutTests(unittest.TestCase):
         self.assertIn("/tmp", test_portability._code_text(
             path, '  X : String := "/tmp";'))
 
+    def test_unused_gate_reports_a_declared_but_uncalled_subprogram(
+            self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            unit = root / "src" / "core"
+            unit.mkdir(parents=True)
+            (root / "tools").mkdir()
+            (unit / "demo.ads").write_text(
+                "package Demo is\n"
+                "   procedure Used;\n"
+                "   procedure Orphan;\n"
+                "end Demo;\n", encoding="utf-8")
+            (unit / "demo.adb").write_text(
+                "package body Demo is\n"
+                "   procedure Used is\n"
+                "   begin\n"
+                "      null;\n"
+                "   end Used;\n"
+                "   procedure Orphan is\n"
+                "   begin\n"
+                "      null;\n"
+                "   end Orphan;\n"
+                "end Demo;\n", encoding="utf-8")
+            (unit / "caller.adb").write_text(
+                "package body Caller is\n"
+                "   procedure Go is\n"
+                "   begin\n"
+                "      Demo.Used;\n"
+                "   end Go;\n"
+                "end Caller;\n", encoding="utf-8")
+            names = [name for _, name in unused_subs.unused(root)]
+        self.assertEqual(names, ["Orphan"])
+
+    def test_unused_gate_counts_a_comment_as_no_use(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            unit = root / "src" / "core"
+            unit.mkdir(parents=True)
+            (root / "tools").mkdir()
+            (unit / "demo.ads").write_text(
+                "package Demo is\n"
+                "   procedure Orphan;\n"
+                "end Demo;\n", encoding="utf-8")
+            (unit / "demo.adb").write_text(
+                "package body Demo is\n"
+                "   --  Orphan is documented here.\n"
+                "   procedure Orphan is\n"
+                "   begin\n"
+                "      null;\n"
+                "   end Orphan;\n"
+                "end Demo;\n", encoding="utf-8")
+            names = [name for _, name in unused_subs.unused(root)]
+        self.assertEqual(names, ["Orphan"])
+
     def test_allow_list_entries_carry_a_reason(self) -> None:
         self.assertTrue(test_portability.ALLOW)
         for path, rule, reason in test_portability.ALLOW:
             self.assertTrue(path and rule and reason.strip())
+
+    def test_ecosystem_fixture_and_table_row_must_agree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixtures = root / "ecosystems"
+            (fixtures / "npm").mkdir(parents=True)
+            (fixtures / "npm" / "README.md").write_text(
+                "npm fixture", encoding="utf-8")
+            (fixtures / "cargo").mkdir()
+            (fixtures / "cargo" / "README.md").write_text(
+                "cargo fixture", encoding="utf-8")
+            doc = root / "sbom.md"
+            doc.write_text("| `package.json` | `ecosystems/npm` |\n"
+                           "| `gone.toml` | `ecosystems/gone` |\n",
+                           encoding="utf-8")
+            with mock.patch.object(test_layout, "ECOSYSTEMS_ROOT", fixtures), \
+                    mock.patch.object(test_layout, "SBOM_DOC", doc):
+                problems = test_layout._ecosystem_gaps()
+        joined = "\n".join(problems)
+        self.assertIn("ecosystems/gone", joined)
+        self.assertIn("cargo is not named", joined)
+
+    def test_ecosystem_check_accepts_a_matched_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixtures = root / "ecosystems"
+            (fixtures / "npm").mkdir(parents=True)
+            (fixtures / "npm" / "README.md").write_text(
+                "npm fixture", encoding="utf-8")
+            doc = root / "sbom.md"
+            doc.write_text("| `package.json` | `ecosystems/npm` |\n",
+                           encoding="utf-8")
+            with mock.patch.object(test_layout, "ECOSYSTEMS_ROOT", fixtures), \
+                    mock.patch.object(test_layout, "SBOM_DOC", doc):
+                self.assertEqual(test_layout._ecosystem_gaps(), [])
 
 class ProofStatusSyncTests(unittest.TestCase):
     """Metric sync rewrites status lines, not measured campaign notes."""
@@ -496,7 +585,7 @@ class TaskkitLayoutTests(unittest.TestCase):
         from taskkit import checks
         self.assertEqual(tasks.TASKS["check"], checks.task_check)
         self.assertIs(tasks.CHECK_GATES, checks.CHECK_GATES)
-        self.assertEqual(len(tasks.CHECK_GATES), 35)
+        self.assertEqual(len(tasks.CHECK_GATES), 36)
 
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"

@@ -59,6 +59,9 @@ def task_test_layout_check() -> int:
 def task_portability_check() -> int:
     return py("tools/check-test-portability.py")
 
+def task_unused_check() -> int:
+    return py("tools/check-unused-subprograms.py")
+
 def task_docs_tree() -> int:
     return py("tools/gen-docs-tree.py")
 
