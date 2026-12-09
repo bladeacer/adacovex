@@ -92,8 +92,8 @@ tools, or output must also update, in the same change:
 `just prove` timing table as one column per **phase**, never one per release.
 A phase is a range of versions whose implementation methodology is largely
 similar (so far 1.55.0-1.56.0 (closed, rep 1.55.0), 1.57.0-1.60.0 (closed,
-rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.79.0 (open, rep
-1.79.0)).
+rep 1.58.0), 1.61.0-1.62.0 (closed, rep 1.62.0), 1.63.0-1.81.0 (open, rep
+1.80.0)).
 Fold each new version into the open phase while the methodology holds; close
 the phase and open a new one on a methodology shift. From 1.75.0 the open
 column is re-measured at each version, so its representative is the latest
@@ -161,7 +161,7 @@ docs and re-run the sync gates at the end of that response, or invoke the
 wrapper directly instead `just check`:
 `just docs-check`, `just action-parity-check`, `just config-parity-check`,
 `just docs-coverage-check`, `just diagnostics-coverage-check`,
-`just test-layout-check`, `just portability-check`,
+`just test-layout-check`, `just portability-check`, `just unused-check`,
 `just surface-parity-check`,
 `just agents-tree` (when the source tree changes), `just docs-tree`,
 `just link-check`, and `just book-links-check`
@@ -848,8 +848,9 @@ compatibility shim. The table names the canonical target for each task.
 | `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), when a keyed flag has no action input and no CLI_ONLY reason, when that input has no row in the docs/usage/ci-cd-action.md `### Inputs` table, or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written usage/contributing page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/contributing/proving-diagnostics.md` and `docs/usage/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
-| `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, a contract-error family lacks its README, or a workflow writes a project inline (tools/check-test-layout.py), and when a contract-error tree drifts from its table (tools/gen-contract-fixtures.py --check; feature gate) |
+| `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, a contract-error family lacks its README, an SBOM ecosystem fixture lacks a README or a row in the `docs/usage/sbom.md` support table, or a workflow writes a project inline (tools/check-test-layout.py), and when a contract-error tree drifts from its table (tools/gen-contract-fixtures.py --check; feature gate) |
 | `portability-check` | Fail when a test source carries a POSIX path, shell invocation, permission bit, or another host-specific shape without a documented allow-list entry (tools/check-test-portability.py; feature gate) |
+| `unused-check` | Fail when a subprogram declared in a hand-written `src/**/*.ads` is used nowhere else in the tree (no unit, native test, or tool script names it; a comment is not a use), with a documented `ALLOW` table in the script for a deliberate public entry point (tools/check-unused-subprograms.py; feature gate) |
 | `surface-parity-check` | Fail when the `--help` usage block, the man SYNOPSIS, the cli-reference fence, or a completion script stops advertising the parser's subcommand set, when a surface shows a stale subcommand/flag, or when the tldr/help/man/AGENTS prose drops the README tagline (tools/check-surface-parity.py; feature gate) |
 | `version-consistency-check` | Fail when a manifest, the generated version spec, the built binary, or the committed SBOM names a different version (tools/check-version-consistency.py; feature gate) |
 | `release` | Build the release binary and verify its version, prove, validate, run coverage gate vs last release, bundle + tag & push |

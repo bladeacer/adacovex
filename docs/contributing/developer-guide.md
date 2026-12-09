@@ -252,10 +252,17 @@ tooling Python-only by convention:
   with a `no-covex-docs-loc` HTML comment near the top of the file.
 - `tools/check-test-layout.py` (`just test-layout-check`) fails when a test
   sits outside `src/tests`, a fixture lacks its manifest, project file, or
-  README, or a workflow writes a project inline with a heredoc.
+  README, an SBOM ecosystem fixture has no README or no row in the
+  `docs/usage/sbom.md` support table, or a workflow writes a project inline
+  with a heredoc.
 - `tools/check-test-portability.py` (`just portability-check`) fails when a
   test source carries a POSIX path, shell invocation, or permission bit that
   the allow-list does not explain.
+- `tools/check-unused-subprograms.py` (`just unused-check`) fails when a
+  subprogram declared in a hand-written spec is named nowhere else in the
+  tree. The compiler reports no such entity, and this gate catches the one a
+  refactor leaves behind; a deliberate public entry point goes in the
+  script's `ALLOW` table with its reason.
 - `tools/gen-dashboard.py` bundles the dashboard resources into
   `src/adacovex-dashboard_template.ads` and minifies the authored CSS and
   JavaScript (comments stripped, whitespace collapsed) before inlining.

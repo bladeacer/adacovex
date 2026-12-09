@@ -164,7 +164,10 @@ Native (zero-dependency) framework (`Adacovex.Test_Support`, no AUnit). Source:
 adacovex itself parses. The Python end-to-end suites live under
 `src/tests/e2e/`, and their fixture projects live under
 `src/tests/projects/`. `just test-layout-check` fails when a fixture is not a
-real project or a workflow writes one inline.
+real project, a workflow writes one inline, or an SBOM ecosystem fixture and
+its support-table row in [docs/usage/sbom.md](docs/usage/sbom.md) disagree.
+`just unused-check` fails when a subprogram declared in a package spec is
+named nowhere else in the tree.
 
 Committed test data lives under `src/tests/fixtures/`. The SBOM ecosystem
 suite keeps one **mini project per language** there

@@ -1,16 +1,14 @@
 # adacovex release plan: v1.77.0 - v1.85.0
 
-Current version: `1.80.0`. `v1.77.0`, `v1.78.0`, and `v1.79.0` are closed and
-recorded in their changelogs. The work ahead runs from **`v1.80.0`** to
-**`v1.85.0`**:
-configuration and scan scope, proof depth, SBOM parity, documentation
-structure, performance, packaging, and the accuracy pass that prepares
-`v2.0.0`.
+Current version: `1.81.0`. `v1.77.0` through `v1.81.0` are closed and recorded
+in their changelogs. The work ahead runs from **`v1.82.0`** to **`v1.85.0`**:
+documentation structure, proof performance, packaging, and the accuracy pass
+that prepares `v2.0.0`.
 
 ## Proof-timing phase note
 
-v1.78.0, v1.79.0, and v1.80.0 fold into the **open `v1.63.0 - v1.80.0`
-phase**, represented by `1.80.0`, in
+v1.78.0, v1.79.0, v1.80.0, and v1.81.0 fold into the **open `v1.63.0 -
+v1.80.0` phase**, represented by `1.80.0`, in
 `docs/contributing/perf/prove-timing.md`. The release-profile session read
 pipeline warm 417.8 ms +/- 50.6 ms, pipeline cold 417.0 ms +/- 14.8 ms,
 prove warm 718.5 ms +/- 11.2 ms, and 20 562 `newfstatat` calls. The session
@@ -19,6 +17,12 @@ the release dry run read the same shape (418.6 ms at load 2.94), so the two
 agree within 1 percent. The stat count is 2.1 percent above 20 133, far below
 2x. Prove cold reads "not measured" until the next quiet session fills it in.
 
+The 1.81.0 development-profile check read 20 539 `newfstatat` calls, 23 fewer
+than 1.80.0, so the change did not widen the stat gap. Its wall reading
+(0.9-1.1 s at load 4.63-5.21) is not comparable to the quiet session and is
+not recorded as a column: the representative stays `1.80.0` until a quiet
+release-profile session re-measures the complete set.
+
 ## How work is distributed
 
 | Version | Status | Theme | Items |
@@ -26,29 +30,26 @@ agree within 1 percent. The stat count is 2.1 percent above 20 133, far below
 | v1.77.0 | closed | Glossary, diagnostics depth, and developer configuration | [`adacovex-1.77.0.md`](docs/changelogs/adacovex-1.77.0.md) |
 | v1.78.0 | closed | Terminal voice: progress, paths, and diagnostics formats | [`adacovex-1.78.0.md`](docs/changelogs/adacovex-1.78.0.md) |
 | v1.79.0 | closed | Configuration and scan scope | [`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md) |
-| v1.80.0 | current | Proof diagnostics depth and autofix | [`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md) |
-| v1.81.0 | planned | SBOM parity and housekeeping | R15 |
+| v1.80.0 | closed | Proof diagnostics depth and autofix | [`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md) |
+| v1.81.0 | current | SBOM parity and housekeeping | [`adacovex-1.81.0.md`](docs/changelogs/adacovex-1.81.0.md) |
 | v1.82.0 | planned | Documentation structure and attribution | R16 |
 | v1.83.0 | planned | Proof performance and contract quality | R17 |
 | v1.84.0 | planned | Packaging and third-party credit | R18 |
 | v1.85.0 | planned | Release readiness before `v2.0.0` | R19 |
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 
-v1.79.0 and v1.80.0 are closed: their work is recorded in
-[`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md) and
-[`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md), and the tree holds
-version `1.80.0` (manifests, generated version spec, release and index
+v1.79.0, v1.80.0, and v1.81.0 are closed: their work is recorded in
+[`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md),
+[`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md), and
+[`adacovex-1.81.0.md`](docs/changelogs/adacovex-1.81.0.md), and the tree holds
+version `1.81.0` (manifests, generated version spec, release and index
 manifests, SBOM).
 
-R14.1 is shipped: the contract-error fixtures are grouped into twelve
-families, each with a README, and `tools/gen-contract-fixtures.py` writes every
-case tree from `contract-errors/fixtures.toml`, gated by `--check`. R14.2 is
-shipped: `prove --fix` reports the fixable files, `--fix=PATH` edits one and
-re-proves it, and a surviving warning rolls back unless `--keep-fix` is given;
-the planner is `Adacovex.Prove_Fix`. R14.3 is shipped: the counterexamples page
-states every switch and its cache effect, shows one block per contract kind,
-and is enforced by `just diagnostics-coverage-check`.
+R15.1 is shipped: every row of the `docs/usage/sbom.md` ecosystem table names
+the committed fixture that backs it, and `just test-layout-check` fails when a
+row and the fixture tree disagree. R15.2 is shipped: five unused public
+subprograms left the tree, and `just unused-check` reports the next one.
 
 The debt register keeps its open row (D17, configuration keys the flags have
 yet to gain) and names the remaining surface. The 1.80.0 session is folded
@@ -62,7 +63,8 @@ Every change also updates, in the same change: `docs/`, Ada docstrings feeding
 tree (if the source layout changed), and the `just check` gates
 (`docs-check`, `action-parity-check`, `config-parity-check`,
 `docs-coverage-check`, `diagnostics-coverage-check`, `test-layout-check`,
-`portability-check`, `surface-parity-check`, `version-consistency-check`,
+`portability-check`, `unused-check`, `surface-parity-check`,
+`version-consistency-check`,
 `docs-tree`, `link-check`, `book-links-check`,
 `python3 tools/gen-docs.py --check`, then `just book`). After `just test` and
 `just prove`, run `just test-count` and `just proof-status`. Every change also
@@ -97,202 +99,30 @@ resolution.
 
 ---
 
-## v1.79.0 - Configuration and scan scope
+## v1.79.0 - Configuration and scan scope (closed)
 
-### R13.1 - A versioning strategy for gnatprove and the Ada dependencies
-
-**Goal:** A user states how a tool version is chosen, once, instead of pinning
-a path by hand.
-
-**Work:**
-- [x] Add the strategies: latest major, latest minor, latest patch, and a pinned
-  version (`=x.y.z`). State the precedence: CLI flag, then
-  `ADACOVEX_GNATPROVE_VERSION`, then project file, then global file, then the
-  built-in default. `Adacovex.Prover_Version` owns the grammar, the Alire
-  selector, and the baseline rule.
-- [x] Cover gnatprove. A target's other Alire dependencies keep the constraints
-  its manifest declares, because adacovex never rewrites a manifest; another
-  language's ecosystem stays out of scope. The configuration page states both
-  boundaries.
-- [x] Pin the actual resolution in the run banner and the SBOM, so a report states
-  the version that was used and the rule that chose it. The banner prints
-  `prover: gnatprove <version> (<rule>)`, and the state record at
-  `<data>/toolkit/prover-state.txt` feeds the CycloneDX tool entry, the
-  metadata property, and the SPDX creator.
-- [x] Record a request for calendar versioning and for an LTS channel as low
-  priority, with no release assigned. Neither has a definition adacovex can
-  check today; both are on the debt register.
-- [x] Record the minimum supported gnatprove version: the oldest release that
-  carries the output, SARIF, unit (`-u`), and option features the code reads.
-  The parser tests carry shapes from 15.1.0 and 16.1.0, and the 1.8.0 record
-  proved the tree with 15.1.0, so 15.1.0 is the documented floor. It is on the
-  proving guide and the platforms page.
-- [x] Compare the 16.2.0 solver against 16.1.0 with a paired
-  `prove --no-cache` run on one box, and record the wall time and the VC count
-  for both. Two reverse-order pairs on the 1.78.0 tree (1060 VCs, result cache
-  and session wiped) read 16.2.0 at 127.4 s and 119.7 s and 16.1.0 at 139.5 s
-  and 153.1 s. Both pairs favour 16.2.0, but the host load moved between runs,
-  so the figure is indicative, not a controlled benchmark. Do not adopt yet:
-  no stable `gnat_native` 16.2.0 resolves for local and CI use.
-
-**Tests:** native config tests per strategy and precedence; a CLI e2e reject
-path for an unknown strategy.
-
-**Verify:** `just test`, `just cli-e2e`, `just config-parity-check`.
-
-**Toolchain pin (decided 2026-12-04):** keep the dev and CI gnatprove pin on
-the latest stable release that both the local toolchain and the CI compiler
-can install, currently 16.1.0. The pin is `~16.1.0`: a caret let `alr`
-resolve 16.2.0 silently, and the comparison above ran that way. gnatprove
-16.2.0 is published and proves this tree cleanly (1237 VCs, 0 unproved), but
-the newest `gnat_native` crate is 16.2.0-pre0, so CI cannot pair it with a
-stable 16.2 compiler. The only reason to move is the reported 16.2.0 solver
-performance, so revisit when `alr show gnat_native=16.2.0` resolves.
-adacovex relies on long-standing gnatprove features, so the pin gives
-reproducibility rather than a feature floor, and
-`just version-consistency-check` keeps every manifest, ledger, and example on
-the chosen version.
-
-### R13.2 - Skip directories respect `.gitignore` by default
-
-**Goal:** A generated tree is skipped because git already says it is ignored.
-
-**Work:**
-- [x] Read the target's `.gitignore` patterns and apply them to the scan walk.
-  `Adacovex.Gitignore` reads the file once and answers for every directory and
-  `.ads` file the walk meets.
-- [x] Add one opt-out (`--no-gitignore`) and one configuration key
-  (`[scan] gitignore`). The precedence is explicit `--skip-dir`, then
-  `.gitignore`, then the built-in defaults.
-- [x] Keep the system-tool scan on its own rule: a generated build tree is skipped
-  by the build-system predicate, whatever `.gitignore` says.
-
-**Shipped shape:** the grammar covers a comment, a `!` negation, a directory
-only rule, an anchored rule, and the `*`, `?`, and `**` wildcards; a path
-below an ignored directory stays ignored. The per-file scan cache is keyed by
-file content, so an ignore-file edit needs no cache-key change: a file that
-newly falls under a rule is simply not visited. A rule beyond the 128-pattern
-or 128-character cap is printed on standard error.
-
-**Tests:** a matcher set and a scan-scope set in the scanner suite; the config
-key with its flag override in the configuration suite.
-
-**Verify:** `just test`, `just cli-e2e`, `just config-parity-check`.
-
-### R13.3 - Parity reaches the CI surfaces
-
-**Goal:** A new key, flag, or action input cannot land in one surface only.
-
-**Work:**
-- [x] Extend `config-parity-check` to assert that a key with a CLI mirror also has
-  an action input when the flag has one, and a row in the CI input table.
-- [x] Close D17 where a key is cheap to add, and keep the rest on the documented
-  reason list. `[scan] skip-dir` joins `[scan] gitignore`, and
-  `[prove] gnatprove-version` now has a CLI flag and a project-file row; the
-  assessment selection, the remaining prove options, and the cache policy stay
-  on the documented reason list.
-
-**Tests:** the gate and two unit tests, one per failure direction.
-
-**Verify:** `just config-parity-check`, `just action-parity-check`, `just check`.
+Closed and recorded in
+[`adacovex-1.79.0.md`](docs/changelogs/adacovex-1.79.0.md): the gnatprove
+versioning strategies and their precedence, `.gitignore` in the scan walk,
+the parity gate for keys, and the toolchain pin.
 
 ---
 
-## v1.80.0 - Proof diagnostics depth and autofix
+## v1.80.0 - Proof diagnostics depth and autofix (closed)
 
-### R14.1 - Contract families, each with a fixture project
-
-**Goal:** A reader can find the diagnostics for the kind of contract they
-wrote.
-
-**Work:**
-- [x] Group the fixture projects under `src/tests/projects/contract-errors/` into
-  families: preconditions, postconditions, ghost code, arrays and access types,
-  records and predicates, arithmetic and ranges, loops, flow, statements and
-  calls, type conversions, floating point, and modular types.
-- [x] Give each family a README that states the contracts it covers and the checks
-  it expects.
-- [x] Generate variants programmatically from one template per family, so a new
-  kind costs a row, not a project (`tools/gen-contract-fixtures.py` over
-  `contract-errors/fixtures.toml`).
-
-**Tests:** `prove_diagnostics.py` gains a family run; `test-layout-check` keeps
-every fixture project complete.
-
-**Verify:** `just prove-e2e`, `just test-layout-check`.
-
-### R14.2 - Autofix for two provable warnings
-
-**Goal:** `adacovex prove --fix` applies the mechanical fix for a warning,
-then proves again and reports whether the warning is gone.
-
-**Work:**
-- [x] Fix `statement has no effect` and `this statement is never reached` only.
-  Each fix is a source edit with a stated rationale, and nothing else changes
-  (`Adacovex.Prove_Fix`).
-- [x] Re-run the affected unit after the edit. A warning that survives is reported
-  as not fixed, and the edit is rolled back unless `--keep-fix` is given.
-- [x] Never fix a file the user did not opt into: the default report names the
-  files and the exit code stays 1 (`--fix` reports; `--fix=PATH` opts in).
-
-**Tests:** a fixture pair per warning; an end-to-end check that the fix lands,
-the warning disappears, and a second run is clean.
-
-**Verify:** `just prove-e2e`, `just test`.
-
-### R14.3 - Counterexample documentation
-
-**Goal:** Every way to enable a counterexample is documented with its output.
-
-**Work:**
-- [x] Document `--counterexamples=on|off`, its cache-identity effect, and one
-  worked block per supported contract kind.
-- [x] Add the page to the diagnostics coverage gate, so a removed example fails CI.
-- [x] Audit the contextual help and the man page for the flag: one description,
-  one default, one related flag.
-
-**Tests:** `diagnostics-coverage-check` and `docs-coverage-check`.
-
-**Verify:** `just check`.
+Closed and recorded in
+[`adacovex-1.80.0.md`](docs/changelogs/adacovex-1.80.0.md): the twelve contract
+families and their generated fixtures, `prove --fix` for the two mechanical
+warnings, and the counterexample page with its coverage gate.
 
 ---
 
-## v1.81.0 - SBOM parity and housekeeping
+## v1.81.0 - SBOM parity and housekeeping (closed)
 
-### R15.1 - A clean-room SBOM parity suite
-
-**Goal:** adacovex can state which ecosystems and fields it reads, and prove
-it, without copying another tool.
-
-**Work:**
-- [ ] Write the compatibility suite from published specifications and from the
-  fixture projects, never from syft's source.
-- [ ] Add one fixture project per ecosystem: npm, Python, Cargo, Go, Composer,
-  Gem, Pub, Cran, Hackage, Opam, NuGet, Maven, and Swift.
-- [ ] Compare the generated SBOM with the expected component list, licence
-  expression, scope, and PURL for each fixture.
-- [ ] Publish the support table on `docs/usage/sbom.md`, with the fixture that
-  backs each row.
-
-**Tests:** the new parity suite in `just test` (native) or `just tools-check`,
-whichever owns the fixture walk.
-
-**Verify:** `just sbom`, `just test`, `just tools-check`.
-
-### R15.2 - Housekeeping: unused code and artefacts
-
-**Goal:** The tree carries no dead unit, no unused flag, and no stray artefact.
-
-**Work:**
-- [ ] Sweep for unused subprograms, unused constants, and private operations, and
-  remove them with the proof and the suite kept green.
-- [ ] Remove stale generated artefacts and any file the docs no longer link.
-- [ ] Add a cheap gate for an unused public subprogram, if the compiler warnings
-  cannot cover it.
-
-**Tests:** the full suite plus `just complexity-check`.
-
-**Verify:** `just check`, `just prove`.
+Closed and recorded in
+[`adacovex-1.81.0.md`](docs/changelogs/adacovex-1.81.0.md): the fixture column
+in the SBOM support table with the gate that keeps it true, and the five
+unused public subprograms removed behind the new `just unused-check`.
 
 ---
 

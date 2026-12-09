@@ -37,15 +37,19 @@ from an older version never fills the gap.
 - **1.61.0-1.62.0** (closed, representative 1.62.0): every figure records
   `/proc/loadavg`, because this shared box moves the cold rows by more than 50
   percent on one binary.
-- **1.63.0-1.80.0** (open, representative 1.80.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
+- **1.63.0-1.81.0** (open, representative 1.80.0): the packed [directory memo](../../glossary/ste100/tooling-terms.md#technical-name-directory-memo),
   the concurrent pre-build bundle, and the `just bench` step breakdown opened
   the phase. 1.69.0-1.75.0 fold in: the campaign grew to 1060 [VCs](../../glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) and the
   tooling moved, but the prove path and the measurement did not. 1.76.0 folds
   in with the D16 fix and a quiet-host re-measure, 1.77.0 with a documentation
   and configuration release, 1.78.0 with the terminal-voice release, 1.79.0
-  with the scan-scope release, and 1.80.0 with the proof-diagnostics release.
+  with the scan-scope release, 1.80.0 with the proof-diagnostics release, and
+  1.81.0 with the SBOM-parity and housekeeping release.
   The 1.79.0 walk gains one `.gitignore` read, 1.80.0 adds one docs page to the
   bundled manual, and no release moves the prove path.
+  1.81.0 does not move it either: its stat count read 20 539 at load 4.63-5.21,
+  23 fewer than the representative, so the representative stays 1.80.0 until a
+  quiet release-profile session re-measures the complete set.
 
 ## Pipeline timing by phase
 
@@ -54,7 +58,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 41 ms | 66 ms |
 | 1.57.0-1.60.0 | 1.58.0 | 35.5 ms +/- 1.8 ms | 62.3 ms +/- 0.8 ms |
 | 1.61.0-1.62.0 | 1.62.0 | 41.7 ms | about 72 ms |
-| 1.63.0-1.80.0 | 1.80.0 | 417.8 ms +/- 50.6 ms | 417.0 ms +/- 14.8 ms |
+| 1.63.0-1.81.0 | 1.80.0 | 417.8 ms +/- 50.6 ms | 417.0 ms +/- 14.8 ms |
 
 ## Prove timing by phase
 
@@ -63,7 +67,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | 50 ms | 72-82 s / 878 VCs |
 | 1.57.0-1.60.0 | 1.58.0 | 45.8 ms +/- 3.9 ms | 63.8 s / 1047 VCs |
 | 1.61.0-1.62.0 | 1.62.0 | 54.1 ms +/- 3.2 ms | 64.5 s +/- 4.2 s / 1054 VCs |
-| 1.63.0-1.80.0 | 1.80.0 | 718.5 ms +/- 11.2 ms | not measured |
+| 1.63.0-1.81.0 | 1.80.0 | 718.5 ms +/- 11.2 ms | not measured |
 
 ## Warm-run syscalls by phase
 
@@ -72,7 +76,7 @@ from an older version never fills the gap.
 | 1.55.0-1.56.0 | 1.55.0 | ~7.3k |
 | 1.57.0-1.60.0 | 1.58.0 | 7 508 |
 | 1.61.0-1.62.0 | 1.62.0 | 14 106 |
-| 1.63.0-1.80.0 | 1.80.0 | 20 562 |
+| 1.63.0-1.81.0 | 1.80.0 | 20 562 |
 
 ## Reading the numbers
 

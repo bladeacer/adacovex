@@ -6,7 +6,8 @@ page records how the pipeline is orchestrated and where its wall time goes.
 
 ## What the runner already shares
 
-The gate order lives in `CHECK_GATES` in `tools/tasks.py`. Six rules keep
+The gate order lives in `CHECK_GATES` in `tools/taskkit/checks.py`, and
+`tools/tasks.py` is the entry point that registers it. Six rules keep
 repeated work out of the pipeline:
 
 - **Build once.** `task_build` records a successful build in the process, so
