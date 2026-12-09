@@ -1,0 +1,303 @@
+# PLAN
+
+adacovex is a zero-dependency Ada/SPARK verification and compliance toolkit at
+1.81.0. Releases 1.77.0 to 1.81.0 are closed in their changelogs. This plan
+runs v1.82.0 to v1.85.0: a Diataxis manual in the maintainer's own words,
+proof performance, packaging, and the accuracy pass before v2.0.0. Every change
+follows AGENTS.md, and the `Check:` target on a feature is the local run.
+
+## v1.82.0
+
+### docs: Map the manual to Diataxis
+
+Files:
+- edit `docs/index.md`
+- edit `docs/site-transparency.md`
+- create `docs/tutorial/index.md`
+- create `docs/how-to/index.md`
+- create `docs/reference/index.md`
+- create `docs/explanation/index.md`
+- move `docs/usage/*.md` -> `docs/how-to/` and `docs/reference/`
+- move `docs/contributing/*.md` -> `docs/how-to/`, `docs/reference/`, or `docs/explanation/`
+- move `docs/proof/*.md` -> `docs/explanation/`
+
+Check: just check
+
+- [ ] Give every hand-written page one Diataxis kind, and write the kind in the
+  key-point block at the top of the page.
+- [ ] Move and rename the usage, contributing, and proof pages into the four
+  sections, so a reader picks a door by the shape of the question.
+- [ ] Keep `docs/compliance/`, `docs/badges/`, `docs/changelogs/`,
+  `docs/api-docs/`, `docs/stats/`, `docs/glossary/`, and `docs/tldr/` at their
+  paths, because a published artefact or the CLI links there.
+- [ ] Keep an old address working with a redirect page that links to the new
+  page, so a bookmarked link never dies.
+- [ ] Hold the glossary, the installation page, the contributor guide, the
+  benchmarks, the API reference, and the changelog index to three clicks or
+  fewer from `docs/index.md`.
+- [ ] State the map and the click depth on `docs/index.md` and on
+  `docs/site-transparency.md`.
+- [ ] The maintainer walks the four doors by hand and ticks this item when each
+  target page lands within three clicks.
+
+### feat: Mark every page for the rewrite
+
+Files:
+- create `tools/check-rewrite-status.py`
+- edit `tools/taskkit/gates.py`
+- edit `tools/taskkit/checks.py`
+- edit `tools/tasks.py`
+- edit `justfile`
+- edit `.github/workflows/ci.yml`
+- edit `tools/test_tasks.py`
+- edit `tools/testsupport.py`
+- edit `AGENTS.md`
+- edit `docs/contributing/developer-guide.md`
+- edit every hand-written page under `docs/`
+
+Check: just rewrite-check
+
+- [ ] Define a comment block at the top of each hand-written page, with the
+  page's Diataxis `kind`, a `status` of `todo`, `doing`, or `done`, and up to
+  five key points.
+- [ ] Fail when a hand-written page has no block, or when a block lacks a field
+  or carries an unknown `kind`; never fail on a `todo` page.
+- [ ] Print the count of `todo`, `doing`, and `done` pages, so the rewrite
+  progress is visible in the gate summary.
+- [ ] Wire the gate into `just check`, the task list, the CI quality job, and
+  the AGENTS.md task table.
+- [ ] Add unit tests for a missing block, a malformed block, and a `todo` page
+  that must pass.
+- [ ] Add the block to every hand-written page under `docs/`, with the key
+  points taken from the page itself.
+
+### docs: Rewrite the manual in our own words
+
+Files:
+- edit `docs/usage/*.md`
+- edit `docs/contributing/*.md`
+- edit `docs/contributing/perf/*.md`
+- edit `docs/proof/*.md`
+- edit `docs/stats/*.md`
+- edit `docs/glossary/ste100/*.md`
+
+Check: just check
+
+#### Change R16.6a: Page notes
+
+- [ ] Summarise each page's key points in its block, in one line each, before
+  any prose changes.
+- [ ] Explain every page in the maintainer's own words on top of those points,
+  and keep the original meaning, the figures, and the commands unchanged.
+
+#### Change R16.6b: Usage and how-to pages
+
+- [ ] Rewrite the usage section first, because a reader meets it before the
+  contributor pages.
+- [ ] Keep every command, flag, and exit code exactly as the binary prints it.
+
+#### Change R16.6c: Contributor, proof, and stats pages
+
+- [ ] Rewrite the contributor pages, and keep the build, gate, and proof
+  recipes as they run.
+- [ ] Rewrite the proof records and the stats pages in plain words, and never
+  restate a measured figure that a table already carries.
+
+#### Change R16.6d: Glossary, changelogs, and API pages
+
+- [ ] Rewrite the glossary entries as definitions a reader can apply, and add a
+  Technical Name to `docs/glossary/ste100/index.md` before the first use.
+- [ ] Leave the changelog and compliance prose alone unless a reader cannot
+  follow it; the entries and the tables are the record.
+- [ ] Read every generated page under `docs/api-docs/` and confirm each
+  subprogram entry has description text; fix the Ada docstring, then run
+  `just doc`.
+- [ ] Flip each page marker to `done` when its rewrite reads correctly.
+- [ ] Hold the STE100 rules and the four-sentence paragraph rule on every
+  rewritten page.
+
+### docs: Rewrite the README from its own notes
+
+Files:
+- edit `README.md`
+
+Check: just check
+
+- [ ] Write the key pointers the README must carry as a comment block at the top
+  of the file: what adacovex is, what it checks, the install line, the first
+  command, the standards, where the manual starts, and how to contribute.
+- [ ] Keep the badges, the link list, the tables, and the CLI reference block;
+  the maintainer keeps, reorders, and rewrites them.
+- [ ] Leave the prose to the maintainer, and rewrite it only after the manual is
+  done, so the README points at the final page addresses.
+- [ ] Check every link and every command in the new README before the item is
+  ticked.
+
+### docs: Credit the framework once
+
+Files:
+- edit `docs/CREDITS.md`
+- edit `docs/THIRD_PARTY_NOTICES.md`
+- edit `docs/contributing/developer-guide.md`
+
+Check: just docs-check
+
+- [ ] Add Diataxis (Daniele Procida, CC BY-SA 4.0) to `docs/CREDITS.md` and to
+  `docs/THIRD_PARTY_NOTICES.md`.
+- [ ] Keep one page as the full record and make the other a short link, so the
+  two cannot drift.
+- [ ] Name the local reference clone `../diataxis-documentation-framework` in
+  the contributor note only, never in the user docs.
+- [ ] Bundle the notice unless the licence forbids it.
+
+### fix: Keep a code span inside one paragraph
+
+Files:
+- edit `tools/check-docs.py`
+- edit `tools/test_docs_gates.py`
+- edit the changelog pages the audit named
+
+Check: just docs-check
+
+- [ ] Fail a paragraph that holds an odd number of backticks outside a fenced
+  block, because the span renders as two fragments.
+- [ ] Join the two halves in `--fix` mode, so the gate and the fixer agree.
+- [ ] Repair the spans the 1.77.0 audit found in the older changelogs.
+
+### feat: Describe every flag in the help and the man page
+
+Files:
+- edit `tools/check-docs-coverage.py`
+- edit `src/core/adacovex-cli_help.ads`
+- edit `tools/test_tasks.py`
+- edit `AGENTS.md`
+
+Check: just docs-coverage-check
+
+- [ ] Extend `docs-coverage-check` to a help audit: every `Known_Flags` entry
+  carries a description, a default, and a related flag in the one option table.
+- [ ] Fill the gaps the audit reports in the option table.
+- [ ] Keep the gate in `just check` and in the CI quality job.
+
+## v1.83.0
+
+### perf: Cut the coverage share of a warm prove
+
+Files:
+- edit `src/core/adacovex-prove_output.ads`
+- edit `src/core/adacovex-prove_output.adb`
+- edit `src/core/adacovex-prove.ads`
+- edit `src/core/adacovex-prove.adb`
+- edit `src/core/adacovex-cache.ads`
+- edit `src/core/adacovex-cache.adb`
+- edit `docs/contributing/perf/prove-timing.md`
+- edit `docs/stats/syscalls.md`
+
+Check: just perf-report
+
+- [ ] Measure the coverage step against the full warm run, and record the split
+  on `docs/contributing/perf/prove-timing.md`.
+- [ ] Serve the coverage summary from the proof cache when the inputs are
+  unchanged, so a cache hit does not walk the tree again.
+- [ ] Put new I/O helpers in `Adacovex.Prove_Output`, because
+  `adacovex-prove.adb` sits just under the 600 cyclomatic cap.
+- [ ] Hold `newfstatat` at or below the 19 241 recorded for 1.77.0, and read
+  `docs/stats/syscall-detail.md` first: it records the repeated platform probe
+  and the per-directory repeats the walkers still make.
+- [ ] Prove the new code at 0 unproved and 0 justified VCs, and open no third
+  `SPARK_Mode (Off)` package.
+
+### refactor: Review the public contracts
+
+Files:
+- edit `src/core/*.ads`
+- edit `src/parsers/*.ads`
+- edit `src/compliance/*.ads`
+- edit `docs/contributing/proving.md`
+
+Check: just prove
+
+- [ ] Review the public subprogram contracts for a redundant precondition, a
+  missing postcondition, a weak loop invariant, and an over-wide `Global`.
+- [ ] Write the findings and the fixes on `docs/contributing/proving.md`, with
+  one example per flaw.
+- [ ] Keep the VC count and the proof time in the same change; a contract
+  change that adds no VCs is either redundant or untested.
+
+### perf: Fit a cold check into a short wait
+
+Files:
+- edit `tools/taskkit/checks.py`
+- edit `tools/taskkit/gates.py`
+- edit `docs/contributing/perf/check-pipeline.md`
+
+Check: just check
+
+- [ ] Time every gate on a fresh tree, and record the table on
+  `docs/contributing/perf/check-pipeline.md`.
+- [ ] Remove a repeated full build, a repeated Sphinx run, and any gate that
+  walks the tree twice.
+- [ ] Keep the warm pipeline under the recorded figure and the stat count flat.
+
+## v1.84.0
+
+### ci: Build an AppImage for the release
+
+Files:
+- create `.github/workflows/appimage.yml`
+- edit `.github/workflows/release.yml`
+- edit `docs/CREDITS.md`
+- edit `docs/THIRD_PARTY_NOTICES.md`
+- edit `docs/usage/installation.md`
+- edit `docs/usage/cli-reference-emit.md`
+
+Check: just check
+
+- [ ] Add an AppImage job that calls `mgrojo/alr2appimage-action`, not a
+  hand-written recipe.
+- [ ] Credit the action (MIT) and `alr2appimage` (GPLv3) in `docs/CREDITS.md`
+  and `docs/THIRD_PARTY_NOTICES.md`, because the action calls the tool.
+- [ ] Publish the AppImage beside the tarballs, with its checksum and its
+  attestation.
+- [ ] Name the release asset on the installation page.
+
+## v1.85.0
+
+### docs: Fact-check the standards claim
+
+Files:
+- edit `docs/usage/standards-do-178c.md`
+- edit `docs/usage/standards-iso-26262.md`
+- edit `docs/usage/standards-iec-62304.md`
+- edit `docs/usage/standards-selection.md`
+- edit `README.md`
+- edit `docs/contributing/debt.md`
+
+Check: just check
+
+- [ ] Check the DAL, ASIL, and class criteria against the published standards
+  and the authority guidance, and record the source beside each claim.
+- [ ] State the role in the usage pages and the README: adacovex prepares a
+  codebase for assessment; it does not certify.
+- [ ] State the ceiling before any badge: a self-check cannot establish DAL-A or
+  DAL-B, and the pages say so.
+- [ ] Open a debt row for a claim the team cannot support yet.
+
+### docs: List the v2.0.0 scope
+
+Files:
+- create `docs/contributing/release-2.0.0.md`
+- edit `docs/index.md`
+- edit `docs/contributing/debt.md`
+
+Check: just docs-check
+
+- [ ] Record the certification-scope change, the compliance verdict wording,
+  and every deprecation that needs a major version.
+- [ ] Record the standard levels each claim can support, and which one needs an
+  external assessor.
+- [ ] Name the release that removes each deprecated form, and its replacement.
+- [ ] State why the scope waits for a major release: a verdict changes meaning,
+  a public assessment output changes, and the ceiling changes what a badge
+  states.
+- [ ] Link the page from `docs/index.md`, so the toctree gate stays green.
