@@ -69,7 +69,7 @@ docs: rewrite the plan for v1.62.0 and ASCII-clean the perf notes
 
 After you finish a change, suggest the commit message and do not run
 the commit yourself unless the user asks for it. Give the message in a
-fenced block, state why the scope fits, name the version in `plan.md`
+fenced block, state why the scope fits, name the version in `PLAN.md`
 (the work plan at the repository root) the change belongs to, and say
 whether the change needs a MAJOR version.
 

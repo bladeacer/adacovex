@@ -1029,7 +1029,7 @@ needed, and never repeat what the diff shows.
 
 After you finish a change, always suggest the commit message and do not run
 the commit yourself unless the user asks for it. Give the message in a
-fenced block, state why the scope fits, name the version in `plan.md`
+fenced block, state why the scope fits, name the version in `PLAN.md`
 the change belongs to, and say whether the change needs a MAJOR
 version. This rule applies to every LLM session that changes the tree.
 
@@ -1097,7 +1097,7 @@ that describes it in the same change. Route by the kind of change:
 | SBOM parser, scope, licence, or resolution rule | `docs/usage/sbom*.md` |
 | Proof runner, contract support, diagnostics, counterexample | `docs/contributing/proving*.md`, `docs/proof/`, and the Ada docstrings `just doc` renders |
 | Cache, configuration key, or state directory | `docs/usage/configuration.md`, `docs/usage/configuration-state.md`, `docs/usage/cli-reference-options.md` |
-| Pipeline, gate, or measured performance | `docs/contributing/perf/*.md` and `plan.md` |
+| Pipeline, gate, or measured performance | `docs/contributing/perf/*.md` and `PLAN.md` |
 | Platform, installation, or packaging | `docs/usage/platforms.md`, `docs/usage/installation.md` |
 | Compliance standard, DAL/ASIL/class, or badge | `docs/usage/standards*.md`, `docs/compliance/`, `docs/badges/` |
 | Source layout, module boundary, or new package | This file's source tree and `docs/contributing/architecture*.md` |

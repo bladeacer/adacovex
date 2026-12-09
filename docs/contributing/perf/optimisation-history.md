@@ -12,7 +12,7 @@ still holds.
 
 ### Parallel pre-build steps + a packed directory memo (1.63.0)
 
-The driver was `plan.md` P1 and P2: the cold build and cold `prove` phases
+The driver was `PLAN.md` P1 and P2: the cold build and cold `prove` phases
 each needed a measured verdict, and the 1.61.0 profile put a 13 percent L1
 dcache-miss rate beside 14 106 warm `newfstatat` calls, and the 1.61.0
 direction memo put 14 597 warm `newfstatat` calls beside a 41.7 ms warm

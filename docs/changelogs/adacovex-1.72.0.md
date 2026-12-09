@@ -69,7 +69,7 @@ block in AGENTS.md, and `--check` is the `docs tree` gate.
 The flat `tools/doc-links.map` and `tools/update-doc-links.py` are retired.
 `just doc-links` became `just docs-tree`, and it is wired through
 `tools/tasks.py`, the justfile, the Makefile, and the AGENTS.md task table.
-AGENTS.md gains a change-to-page routing table, and plan.md drops the repeated
+AGENTS.md gains a change-to-page routing table, and PLAN.md drops the repeated
 session histories.
 
 ### C6: A warm `just check` passes 32 gates in 38.77 s

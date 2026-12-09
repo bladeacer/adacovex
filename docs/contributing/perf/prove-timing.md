@@ -113,7 +113,7 @@ from an older version never fills the gap.
   is far below 2x, so no stat gap opened.
 - Prove cold was not measured in this session, so its cell reads "not
   measured" rather than carrying the 1.76.0 time forward. The paired solver
-  comparison on `plan.md` reads 16.1.0 at 139.5-153.1 s and 16.2.0 at
+  comparison on `PLAN.md` reads 16.1.0 at 139.5-153.1 s and 16.2.0 at
   119.7-127.4 s with the cache and session wiped.
 
 ### 1.76.0 (the quiet re-measure)

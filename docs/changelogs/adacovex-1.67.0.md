@@ -170,7 +170,7 @@ and the build-once timing table (C6) closed the checkboxes that were still
 open at the time. Two checks were never part of this release and carry into
 v1.68.0: a real-run test of the composite action with a project
 configuration file, and one warm-tree `just check` budget measurement. See
-`plan.md` for both.
+`PLAN.md` for both.
 
 ## Proof Results
 
