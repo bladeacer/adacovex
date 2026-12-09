@@ -69,6 +69,7 @@ jobs:
             diagnostics-coverage-check \
             test-layout-check \
             portability-check \
+            unused-check \
             surface-parity-check \
             docs-tree-check \
             link-check \
