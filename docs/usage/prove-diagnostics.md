@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: one worked example per diagnostic case, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains --diagnostics finding formats and the diagnostics block that adacovex prove prints for each classified check kind.
+- ¬ Autofix covers the two mechanical warnings: statement has no effect and unreachable statement.
+- ¬ How to read a block: file:line:col error kind, prover identity, source location, check kind, fix hint, and counterexample when present.
+- ¬ Case list is generated from fixture projects under contract-errors; keep it in step with the diagnostics-coverage gate.
+- ¬ Links to counterexamples and the contributor proof-reading guide.
+-->
+
 `adacovex prove` runs [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) and reports every check it cannot prove.
 Each finding appears in a [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block) after the replay.
 This page shows that block for every check kind the tool classifies, generated from the fixture projects, so it cannot drift from the output.

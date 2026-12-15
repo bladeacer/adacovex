@@ -1,5 +1,12 @@
 # The dashboard document and its dependency views
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Dashboard is one self-contained HTML document with no external assets.
+- ¬ Tabs: Overview, Proof, Tests, Compliance, Dependencies, Charts, API, and Credits, with a live badge preview.
+- ¬ Dependency view has collapsible tree and nomnoml diagram, with scope badges for base, dev, transitive, vendored, and system entries.
+- ¬ Client-side filter hides non-matching nodes; clicking a dependency opens the split-view detail panel docked beside the view.
+-->
+
 This page covers the dashboard document itself: the tab structure, the dependencies tab and alternative diagram, the split-view detail panel, the global search, and the tree filter. The at-a-glance charts, robustness tier, JSON API, playground, and themes are on the [Web dashboard home page](dashboard.md) and [The dashboard JSON API and playground](dashboard-api.md).
 
 ## The HTML dashboard

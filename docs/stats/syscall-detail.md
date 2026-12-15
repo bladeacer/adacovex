@@ -1,5 +1,12 @@
 # Detailed syscall profile
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Raw syscall evidence for a warm pipeline run on the development build (-O1 -gnatn, checks on).
+- ¬ Full strace -f -c profile; where the newfstatat stats land, with counts and distinct paths.
+- ¬ openat opens and reads, and the prove warm profile with its floor.
+- ¬ Next steps list where repeated platform probes and per-directory repeats still sit; keep this evidence tied to the syscall stats page.
+-->
+
 This page keeps the raw syscall evidence for a warm pipeline run. It is a
 working record for the proof-performance item, not a release figure. The
 [measured figures](index.md) stay the release record, and this page exists so a

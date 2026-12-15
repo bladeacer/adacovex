@@ -1,5 +1,13 @@
 # VCS support and differential assessment
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ A VCS is not required for base functionality; differential modes need a repository.
+- ¬ When to use --compare-base and --coverage-delta for PR checks, release gates, and audit trails.
+- ¬ Supported VCS detection by marker file with command-probe fallback: git, Mercurial, Subversion, Fossil, and jj.
+- ¬ Recommendations to convert Subversion and Fossil repositories to git for the best experience.
+- ¬ Behaviour of --compare-base=REF snapshot and --coverage-delta=REF coverage gate.
+-->
+
 **A version control system is not required for base adacovex functionality.**
 
 This covers scanning, proof analysis, test parsing, compliance assessment, [SBOM](../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom) generation, dashboards, and caching.

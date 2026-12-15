@@ -9,6 +9,13 @@
 
 <!-- no-covex-docs-loc: landing page with the full navigation map, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Landing page and navigation map; each directory has one job: usage, glossary, contributing, api-docs, and the record directories.
+- ¬ Reader path: start with site transparency, then getting started, usage, standards, CI/CD, and changelog.
+- ¬ Contributor entry points: developer guide, repository layout, proving, architecture and companions, technical debt, requirements, IR, and LLM usage.
+- ¬ All links here are the manual's navigation; the toctree entries must keep every hand-written usage and contributing page reachable.
+-->
+
 This page is the index for all adacovex documentation. Pick a section
 relevant to you, or read the pages in the order below.
 

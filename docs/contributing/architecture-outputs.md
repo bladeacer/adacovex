@@ -1,5 +1,12 @@
 # Architecture: outputs and formats
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Output formats: ANSI terminal report, SVG badges, Markdown VERIFICATION.md and TRACE.md, HTML dashboard with JSON API, and CycloneDX/SPDX SBOM.
+- ¬ Native test framework with 2711 tests across 30 categories and no external test dependency.
+- ¬ Complexity subcommand boundaries, time zone resolution, and the build/documentation gates.
+- ¬ Read-only contract: adacovex scans the target and never edits the audited sources.
+-->
+
 This page covers the output formats, the build and documentation gates, and the reading contract. The dependency and proof-level design is on [Architecture Decisions](architecture.md); the IR, [DAL](../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal), scanning, and patch system are on [Architecture: verification and proof patches](architecture-verification.md); the pipeline order, the platforms, and the delivery channels are on [Architecture: pipeline, platforms, and delivery](architecture-pipeline.md).
 
 ## Output Formats

@@ -1,5 +1,13 @@
 # Architecture: pipeline, platforms, and delivery
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Supported platforms match Alire, with binary distribution for Linux, Windows, and macOS x86-64 and source builds elsewhere.
+- ¬ Delivery and versioning from one version source; CI and release attestation follow the same version.
+- ¬ Build-time linker output note (SFrame) and the pipeline execution order.
+- ¬ Progress reporting format with phase count and the in-place bar or one-line mode.
+- ¬ Swapping the GNAT compiler to the LLVM backend.
+-->
+
 This page covers the exact pipeline execution order, the supported platforms,
 the delivery and versioning channels, the build-time linker output, and how to
 swap the [GNAT](../glossary/ste100/identifiers.md#technical-name-gnat) compiler for an LLVM-backend GNAT. The output formats, the

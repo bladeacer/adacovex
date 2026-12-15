@@ -1,5 +1,13 @@
 # The composite action
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Details ./action.yml: installs Alire and GNAT, resolves gnatprove at run time, and obtains the version-matched binary or builds from source.
+- ¬ Optionally runs prove and run-tests, always runs the assessment, generates a proof-aware SBOM by default, and publishes summaries, outputs, and badge artifacts.
+- ¬ run-tests builds the target's native suite first; build: true builds adacovex in a scratch checkout and leaves the target untouched.
+- ¬ Version and ref resolution: exact tag, latest, vMAJOR, and vMAJOR.MINOR, always version-sorted.
+- ¬ Inputs table and defaults (target, compliance flags, gates, cache, scan scope, prove options); outputs, step summary, and result caching.
+-->
+
 This page details the composite action at `./action.yml`: what it does, its
 inputs and outputs, and its result caching. The quick start, the GitLab
 mapping, other CI systems, and the parity gate are on the [CI/CD home

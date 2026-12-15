@@ -1,5 +1,12 @@
 # Binary size and the bundled manual
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ just bench reports raw and stripped binary sizes.
+- ¬ Release profile strips debug information from 1.58.0 onward.
+- ¬ Bundled offline manual is the largest payload in the binary; composition and size options are measured here.
+- ¬ Links to benchmarking, docs bundle stats, and the binary-size stats page.
+-->
+
 `just bench` reports the raw and stripped binary sizes. The bundled offline
 manual is the largest single payload, so its composition is measured through
 the generator's own pipeline. The machine and the harness are on

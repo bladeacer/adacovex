@@ -1,5 +1,13 @@
 # Architecture: verification and proof patches
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Verification machinery: the src/ir synthesiser, DO-178C DAL compliance, source scanning, and the patch system.
+- ¬ IR layer: Target_Profiles bounded scalar types, IR_Synthesiser foreign type lowering, and IR_Bounds gnatprove fixture.
+- ¬ DAL assessment evaluates four criteria and maps proof bar plus test gate to the shared tier.
+- ¬ Source scanner extracts package names, subprograms, docstring annotations, and HLR tags; always-excluded directories stay out.
+- ¬ Patch system overlays docstrings and SPARK contracts without editing originals; proof patches are described further on the proving-patches page.
+-->
+
 This page covers the verification machinery: the IR synthesiser, the [DO-178C](../glossary/ste100/tooling-terms.md#technical-name-do-178c) [DAL](../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal) assessment criteria, source scanning, and the patch system (including [proof patches](../glossary/ste100/tooling-terms.md#technical-name-proof-patch) that add [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) contracts over vendored dependencies). The dependency and proof-level design is on [Architecture Decisions](architecture.md); the renderers, caching, delivery, and execution order are on [Architecture: outputs and pipeline](architecture-outputs.md).
 
 ## IR Synthesiser

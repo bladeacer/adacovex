@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: diagnostics matrix and mode reference, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ How adacovex prove reports output: concise local replay, --verbose raw stream, --diagnostics=json machine-readable findings, and --diagnostics shorthand.
+- ¬ Colour rules, cache replay behaviour, and GitHub ::error annotations in CI.
+- ¬ Clean run, coverage summary line, and the shape of a failing run block; --no-coverage hides the summary without changing the proof.
+- ¬ Machine-readable finding fields and the fix each finding asks for; contract typos are compile errors and provers may give up.
+- ¬ How to see before and after locally and the Ada_CRDT dogfood result; links to fixture cases and counterexamples.
+-->
+
 `adacovex prove` runs [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) and reports what it found. This page shows
 what the output looks like in each mode, and what each unproved check asks you
 to change. The contract rules are on

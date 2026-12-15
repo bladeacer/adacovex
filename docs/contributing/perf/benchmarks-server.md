@@ -1,5 +1,12 @@
 # Server throughput and latency
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Benchmarks the --serve HTTP/1.1 server with its worker pool.
+- ¬ API latency measured with hyperfine over curl on the development machine.
+- ¬ Concurrent load test uses tools/load_test.py, a pure-stdlib asyncio keep-alive client over 20-second runs.
+- ¬ Reports throughput and latency figures; links to benchmarking and docs generation methods.
+-->
+
 `--serve` runs a small HTTP/1.1 server with a worker pool. This page
 records its per-request cost and its throughput under concurrent
 keep-alive load. The machine and the harness are on

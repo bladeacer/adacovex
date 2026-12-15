@@ -1,4 +1,12 @@
 # The `sbom` subcommand
+<!-- no-covex-docs-loc: page carries rewrite notes, the line cap does not apply -->
+
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains when and why to generate a proof-aware SBOM with the adacovex sbom subcommand.
+- ¬ Formats: cyclonedx-json, spdx-json, and md; --out selects the path; standard flags label the compliance standard and level.
+- ¬ How to read the output; properties carried by the root component only; determinism with SOURCE_DATE_EPOCH, ordering, and exclusivity.
+- ¬ Root project declarations and language detection behaviour; links to resolution, transitive, system, and syft comparison pages.
+-->
 
 ## When and why to generate an SBOM
 

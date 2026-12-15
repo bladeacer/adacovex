@@ -2,6 +2,13 @@
 
 <!-- no-covex-docs-loc: reverse-chronological record, it grows with every release -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Reverse-chronological record of pipeline and prove optimisations.
+- ¬ Every entry names the measurement that drove it and the result it achieved.
+- ¬ Covers the packed directory memo, coverage share of warm prove, syscall reductions, and docs generation improvements.
+- ¬ Line cap opt-out marker because the record grows with each release.
+-->
+
 Reverse-chronological record of the optimisations that keep the pipeline and prove paths fast. Each entry names the measurement that drove it. Benchmark methodology and current figures are on [Performance](index.md); the `just prove` timing table is on [Prove timing and the optimisation review](prove-timing.md).
 
 ## Optimisation history

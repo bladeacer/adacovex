@@ -1,5 +1,13 @@
 # Proof patches: SPARK contracts over vendored code
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Proof patches exist so vendored code keeps its original files while contracts are proved over it.
+- ¬ Constraints: vendored sources are immutable, bodies must opt into SPARK_Mode, and a spec without contracts contributes nothing to proof.
+- ¬ Patch discovery in <target>/.adacovex/patches/; a patch with SPARK_Mode, Pre, Post, or Global is a proof patch; docstring-only patches never engage it.
+- ¬ Build_Patched_Copy merges into <target>/obj/adacovex-proof/ and the proof output is copied back; patch content is part of the prove cache key.
+- ¬ How to write a spec patch (.ads) and a body patch (.adb); untouched subprograms stay as they are; merge rules and examples.
+-->
+
 This page is the guide to [proof patches](../glossary/ste100/tooling-terms.md#technical-name-proof-patch): why they exist, how the `prove` [subcommand](../glossary/ste100/tooling-terms.md#technical-name-subcommand) applies them, writing `.ads` and `.adb` patches, matching rules, worked examples, and the common pitfalls. The design (the merge engine and patched-copy pipeline) is on [Architecture: verification and proof patches](architecture-verification.md). Proving a project and writing [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) contracts are on [Proving and writing SPARK proofs](proving.md).
 
 ## Proof patches: proving vendored dependencies

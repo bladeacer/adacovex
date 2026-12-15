@@ -1,5 +1,12 @@
 # Benchmarking adacovex
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Documents how to benchmark the pipeline and prove subcommand on the development machine.
+- ¬ just bench benchmarks build phases, assessment pipeline, and prove subcommand with hyperfine or bash time fallback.
+- ¬ Single-shot timing guidance with time and --no-cache for cold shapes.
+- ¬ Probe cache origin story: SBOM tool-version probes are cached so repeated builds do not re-run tools.
+-->
+
 This page documents how to benchmark the pipeline and the `prove`
 [subcommand](../../glossary/ste100/tooling-terms.md#technical-name-subcommand), the benchmark machine, and the raw sample output. The
 benchmark categories and the expected numbers are on

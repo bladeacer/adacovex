@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: setup and testing guide, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Contributor handbook: setting up the repository, prerequisites, and the native zero-dependency test suite.
+- ¬ New test category registration must update four places or the count-sync gates fail.
+- ¬ Documentation and dashboard tooling: Python gates keep pages and dashboard in step with source; lists generated artifacts and regeneration commands.
+- ¬ SPARK proof discipline: 0 unproved, 0 justified, no third SPARK_Mode Off package; just prove is the sub-gate.
+- ¬ Common workflows and the release process; line cap opt-out marker convention.
+-->
+
 This page is a human-readable tour of the adacovex codebase for people who want
 to build, test, or modify it. It supplements
 [CONTRIBUTING.md](https://github.com/bladeacer/adacovex/blob/main/CONTRIBUTING.md) (process, changelog format, PR rules).

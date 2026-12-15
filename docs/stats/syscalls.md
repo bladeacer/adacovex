@@ -1,5 +1,11 @@
 # Syscall profile
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ strace -c counts the syscalls of one warm pipeline run; counts are for comparison, never wall time.
+- ¬ Profile follows child processes with strace -f; this run spawns none, so every call belongs to adacovex.
+- ¬ A host without strace writes no table and says so; table is generated between perf-report markers.
+-->
+
 `strace -c` counts the syscalls of one warm pipeline run. strace serialises the workload, so the table is for counts, never for wall time. The profile follows child processes (`strace -f`); this run spawned none (`execve` is 1), so every call belongs to adacovex. A host without strace writes no table and says so.
 
 <!-- perf-report:begin -->

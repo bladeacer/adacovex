@@ -1,5 +1,12 @@
 # Release bundling, tags, and consumer manifests
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Every vX.Y.Z tag triggers release.yml, which calls the composite action with build, release, and test flags.
+- ¬ Release bundles: adacovex-vX.Y.Z.tar.gz per tag, with checksum and attestation.
+- ¬ Floating tags vMAJOR, vMAJOR.MINOR, and latest are force-pushed; the action resolves them to the highest version.
+- ¬ Consumer manifest prerequisites: depend on covex in alire-dev.toml for development, never alire.toml, to avoid broken release builds.
+-->
+
 This page covers the release version bundling, the floating tags, and the
 consumer-manifest prerequisites. The workflow files, the Markdown summaries
 and loud failures, and the debugging guide are on [CI/CD workflows,

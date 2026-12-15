@@ -1,5 +1,13 @@
 # Target project requirements
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Target is an Ada/SPARK project rooted at the repository root or a subdirectory.
+- ¬ Required inputs: .ads source files, gnatprove.out in one of the documented locations, and a supported test-result format.
+- ¬ Supported test formats: native Markdown runner tables, TAP, GNU Automake, Maven Surefire, and Unity.
+- ¬ Missing-data behaviour and the Ada/SPARK first-class language support list.
+- ¬ Strict mode scans all directories except always-excluded ones; patching and relaxed-mode skip rules cover vendored code.
+-->
+
 adacovex assesses an **Ada/[SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) project**. The target root can be the repository root or a subdirectory (via `--target=PATH`). For a meaningful report, the target must provide the items that follow. Any missing item shows as `N/A`.
 
 [DAL](../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal) checks that depend on the missing item report `Unmet`.

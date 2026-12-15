@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: platform and reader reference, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Supported platform columns: officially supported, tested, and from source; binary distribution for Linux, Windows, and macOS x86-64.
+- ¬ Test suite coverage per platform: Linux on every PR and main push, macOS and Windows on version bump, BSD and others via source.
+- ¬ Platform-agnostic design: word-size buffers, Long_Long_Integer counters, Adacovex.Paths, CPU detection, cache names legal on every platform.
+- ¬ Supported gnatprove versions with the 15.1.0 floor; status subcommand fields for platform, installation, toolkit, CPU, CI, and VCS tools.
+- ¬ Installing on other platforms, release binaries, and local man and tldr page paths.
+-->
+
 adacovex supports any platform that can run alire: packaging and delivery go
 through [Alire](../glossary/ste100/identifiers.md#technical-name-alire), so adacovex runs wherever Alire itself builds. The tool targets
 Ada 2012 and later together with [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) 2014, and uses only the [GNAT](../glossary/ste100/identifiers.md#technical-name-gnat) runtime, so

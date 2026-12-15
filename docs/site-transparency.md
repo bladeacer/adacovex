@@ -1,5 +1,14 @@
 # Documentation site transparency
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Deployed manual is a static site on Read the Docs; the project runs no web server and no account system.
+- ¬ Short-answer table: no project analytics, no cookies, no external script, no server-side search word, no paid advertisement, no flyout menu.
+- ¬ Provider counts page views in aggregate without a cookie; search runs from Sphinx's local search index in the browser.
+- ¬ Dashboard binds to 127.0.0.1, keeps only the adacovex-theme localStorage key, and writes no request log.
+- ¬ Binary makes no network call; optional toolkit setup reaches Alire, AdaCore, and GitHub only when the user asks for it.
+- ¬ How to verify with the browser network panel; change this page in the same change as docs/conf.py or the provider settings.
+-->
+
 This page states what the deployed adacovex manual records when you read it.
 The deployed manual is at <https://adacovex.readthedocs.io/en/latest/>. The
 project runs no web server and no account system, so the project itself records

@@ -1,5 +1,11 @@
 # Docs bundle size and cost
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Offline manual is one generated Ada spec carrying every page, stylesheet, script, and badge.
+- ¬ Size is the bytes the binary must hold and carry; compares the two build shapes.
+- ¬ Table is generated between perf-report markers; link the method to benchmarking and docs generation.
+-->
+
 The offline manual is one generated Ada spec that carries every page, stylesheet, script, and badge. Its size is the bytes the binary must hold. The cost is `tools/gen-docs.py` in two shapes: a tree with no Sphinx build directory (the committed spec's fingerprint already records the sources) and a full rebuild.
 
 <!-- perf-report:begin -->

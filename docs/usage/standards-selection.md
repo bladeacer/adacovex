@@ -1,5 +1,13 @@
 # Selecting a standard and reading the reports
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ One safety case is relabelled per standard; dedicated level flags --dal, --asil, and --class resolve to the shared rigour tier.
+- ¬ Equivalent forms such as --asil=B and --standard=iso26262 --dal=C; --standard selects the labelling standard.
+- ¬ --standard=all runs one assessment and emits do178c.svg, iso26262.svg, and iec62304.svg without re-scanning or re-proving.
+- ¬ Dashboard and SBOM record the standard and level; SBOM properties adacovex:standard, adacovex:level, and adacovex:dal_target are tabulated.
+- ¬ Implementation notes: Compliance_Standard type in Adacovex.Types and the level parsers.
+-->
+
 adacovex computes one safety case and re-labels it per standard. This page
 covers the flags that select a standard, and the labels the reports and the
 [SBOM](../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom) carry. The per-standard pages are

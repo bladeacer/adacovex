@@ -1,4 +1,12 @@
 # CLI flag details: serving, CI, and tool options
+<!-- no-covex-docs-loc: page carries rewrite notes, the line cap does not apply -->
+
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Detailed serving options: --serve, --theme, --port, --serve-workers, and --watch / --no-watch.
+- ¬ Time zone selection with --tz and --timezone, plus file and directory exclusion behaviour.
+- ¬ Tool and result commands: --version, completion, man, tldr, --verbose, and --help.
+- ¬ CI threshold gates --require-*, result cache flags (--cache, --no-cache, --cache-dir, --cache-max, --cache-expiry, --cache-clear), and their defaults.
+-->
 
 This page details the serving flags (`--serve`, `--theme`, `--port`,
 `--serve-workers`, `--watch`/`--no-watch`, `--tz`), the [subcommands](../glossary/ste100/tooling-terms.md#technical-name-subcommand) with flags of their own

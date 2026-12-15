@@ -1,5 +1,12 @@
 # ISO 26262 and the ASIL levels
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains ISO 26262 and the ASIL levels A to D plus QM.
+- ¬ Same four assessment criteria as DO-178C; only proof bar and test gate strictness change.
+- ¬ Maps ASIL levels onto the shared rigour tier; --asil selects the standard and tier, or --dal selects the shared tier directly.
+- ¬ Keeps the same evidence and artifacts as DO-178C with ISO 26262 labels.
+-->
+
 [ISO 26262](../glossary/ste100/tooling-terms.md#technical-name-iso-26262) is the automotive functional-safety standard. It applies the same
 rigour to road-vehicle software, such as braking, steering, and powertrain
 control. Every item is assessed at one of four Automotive Safety Integrity

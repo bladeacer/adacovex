@@ -1,5 +1,13 @@
 # Credits
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Maintainer attribution for bladeacer.
+- ¬ SimpleEnglish skill is the one vendored third-party work; the vendored copy lives under skills/simple-english/.
+- ¬ Full licence details and component tables live in docs/THIRD_PARTY_NOTICES.md; this page is the short record.
+- ¬ Credits for performance-engineering tools, the syft SBOM comparison, Sphinx/MyST/Furo docs generation, and Read the Docs hosting.
+- ¬ Diataxis attribution is planned as a separate change and must be added here and to the notices.
+-->
+
 bladeacer develops and maintains adacovex.
 
 ## SimpleEnglish skill

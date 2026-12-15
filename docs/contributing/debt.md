@@ -1,5 +1,12 @@
 # Technical debt register
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Tracks technical debt from the v1.69.0-v1.75.0 releases with state values (open, accepted, closed) and closing conditions.
+- ¬ Standing constraints repeat two rules that never expire, including the SPARK_Mode Off exemption for Types.Implementation and Complexity.
+- ¬ Register rows carry an owner release, evidence, accepted rationale, and the condition that closes the entry.
+- ¬ New debt needs a row in the same change when a measured regression or unsupported claim is accepted.
+-->
+
 This page records the technical debt that the v1.69.0-v1.75.0 releases
 surfaced. Each entry states the defect, the condition that closes it, and
 its state. An entry leaves this page only when the plan that owns it closes

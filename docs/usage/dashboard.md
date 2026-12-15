@@ -1,5 +1,12 @@
 # Web dashboard and JSON API
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Run adacovex --target=. --serve --port=8080 to assess and then serve the dashboard.
+- ¬ Self-contained HTML document with an overview, proof radar, tests donut, doc coverage donut, and dependency scope ring.
+- ¬ How to interpret the charts: green for full metrics, red slices for regressions or missing data, and tier-letter drops for average movement.
+- ¬ Links to the deeper dashboard pages for charts, dependency views, JSON API, themes, and the bundled offline manual.
+-->
+
 `adacovex --target=. --serve --port=8080` runs the full assessment and then
 starts a built-in HTTP/1.1 server (no external web stack) serving a
 **viewable HTML dashboard**, a machine-readable JSON API, and the SVG

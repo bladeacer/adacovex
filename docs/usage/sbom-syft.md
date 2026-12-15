@@ -1,5 +1,12 @@
 # SBOM comparison with syft
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Compares adacovex SBOM coverage with Anchore's syft on one dated development machine run.
+- ¬ Findings and the ecosystems adacovex reads as the union of its language set and Ada.
+- ¬ Gaps worth closing fit the zero-dependency rule; rejected gaps explain why installed-environment cataloguing and similar work stays out.
+- ¬ Dogfood projects beside the checkout regression-check the parser; links to the main SBOM pages.
+-->
+
 [syft](https://github.com/anchore/syft) is an Anchore [SBOM](../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom) generator
 (Apache-2.0) that catalogues software from a container image, a directory, or
 an archive. It is the reference point this page measures adacovex against.

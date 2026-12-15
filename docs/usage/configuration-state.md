@@ -1,5 +1,12 @@
 # Configuration state and environment
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ State directories beside the configuration file; ADACOVEX_STATE_HOME replaces all three with one tree.
+- ¬ What each directory holds, including the data-directory rename recorded in 1.74.0.
+- ¬ Environment variables table and their effects.
+- ¬ How to reset state by deleting a directory or pointing the tool at another location.
+-->
+
 The configuration file sits beside adacovex's machine-local state. This page
 documents the state directories, the environment variables, and how to reset
 that state. The file's keys are on

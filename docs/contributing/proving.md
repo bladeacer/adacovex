@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: proof guide with worked examples, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ How adacovex runs gnatprove through adacovex prove and how the proof result is graded.
+- ¬ What a proof contains: verification conditions, proof levels Stone to Platinum, and SPARK proof coverage.
+- ¬ Writing SPARK contracts: Pre, Post, Global, SPARK_Mode, loop invariants; bodies must opt in to SPARK_Mode On.
+- ¬ Strict versus relaxed mode and proof patches for vendored code; links to patches and diagnostics pages.
+- ¬ Proof discipline: no third SPARK_Mode Off package and no justified VCs.
+-->
+
 adacovex runs [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove), reads its summary, and grades the result against
 the [SPARK assurance levels](../api-docs/adacovex-spark-levels.md). This page
 is the guide to both halves: **how proving works** under adacovex, and

@@ -1,5 +1,12 @@
 # IEC 62304 and the safety classes
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains IEC 62304 and the three safety classes A to C.
+- ¬ Same four assessment criteria as DO-178C; only proof bar and test gate strictness change.
+- ¬ Maps safety classes onto the shared rigour tier; --class selects the standard and tier, or --dal selects the shared tier directly.
+- ¬ Keeps the same evidence and artifacts as DO-178C with IEC 62304 labels.
+-->
+
 [IEC 62304](../glossary/ste100/tooling-terms.md#technical-name-iec-62304) is the medical-device software lifecycle standard. It classifies
 software into [safety classes](../glossary/ste100/tooling-terms.md#technical-name-safety-class) A, B, and C by the severity of the harm that a
 failure can cause.

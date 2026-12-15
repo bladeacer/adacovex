@@ -1,5 +1,12 @@
 # Commit Messages
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Conventional Commits format <type>(<scope>): <description>, with types table.
+- ¬ Scope table is the only allowed source of scopes; add a row before using a new scope.
+- ¬ Rules: subject up to 72 characters, starts with a verb, no full stop, British English; atomic commits and staging rules.
+- ¬ Examples and the rule to suggest a commit message rather than run the commit.
+-->
+
 adacovex uses Conventional Commits. The format is
 `<type>(<scope>): <description>`. These conventions live on this page so
 human contributors and [LLM coding agents](llm-usage.md) read and apply

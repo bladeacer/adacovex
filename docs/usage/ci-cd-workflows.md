@@ -1,4 +1,13 @@
 # CI/CD workflows, summaries, and release bundling
+<!-- no-covex-docs-loc: page carries rewrite notes, the line cap does not apply -->
+
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Covers ci.yml, version-bump.yml, and release.yml and which trigger runs which jobs.
+- ¬ ci.yml runs cheap quality gates, build plus native suite, and --standard=all self-assessment on PRs, main pushes, and manual dispatch.
+- ¬ version-bump.yml runs the macOS and Windows native suite only when the version in alire-dev.toml moves.
+- ¬ release.yml requires the tag on main, re-runs quality gates and coverage delta, then platform build, action regression, e2e, publish.
+- ¬ Every run writes a GITHUB_STEP_SUMMARY table; threshold failures fail loudly; each gate is plain python3 tools/tasks.py, so runners need no make or just.
+-->
 
 This page covers the GitHub Actions workflows, the Markdown summaries and loud failures, the release version bundling, floating tags, and the consumer manifest prerequisites. The composite action, its inputs and outputs, and result caching are on [the CI/CD home page](ci-cd.md).
 

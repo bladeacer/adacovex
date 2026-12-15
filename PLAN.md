@@ -6,6 +6,22 @@ runs v1.82.0 to v1.85.0: a Diataxis manual in the maintainer's own words,
 proof performance, packaging, and the accuracy pass before v2.0.0. Every change
 follows AGENTS.md, and the `Check:` target on a feature is the local run.
 
+## Standing rules
+
+- The docs rewrite is by hand. Each hand-written page that needs a rewrite
+  carries a hidden block at its top of `- ¬` bullet lines. Each bullet states
+  one key point or detail of the original intent so the maintainer can use
+  their own words. A page with a `¬` bullet is due; a page with no `¬` is
+  done. Use `¬` only for these blocks, because the checker is one regex
+  search for `¬`.
+- Leave `docs/api-docs/`, `docs/changelogs/`, and `docs/glossary/` out of the
+  `¬` marker set. `docs/stats/` and the other generated records keep their
+  `¬` bullets outside the generated regions.
+- For every future code change that needs a docs change, name in the plan
+  entry each file under `docs/` to update and its key points before the
+  change starts. When the change lands, add or update the `- ¬` bullets in
+  the same change.
+
 ## v1.82.0
 
 ### docs: Map the manual to Diataxis
@@ -24,14 +40,12 @@ Files:
 Check: just check
 
 - [ ] Give every hand-written page one Diataxis kind, and write the kind in the
-  key-point block at the top of the page.
+  page's `¬` key-point block at the top of the page.
 - [ ] Move and rename the usage, contributing, and proof pages into the four
   sections, so a reader picks a door by the shape of the question.
 - [ ] Keep `docs/compliance/`, `docs/badges/`, `docs/changelogs/`,
   `docs/api-docs/`, `docs/stats/`, `docs/glossary/`, and `docs/tldr/` at their
   paths, because a published artefact or the CLI links there.
-- [ ] Keep an old address working with a redirect page that links to the new
-  page, so a bookmarked link never dies.
 - [ ] Hold the glossary, the installation page, the contributor guide, the
   benchmarks, the API reference, and the changelog index to three clicks or
   fewer from `docs/index.md`.
@@ -44,32 +58,36 @@ Check: just check
 
 Files:
 - create `tools/check-rewrite-status.py`
+- edit `tools/ascii-check.py`
 - edit `tools/taskkit/gates.py`
 - edit `tools/taskkit/checks.py`
 - edit `tools/tasks.py`
 - edit `justfile`
 - edit `.github/workflows/ci.yml`
 - edit `tools/test_tasks.py`
+- edit `tools/test_misc.py`
 - edit `tools/testsupport.py`
 - edit `AGENTS.md`
 - edit `docs/contributing/developer-guide.md`
-- edit every hand-written page under `docs/`
+- edit every hand-written page under `docs/` and `README.md`
 
 Check: just rewrite-check
 
-- [ ] Define a comment block at the top of each hand-written page, with the
-  page's Diataxis `kind`, a `status` of `todo`, `doing`, or `done`, and up to
-  five key points.
-- [ ] Fail when a hand-written page has no block, or when a block lacks a field
-  or carries an unknown `kind`; never fail on a `todo` page.
-- [ ] Print the count of `todo`, `doing`, and `done` pages, so the rewrite
+- [ ] Add a hidden block at the top of each hand-written page with `- ¬`
+  bullet lines that state the page's key points and original intent. Leave
+  `docs/api-docs/`, `docs/changelogs/`, and `docs/glossary/` unmarked.
+- [ ] Make the checker a regex search for `¬`: a page with one or more `¬`
+  bullets is due, and a page with no `¬` is done.
+- [ ] Print each due page and the count of due and done pages, so the rewrite
   progress is visible in the gate summary.
+- [ ] Never fail on a page that is still due; fail only when the marker set
+  is impossible to scan.
 - [ ] Wire the gate into `just check`, the task list, the CI quality job, and
   the AGENTS.md task table.
-- [ ] Add unit tests for a missing block, a malformed block, and a `todo` page
-  that must pass.
-- [ ] Add the block to every hand-written page under `docs/`, with the key
-  points taken from the page itself.
+- [ ] Allow the `¬` character in Markdown in `tools/ascii-check.py`, and add a
+  unit test for the Markdown marker and the rejected non-Markdown case.
+- [ ] Add the marker block to every hand-written page under `docs/` and
+  `README.md`, with the key points taken from the page itself.
 
 ### docs: Rewrite the manual in our own words
 
@@ -85,7 +103,7 @@ Check: just check
 
 #### Change R16.6a: Page notes
 
-- [ ] Summarise each page's key points in its block, in one line each, before
+- [ ] Summarise each page's key points in its `¬` block, in one line each, before
   any prose changes.
 - [ ] Explain every page in the maintainer's own words on top of those points,
   and keep the original meaning, the figures, and the commands unchanged.
@@ -112,7 +130,9 @@ Check: just check
 - [ ] Read every generated page under `docs/api-docs/` and confirm each
   subprogram entry has description text; fix the Ada docstring, then run
   `just doc`.
-- [ ] Flip each page marker to `done` when its rewrite reads correctly.
+- [ ] Delete each page's `¬` bullet block when its rewrite reads correctly, so
+  the checker reports the page as done. Do not add `¬` blocks to the API,
+  changelog, or glossary pages.
 - [ ] Hold the STE100 rules and the four-sentence paragraph rule on every
   rewritten page.
 
@@ -123,9 +143,10 @@ Files:
 
 Check: just check
 
-- [ ] Write the key pointers the README must carry as a comment block at the top
-  of the file: what adacovex is, what it checks, the install line, the first
-  command, the standards, where the manual starts, and how to contribute.
+- [ ] Write the key pointers the README must carry as `- ¬` bullet lines in
+  its hidden block at the top of the file: what adacovex is, what it checks,
+  the install line, the first command, the standards, where the manual starts,
+  and how to contribute.
 - [ ] Keep the badges, the link list, the tables, and the CLI reference block;
   the maintainer keeps, reorders, and rewrites them.
 - [ ] Leave the prose to the maintainer, and rewrite it only after the manual is

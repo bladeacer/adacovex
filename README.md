@@ -6,6 +6,16 @@ A zero-dependency Ada/SPARK formal verification and compliance toolkit for cover
 analysis, proof verification, test-result parsing, multi-standard safety-compliance
 assessment (DO-178C / ISO 26262 / IEC 62304), and interactive dashboards.
 
+<!-- no-covex-docs-loc: page carries rewrite notes, the line cap does not apply -->
+
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Project tagline, badges, and feature list: scanning, proof analysis, test parsing, compliance, outputs, differential assessment, caching, tooling, and scale.
+- ¬ Quick start install line and first command; the full installation routes live on the installation page.
+- ¬ Links to the manual, platform support, installed tooling, CLI reference, and examples.
+- ¬ Sections for target project requirements, docstrings and patches, compliance levels, and development.
+- ¬ Rewrite must keep the badges, link list, tables, and CLI reference fence; the maintainer chooses the new wording and order.
+-->
+
 Distributed as a single self-contained binary built on the standard GNAT runtime, `adacovex`
 requires no external runtime package dependencies. The `prove` subcommand resolves `gnatprove`
 at run time to perform formal verification checks.

@@ -1,5 +1,12 @@
 # adacovex usage guide
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Section entry page for the user guide; each page stands alone and links to the API reference for exact subprograms and flags.
+- ¬ States the style rules: British English, ASD-STE100, four-sentence paragraphs, and the Technical Names glossary.
+- ¬ Explains the task-first layout and the For contributors blockquote convention for build and CI detail.
+- ¬ Groups links into Install and run, Assess a project, Read the results, Publish in CI, and Manage the toolkit, then Where to look next.
+-->
+
 This section holds the user guide for adacovex. Each page stands on its own.
 You can read one page without the others, and every page links to the
 [API reference](../api-docs/index.md) for the exact subprogram or flag.

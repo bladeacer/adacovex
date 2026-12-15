@@ -1,5 +1,14 @@
 # The bundled offline manual
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ The --serve server serves the bundled offline manual at /docs, with and without the trailing slash.
+- ¬ Bundles the same Markdown source as the online manual, including pages, styles, scripts, badges, and Sphinx search; PNG screenshots are omitted.
+- ¬ Missing page returns the manual's own 404 page with a 404 status.
+- ¬ Each asset is pre-compressed with gzip and base85-encoded in the generated Ada spec; sidebar navigation is injected from _nav/ by a small script.
+- ¬ Rebuild decision: fingerprint hit keeps the committed spec, changed page rebuilds incrementally and verified, added or removed page rewrites all pages, failure falls back to clean rebuild.
+- ¬ Contributor details: gen-docs.py, obj/adacovex-docs-encode/ cache, and the size method on the perf and stats pages.
+-->
+
 The `--serve` server serves the **bundled offline manual** at `/docs` (both
 spellings, with and without the trailing slash, reach the same page). This
 page covers what is bundled, how it is compressed and encoded, and how its

@@ -1,5 +1,12 @@
 # AI / LLM Usage in this Project
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ AI assistance disclosure for boilerplate, contract drafts, and docstring formatting.
+- ¬ Explains why the code can be trusted: contracts, proofs, native tests, and generated evidence anchor every claim.
+- ¬ AGENTS.md is the machine-readable project instructions file; agents must follow its gates and documentation currency rules.
+- ¬ How to verify claims instead of trusting them and the safe fork or branch workflow through just check.
+-->
+
 This page collects everything about how AI tooling is used in the adacovex
 project: the disclosure, why the code is trustworthy despite AI assistance, how
 LLM agents are expected to work on the codebase, and the honest limits of

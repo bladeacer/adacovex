@@ -1,5 +1,12 @@
 # SBOM transitive dependencies
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ A manifest states declared packages; a lockfile states the resolved set, which adacovex reads as transitive scope.
+- ¬ Lists the supported lockfiles for Cargo, Poetry, Gemfile, Composer, npm, NuGet, Swift, Pub, and Mix.
+- ¬ GitHub Actions workflow actions (uses: owner/repo@ref) become dev-scope pkg:github components.
+- ¬ Keeps the superset from the lockfile rule consistent with the AGENTS.md dependency view description.
+-->
+
 A manifest states the packages a project **declares**. A lockfile states the
 set the project actually **resolves**, which is larger, because each declared
 package pulls its own. A CI workflow states a third shape: the actions the

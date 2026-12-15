@@ -1,5 +1,13 @@
 # Installing adacovex
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Quick start with Alire and gnatprove, including the PATH setup.
+- ¬ Three install routes: project alire-dev.toml declaration (recommended), global alr install, and GitHub release bundle.
+- ¬ Building from source with git clone and Alire, with prerequisites.
+- ¬ Version source per installation method: ADACOVEX_VERSION, alire-dev.toml, or alire.toml.
+- ¬ Keeping the man page and tldr page in sync with adacovex man and adacovex tldr.
+-->
+
 ## Quick start
 
 1. **Install** via [Alire](../glossary/ste100/identifiers.md#technical-name-alire): `alr install covex gnatprove && export PATH="$HOME/.local/bin:$PATH"`

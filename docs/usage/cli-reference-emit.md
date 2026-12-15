@@ -1,5 +1,12 @@
 # CLI flag details: emitted reports, scan scope, and differential modes
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Flags that write artifacts: automatic SBOM (--no-sbom, --sbom-format), SVG (--emit-svg, --no-svg), Markdown (--emit-markdown, --no-md), metrics export (--emit-metrics), and --no-progress.
+- ¬ Scan-scope flags: --skip-dir, --no-gitignore, and strict versus relaxed mode.
+- ¬ Differential flags --compare-base and --coverage-delta with VCS support notes.
+- ¬ Alias forms and output-path defaults; keep the flag set in step with the docs-coverage and action-parity gates.
+-->
+
 This page details the flags that write artifacts (the automatic [SBOM](../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom) and the
 `--emit-*` family), the scan-scope flags (`--skip-dir`, `--relaxed`), and the
 [differential assessment](../glossary/ste100/tooling-terms.md#technical-name-differential-assessment) modes (`--compare-base`, `--coverage-delta`) with

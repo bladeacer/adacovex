@@ -1,5 +1,12 @@
 # Contributor guide: repository layout and generated artifacts
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Layout half of the contributor guide: repository tour of src/ and every package directory.
+- ¬ Generated artifacts and their generators, including the Ada template specs, API docs, SBOM, and docs bundle.
+- ¬ Test root layout, fixture projects, and the agents-tree map.
+- ¬ Keeps the architecture tree in AGENTS.md aligned with the source tree via gen-agents-tree.
+-->
+
 This page is the layout half of the [contributor guide](developer-guide.md):
 the source tree, the execution pipeline, where a change belongs, and which
 artifacts are generated rather than edited. Setup, testing, and the proof

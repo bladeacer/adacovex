@@ -1,5 +1,12 @@
 # Measured figures
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Record of measured adacovex figures; each page states version, host profile, command, and raw result.
+- ¬ just perf-report writes the marked regions; never edit a number by hand, run the task.
+- ¬ At-a-glance table, host profile, and what the numbers mean; a figure without its host profile is not comparable.
+- ¬ Links to the metric families: timings, binary size, syscalls, cache, docs bundle, and native test counts.
+-->
+
 This section is the record of measured adacovex figures. Each page states the version, the host profile, the command, and the raw result. The method lives on [Benchmarking adacovex](../contributing/perf/benchmarks.md), and the reverse-chronological record of the work is on [Performance optimisation history](../contributing/perf/optimisation-history.md).
 
 `just perf-report` writes the tables on these pages. It measures the shapes in `tools/bench.py`, keeps the raw report in `obj/perf-report/latest.json`, and rewrites only the marked region of each page. Do not edit a number by hand; run the task instead.

@@ -1,5 +1,12 @@
 # Performance and benchmarks
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Zero-dependency CLI with the assessment pipeline as its hot path.
+- ¬ Shapes that matter: cache hits and misses, cold first run, and the 7-day default cache TTL.
+- ¬ Reading a number requires host, load, and warm/cold context; a fresh clone is expected to be slow.
+- ¬ Where the method lives: benchmarking guide, measured figures, prove timing, and optimisation history.
+-->
+
 adacovex is a zero-dependency CLI, and its hot path is the assessment pipeline.
 The numbers below are the result a user cares about: how long a run takes and
 which cache shape produces it. The method, the benchmark tools, and the

@@ -1,5 +1,11 @@
 # Pipeline, prove, build, and docs timings
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Timing values are means with standard deviation; just perf-report uses hyperfine when present.
+- ¬ Reading a row: pipeline cold pays scan, SBOM walk, and renderers with an empty cache; prove warm serves the stored proof.
+- ¬ Table is generated between perf-report markers with version and host profile beside it.
+-->
+
 A timing is a mean of the stated number of runs, with the standard deviation beside it. `just perf-report` uses hyperfine when it is installed and a wall-clock loop otherwise, and the tool that measured each row is stated under the table. The cold shapes wipe only a temporary cache, so the tree's own cache and gnatprove session stay intact. The build profile in the host profile decides the absolute values: a development build carries runtime checks and an optimised release build is faster.
 
 <!-- perf-report:begin -->

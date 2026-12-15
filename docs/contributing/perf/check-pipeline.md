@@ -1,5 +1,13 @@
 # The `just check` pipeline
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ just check is the single verification entry point and runs every gate CI runs.
+- ¬ Gate order lives in CHECK_GATES in tools/taskkit/checks.py; the runner shares it and tools/tests.py reads it.
+- ¬ Three short serial phases around one parallel phase, with preflights, SKIP reasons, and a PASS/FAIL/SKIP summary.
+- ¬ Every run prints a gate-timing table; records the v1.74.0 reference run and the 15b measurement.
+- ¬ The 60-second budget is a warm-tree target with warm result cache, warm build, and warm docs.
+-->
+
 `just check` is the single verification entry point. It runs every gate CI
 runs, keeps going past a failure, and prints a PASS/FAIL/SKIP summary. This
 page records how the pipeline is orchestrated and where its wall time goes.

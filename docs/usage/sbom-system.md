@@ -1,5 +1,12 @@
 # SBOM system dependencies
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Reports build tools that a project's dev-facing files reference; only authored build files and their command text count.
+- ¬ Curated tool table is closed: a tool absent from it never appears; comments do not register while a leading shebang is command text.
+- ¬ Version probes are cached per tool fingerprint and never hardcoded.
+- ¬ system is a first-class scope with pkg:generic components, no guessed link or licence, and the resolved version only.
+-->
+
 adacovex reports the build tools a project's dev-facing files reference
 and that are installed on `PATH` as `system`-scope components. This page
 covers which tools qualify, how their versions are probed, and how the

@@ -1,5 +1,12 @@
 # SBOM dependency resolution
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Language detection for vendored trees and dependency directories.
+- ¬ Licence resolution from local manifests first, then the package registry when the manifest is silent.
+- ¬ Transitive lockfile resolution and the lockfile names adacovex reads.
+- ¬ System dependencies come from the curated tool table; test dependencies use the test scope; comparison and dogfood regression against syft.
+-->
+
 This page covers language detection, licence resolution (local manifests and the package registry), system dependencies, and test dependency classification. The root project's own manifests, output formats, and usage are on [The `sbom` subcommand](sbom.md#root-project-declarations).
 
 ## Language detection

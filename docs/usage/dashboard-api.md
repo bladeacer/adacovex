@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: API reference page, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Standard-awareness: dashboard and API record the selected compliance standard and native level label.
+- ¬ JSON API endpoints: /api/metrics for the assessment, /api/deps for the graph, /api/spark for proof coverage, /api/info and /health for server state, /api/endpoints for the catalog, and /api/watch for re-scan polling.
+- ¬ API playground tab fetches /api/endpoints and runs GET requests; /api/metrics runs first so the tab always has content.
+- ¬ Theme resolution order: URL ?theme= query parameter, then --theme CLI choice, then saved adacovex-theme localStorage, then the system theme.
+- ¬ Related flags include --theme and the serving flags; no cookie is set.
+-->
+
 This page covers the JSON API endpoints, the API playground, themes, and the dashboard-related CLI flags. The tabs and charts are on the [Web dashboard home page](dashboard.md); the dashboard internals and dependency views are on [The dashboard document and its dependency views](dashboard-html.md).
 
 ## Standard-awareness

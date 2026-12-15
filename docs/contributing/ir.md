@@ -1,5 +1,13 @@
 # A gnatprove-friendly IR for lowered code
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains the gnatprove-friendly IR for lowered foreign code.
+- ¬ Problem: foreign declarations need contracts before gnatprove can discharge proof obligations.
+- ¬ Building blocks: Adacovex.Target_Profiles bounded types, IR_Synthesiser name lowering, and IR_Bounds proved fixture.
+- ¬ Proof and performance ledger records 0 unproved VC results for the IR pieces.
+- ¬ Long-term direction in increasing cost order and links to the IR API docs.
+-->
+
 adacovex audits Ada/[SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) projects. Some of the code it audits is written in
 a foreign style: C-style integer types (`int32_t`, `size_t`), unchecked
 arithmetic, and subprogram signatures that carry no SPARK contracts. Such

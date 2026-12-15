@@ -1,4 +1,13 @@
 # adacovex CLI Reference
+<!-- no-covex-docs-loc: page carries rewrite notes, the line cap does not apply -->
+
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Quick reference: usage synopsis, contextual help topics, full flag table, strict versus relaxed mode, exit codes, terminal colour, and sbom subcommand.
+- ¬ A bare adacovex prints usage and exits 0; a run names its target with --target=.
+- ¬ Shorthands and aliases are listed; -l is only the GNATprove proof level and never a compliance tier.
+- ¬ Contextual help frame and unknown topic or flag suggestions.
+- ¬ Exit code meanings and colour behaviour under CI, NO_COLOR, and a dumb terminal; examples close the page.
+-->
 
 This page is the quick reference: usage, the full flag table, and a short
 note per flag. Feature-specific detail is in dedicated pages (linked from

@@ -2,6 +2,13 @@
 
 <!-- no-covex-docs-loc: one worked block per contract kind, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Counterexample search asks the prover for a breaking input on every failed check; enabled by default with --counterexamples=on|off.
+- ¬ States the proof-time cost of the search on a failed check.
+- ¬ How to read a counterexample line naming the input that breaks the check.
+- ¬ Worked diagnostics block per contract kind; keep examples tied to real prover output.
+-->
+
 `adacovex prove` asks the prover for a breaking input on every failed check.
 That input is the counterexample.
 The [diagnostics block](../glossary/ste100/proof-terms.md#technical-name-diagnostics-block) prints the input beside its fix hint.

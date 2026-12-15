@@ -2,6 +2,13 @@
 
 <!-- no-covex-docs-loc: subcommand reference page, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Detailed descriptions of the assessment flags and the status, complexity, and other subcommands.
+- ¬ Covers --target, --manifest, compliance selection (--standard, --dal, --asil, --class, tier tokens), and threshold gates.
+- ¬ Covers complexity options --excludes and --skip-path, plus status, complexity, init, and help topics.
+- ¬ Each flag entry states effect, default, aliases, and related flags; keep the wording aligned with the parser and the man page.
+-->
+
 This page details the assessment flags (`--target`, `--dal`, `--standard`, and the rest), the `status` and `complexity` [subcommands](../glossary/ste100/tooling-terms.md#technical-name-subcommand), the `prove` subcommand, and the per-file opt-out markers. The flag summary table, [exit codes](../glossary/ste100/tooling-terms.md#technical-name-exit-code), the `sbom` subcommand, and worked examples are on the [CLI reference](cli-reference.md); the output, serving, differential, and gate flags are on [CLI flag details: output and CI options](cli-reference-options.md).
 
 ## Flag details

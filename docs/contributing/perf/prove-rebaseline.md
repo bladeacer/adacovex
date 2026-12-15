@@ -1,5 +1,12 @@
 # The 1.55.0 timing re-baseline
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains why the 1.55.0 timing re-baseline was needed and the method used on the 12-core development machine.
+- ¬ Standing protocol rather than a one-off; every later figure follows it.
+- ¬ The fully cold shape tells the first-run cost on a new checkout; every other shape is flat or slightly better.
+- ¬ What the three 1.55.0 changes cost and the two shapes that are easy to confuse.
+-->
+
 This page holds the timing figures taken with the 1.55.0 work and the method
 that makes a figure on this machine comparable. The per-phase table and the
 reading notes live on [Prove timing and the optimisation

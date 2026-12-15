@@ -1,5 +1,12 @@
 # DO-178C and the DAL levels
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Explains DO-178C and the five DAL levels A to E by failure condition severity.
+- ¬ What adacovex checks: requirement traceability, no orphan tags, passing tests at DAL A-D, and the minimum SPARK level per DAL.
+- ¬ States that structural coverage (MC/DC or statement) is not assessed and stays with the project.
+- ¬ DAL-C is the default; select another with --dal; Gold is the compliance baseline and Platinum is best-effort only.
+-->
+
 [DO-178C](../glossary/ste100/tooling-terms.md#technical-name-do-178c) is the airborne-software standard. It defines how a team designs,
 implements, verifies, and certifies software that flies an aircraft. Every
 item of flight software is assessed at one of five

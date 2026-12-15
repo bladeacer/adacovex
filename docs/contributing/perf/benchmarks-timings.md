@@ -2,6 +2,13 @@
 
 <!-- no-covex-docs-loc: timing page with long scenario tables, line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Historical 1.46.0-1.52.0 hyperfine sample output kept as a record, not a current comparison.
+- ¬ Generator and docs-bundling costs; the five build generators run before compilation.
+- ¬ Directory memo introduced in 1.63.0 and the 1.63.0 release-profile session with its load recorded.
+- ¬ Cold-tree docs skip with the committed fingerprint and cold build phases measured by tools/bench.py build.
+-->
+
 `just bench` times the build phases and five pipeline and `prove`
 scenarios: pipeline cold, pipeline warm, prove cold, prove warm, and prove
 cold clone. The category definitions and the expected numbers are on

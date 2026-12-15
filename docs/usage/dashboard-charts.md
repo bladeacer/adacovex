@@ -1,5 +1,12 @@
 # Dashboard metric charts and the robustness tier
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Hand-rolled metrics charts and sparklines drawn in the dashboard document.
+- ¬ Robustness tier is the average across five axes and is shown as a radar or tier letter.
+- ¬ Tier-letter drop means the average fell; check the individual axes before treating it as a proof regression.
+- ¬ Links to the dashboard HTML and JSON API pages for the surrounding layout and payload.
+-->
+
 This page documents the eight chart cards the dashboard renders and the
 robustness tier that rates them. Using the dashboard, its tabs, and the
 endpoint table are on [Web dashboard and JSON API](dashboard.md).

@@ -1,5 +1,12 @@
 # Prove timing and the optimisation review
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Measures prove subcommand performance and keeps one column per methodology phase, never per release.
+- ¬ Phase rule: one representative version per phase, complete metric set, open phase re-measured each version, and unmeasured rows read 'not measured'.
+- ¬ Phase list from 1.55.0 to 1.81.0 with the open phase representative and closed phases; pipeline, prove, and warm-run syscall tables.
+- ¬ Reading notes explain the release profile, loaded samples set aside, warm syscall floor, and the reason figures moved; keep the three most recent closed phases plus the open one.
+-->
+
 The `prove` [subcommand](../../glossary/ste100/tooling-terms.md#technical-name-subcommand) sets the proof performance, so this page measures that
 subcommand at the binary level (`./bin/covex prove`). The method is on
 [Benchmarking adacovex](benchmarks.md), the work behind each figure is on

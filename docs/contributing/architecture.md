@@ -1,5 +1,13 @@
 # adacovex Architecture Decisions
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ First of four architecture pages; records design decisions: zero-library rule, formal-verification policy, and result caching.
+- ¬ Unix philosophy: single-purpose pipeline, text interfaces, no library dependencies, composable tools, exit codes 0 and 1, minimal user code.
+- ¬ Zero-library design uses Ada.Containers.Vectors for unbounded collections and five Max_* fixed constants in two tiers: path and line fail loudly, semantic fields clamp.
+- ¬ No chunking or LEB128; full tokens are consumed so parsing stays correct; bounded copies keep no private width.
+- ¬ SPARK formal verification policy and links to dependency, verification, and output companion pages.
+-->
+
 adacovex's architecture spans four pages. This page records the design
 decisions: the zero-dependency rule, the formal-verification policy, and
 result caching. The companion pages cover

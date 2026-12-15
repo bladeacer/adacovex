@@ -1,5 +1,13 @@
 # Third-Party Notices
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ adacovex is Apache-2.0 and depends only on the GNAT runtime; third-party tools and bundled artifacts keep their own licences.
+- ¬ Lists the vendored SimpleEnglish skill, the GNAT/GNATprove toolchain, open SBOM specifications, and bundled nomnoml.
+- ¬ Separate tables for documentation build tools (Sphinx, MyST, Furo), Read the Docs site hosting, and development/testing tools (Playwright).
+- ¬ Separate sections for performance-engineering tools and the syft SBOM comparison reference, plus acknowledgments.
+- ¬ A new third-party tool or asset must get a row here and a matching credit entry in docs/CREDITS.md.
+-->
+
 adacovex itself is Apache-2.0 (see `LICENSE`) and depends only on the GNAT runtime. It declares no library or tool dependencies. The following third-party components are used as tools or bundled artifacts. Their own licences cover them.
 
 ## Vendored agent skill: SimpleEnglish

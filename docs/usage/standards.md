@@ -1,5 +1,13 @@
 # Compliance standards (DO-178C / ISO 26262 / IEC 62304)
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ One safety case is relabelled for DO-178C, ISO 26262, and IEC 62304; pages list each standard's levels and selection rules.
+- ¬ Domain-to-standard table: DO-178C --dal A-E, ISO 26262 --asil A-D and QM, IEC 62304 --class A-C.
+- ¬ Shared rigour tier table maps Catastrophic, Hazardous, Major, Minor, and No safety effect onto the three standards and the minimum SPARK level.
+- ¬ Four shared assessment criteria: requirement traceability, no orphan tags, passing tests, and minimum SPARK level.
+- ¬ Compliance artifacts are identical across standards; only the level label changes; --standard=all runs one assessment for all labels.
+-->
+
 adacovex assesses one safety case and re-labels the result for three
 standards. **[DO-178C](../glossary/ste100/tooling-terms.md#technical-name-do-178c)** is the avionics software standard, **[ISO 26262](../glossary/ste100/tooling-terms.md#technical-name-iso-26262)** is
 the automotive functional-safety standard, and **[IEC 62304](../glossary/ste100/tooling-terms.md#technical-name-iec-62304)** is the

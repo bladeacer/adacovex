@@ -1,5 +1,12 @@
 # Performance
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Performance overview: two caches and one build step define every benchmark category.
+- ¬ Current measured values live in docs/stats/; the method and host profile sit beside them.
+- ¬ The prove timing table keeps one column per phase with one representative version and a complete metric set.
+- ¬ CI policy: result caching disabled where determinism matters; regressions are checked with just perf-bench, syscall profiles, and prove-timing rules.
+-->
+
 adacovex is a zero-dependency CLI. Its hot path is the assessment pipeline
 (scan -> patch -> doc metrics -> proof parse -> test parse -> [DAL](../../glossary/ste100/proof-terms.md#technical-name-design-assurance-level-dal) assess ->
 render, plus the [SBOM](../../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom)). This page defines the benchmark categories and the

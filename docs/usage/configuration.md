@@ -2,6 +2,14 @@
 
 <!-- no-covex-docs-loc: key reference with the embedded sample file, the line cap does not apply -->
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Reads an optional project file at <target>/adacovex.toml and a global file at <config>/adacovex.toml.
+- ¬ Precedence: explicit CLI flag, then project file, then global file, then built-in default.
+- ¬ Key reference table gives type, default, and mirror flag for [prove], [complexity], [cache], [output], [scan], and [init] sections.
+- ¬ Explains flags without a key (technical debt D17) and each keyed option in detail, including gnatprove-version policies and integer keys.
+- ¬ Sample adacovex.toml is embedded between config-sample markers and must match the committed file; adacovex init scaffolds the project file.
+-->
+
 adacovex reads an optional project file and an optional global file. This
 page documents both files, every supported key, and the sample configuration
 the repository ships. The state directories, the environment variables, and

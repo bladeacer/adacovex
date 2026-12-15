@@ -1,5 +1,12 @@
 # Proof Records
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Entry page for the proof records directory.
+- ¬ The current gnatprove ledger is the 16.1.0 ledger, which documents proof results, skipped units, and SPARK_Mode Off evidence.
+- ¬ How to verify the numbers: run just prove at any time through the prove subcommand.
+- ¬ Points to the ledger page and the SPARK level documentation.
+-->
+
 This directory holds the record of every [SPARK](../glossary/ste100/ada-terms.md#technical-name-spark) proof run for adacovex.
 
 ## Reading the ledger

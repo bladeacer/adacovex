@@ -1,5 +1,12 @@
 # adacovex CI/CD
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Home page for CI/CD: composite action mirrors the base CLI option set; quick-start workflow examples for GitHub Actions and GitLab CI.
+- ¬ Maps action inputs to GitLab CI variables and explains portability to other CI systems.
+- ¬ Proof annotations: unproved findings print inline GitHub ::error file=... annotations inside Actions.
+- ¬ Links to the composite action, workflow internals, release bundling, and the action-parity gate.
+-->
+
 ## GitHub Actions
 
 The composite action at `./action.yml` mirrors the base CLI. CI can drive every

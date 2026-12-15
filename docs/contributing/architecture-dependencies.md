@@ -1,5 +1,12 @@
 # Architecture: dependency management and the toolkit
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Dependency management through Alire: alire.toml is the clean publishing manifest with zero runtime dependencies; alire-dev.toml adds development tools.
+- ¬ Toolkit resolution order for gnatprove, including manifest, PATH, cached toolkit, and download.
+- ¬ SBOM dependency discovery: vendored manifests, package registry probes, system tools, lockfiles, and test-scope classification rules.
+- ¬ Explains why adacovex keeps the published manifest dependency-free and how the release tooling stays separate.
+-->
+
 adacovex keeps its publishing manifest dependency-free and resolves its proof
 [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit) at run time. This page records the dependency-management
 decisions: the [Alire](../glossary/ste100/identifiers.md#technical-name-alire) manifests, the [gnatprove](../glossary/ste100/identifiers.md#technical-name-gnatprove) resolution order, and the
