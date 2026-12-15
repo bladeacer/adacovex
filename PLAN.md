@@ -269,8 +269,8 @@ Files:
 - edit `.github/workflows/release.yml`
 - edit `docs/CREDITS.md`
 - edit `docs/THIRD_PARTY_NOTICES.md`
-- edit `docs/usage/installation.md`
-- edit `docs/usage/cli-reference-emit.md`
+- edit `docs/how-to/installation.md`
+- edit `docs/reference/cli-reference-emit.md`
 
 Check: just check
 
@@ -281,6 +281,102 @@ Check: just check
 - [ ] Publish the AppImage beside the tarballs, with its checksum and its
   attestation.
 - [ ] Name the release asset on the installation page.
+
+### docs: Document rewrite and update notes
+
+Files:
+- create `docs/reference/documentation-notes.md`
+- edit `docs/reference/index.md`
+- edit `docs/index.md`
+- edit `docs/explanation/llm-usage.md`
+- edit `docs/glossary/ste100/index.md`
+
+Check: just check
+
+- [ ] Add `rewrite notes` and `update notes` to the STE100 Technical Names
+  glossary before the new pages use them.
+- [ ] Write the reference page with its own hidden `Rewrite notes` block and
+  `Diataxis kind: reference`.
+- [ ] Define the rewrite-notes block: the HTML comment header, one `- ¬`
+  bullet per key point, the first bullet naming the Diataxis kind, and the
+  rule to delete the block after the rewrite.
+- [ ] Document the LLM contract: on a rewrite or summarise request, return the
+  page's rewrite notes in the reply, keep every key point in the new prose,
+  and delete the block as the header instructs.
+- [ ] Document update notes: when a code change makes a docs page stale,
+  return update notes in the reply that name each docs file and the key points
+  to change, then update the page and its rewrite-notes block in the same
+  change.
+- [ ] Move the change-to-docs routing table from `AGENTS.md` to this page, so
+  one page owns the trigger for every docs update.
+- [ ] Link the page from the reference index, the docs index, and the LLM
+  usage page.
+
+### docs: Add the working-with-the-codebase guide
+
+Files:
+- create `docs/how-to/working-with-the-codebase.md`
+- edit `docs/how-to/index.md`
+- edit `docs/index.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/explanation/llm-usage.md`
+- edit `README.md`
+- edit `CONTRIBUTING.md`
+
+Check: just check
+
+- [ ] Write the guide with a hidden `Rewrite notes` block: one
+  `Diataxis kind: how-to` bullet, then one key-point bullet per topic.
+- [ ] Make the guide the contributor door for a person or an LLM: start here,
+  then load only the docs page the task names.
+- [ ] Add a context map table: task, docs page, and when to read it, covering
+  setup and gates, layout, proof, patches and diagnostics, architecture,
+  performance, commits and changelog, standards, SBOM, dashboard,
+  configuration, and CI.
+- [ ] Add the two working paths: with an LLM and without one. Both use the
+  same docs, the same commands, and `just check`; the LLM path also asks for
+  rewrite notes on a rewrite or summarise request and update notes on a code
+  change.
+- [ ] Collate the contributor routes in one place: setup, layout, proof,
+  diagnostics, performance, release, and CI, each with its docs page and its
+  gate.
+- [ ] Link the guide from the how-to index, the docs index, the developer
+  guide, the LLM usage page, the README, and CONTRIBUTING.
+- [ ] Keep setup, testing, and tooling detail in the developer guide, and
+  remove the working-method prose it repeats from the new guide.
+
+### docs: Point AGENTS.md at the docs pages
+
+Files:
+- edit `AGENTS.md`
+- edit `docs/how-to/working-with-the-codebase.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/how-to/proving.md`
+- edit `docs/reference/developer-guide-layout.md`
+- edit `docs/explanation/perf/index.md`
+- edit `docs/explanation/perf/prove-timing.md`
+
+Check: just check
+
+- [ ] Replace the duplicated project, dashboard, SBOM, scan-scope, CLI, VCS,
+  pipeline, key-constraint, tool-script, task-target, workflow, parity,
+  verification, commit, changelog, test, and documentation prose in
+  `AGENTS.md` with one-line pointers to the page that owns each topic.
+- [ ] Keep the project blurb with the README tagline, the hard agent rules,
+  and the generated source and docs trees; the tagline and tree gates read
+  them.
+- [ ] Move the warm-run perf check and its baseline reminder from `AGENTS.md`
+  to `docs/explanation/perf/index.md`, and leave a pointer in `AGENTS.md`.
+- [ ] Point the proof-timing phase rule at
+  `docs/explanation/perf/prove-timing.md`; move any rule that page lacks
+  before deleting the copy.
+- [ ] Move the new-code proof rule to `docs/how-to/proving.md`: new units stay
+  `SPARK_Mode On`, reach 0 unproved and 0 justified, and carry contracts.
+- [ ] Move the contributor-only tool-script and task-target detail into the
+  developer guide or the new guide, so `AGENTS.md` carries only the context
+  router and the hard rules.
+- [ ] Add the new guide and the notes reference to the `AGENTS.md` context
+  map, so an LLM loads only the page a task needs.
 
 ## v1.85.0
 
