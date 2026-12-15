@@ -54,7 +54,7 @@ So the order is: manifest pin (automatic choice only) > explicit strategy
 or pin > PATH > cache > download.
 HLR-PROVE: GNATprove subcommand
 
-**See also:** [Architecture -- toolkit resolution](../contributing/architecture-dependencies.md#gnatprove-toolchain-resolution-prove-subcommand)
+**See also:** [Architecture -- toolkit resolution](../explanation/architecture-dependencies.md#gnatprove-toolchain-resolution-prove-subcommand)
 
 > **Note:** All items in this package are public.
 

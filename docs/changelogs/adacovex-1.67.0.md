@@ -51,7 +51,7 @@ every project. A project file cannot set the key, because the project file is
 what `init` would create.
 
 The sample file at the repository root now links to the deployed manual
-(`https://adacovex.readthedocs.io/en/latest/usage/configuration.html`) instead
+(`https://adacovex.readthedocs.io/en/latest/reference/configuration.html`) instead
 of the repository-relative page, so a crate consumer reaches a working link.
 
 ### C3: The configuration file is tested by real runs
@@ -101,7 +101,7 @@ repeating it.
 
 The landing page gains a documentation map that states the job of each
 directory under `docs/`. The contributor performance index keeps the benchmark
-definitions, adds [The `just check` pipeline](../../docs/contributing/perf/check-pipeline.md),
+definitions, adds [The `just check` pipeline](../explanation/perf/check-pipeline.md),
 and points readers at the user-facing results page.
 
 ### C6: `just check` builds once and reports its timings

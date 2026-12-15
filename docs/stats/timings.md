@@ -1,6 +1,7 @@
 # Pipeline, prove, build, and docs timings
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Timing values are means with standard deviation; just perf-report uses hyperfine when present.
 - ¬ Reading a row: pipeline cold pays scan, SBOM walk, and renderers with an empty cache; prove warm serves the stored proof.
 - ¬ Table is generated between perf-report markers with version and host profile beside it.
@@ -29,4 +30,4 @@ Pipeline cold pays the scan, the SBOM walk, and the renderers with an empty resu
 
 The `docs fresh` row is a clean Sphinx build plus the full re-encode. The `docs cold tree` row is the same command on a fresh clone: the committed spec already records the sources, so Sphinx does not run.
 
-The per-phase proof table is on [Prove timing and the optimisation review](../contributing/perf/prove-timing.md).
+The per-phase proof table is on [Prove timing and the optimisation review](../explanation/perf/prove-timing.md).

@@ -1,6 +1,7 @@
 # Docs bundle size and cost
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Offline manual is one generated Ada spec carrying every page, stylesheet, script, and badge.
 - ¬ Size is the bytes the binary must hold and carry; compares the two build shapes.
 - ¬ Table is generated between perf-report markers; link the method to benchmarking and docs generation.
@@ -20,4 +21,4 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 | docs fresh | 14.4 s |
 <!-- perf-report:end -->
 
-The rebuild decision tree and the encoder rules are on [The bundled offline manual](../usage/dashboard-docs.md). The build-phase timings that run beside it are on [Timings](timings.md).
+The rebuild decision tree and the encoder rules are on [The bundled offline manual](../reference/dashboard-docs.md). The build-phase timings that run beside it are on [Timings](timings.md).

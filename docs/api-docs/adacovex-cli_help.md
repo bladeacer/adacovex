@@ -38,7 +38,7 @@ Group_More);
 
 ### function Canonical_Of (Flag : Standard.String) return Standard.String
 
-> The canonical option an alias stands for. A canonical option, and an option the table does not know, returns "". The man page renders each alias immediately after the option it aliases, so a reader who typed the short spelling meets it beside the canonical line. The order rule is stated on `docs/usage/cli-reference.md` as well, so a later option table change keeps it.
+> The canonical option an alias stands for. A canonical option, and an option the table does not know, returns "". The man page renders each alias immediately after the option it aliases, so a reader who typed the short spelling meets it beside the canonical line. The order rule is stated on `docs/reference/cli-reference.md` as well, so a later option table change keeps it.
 
 | Parameter | Description |
 |-----------|-------------|

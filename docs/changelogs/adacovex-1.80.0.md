@@ -40,7 +40,7 @@ checks that the fix lands, the warning disappears, and a second run is clean.
 
 ### C3: Every counterexample switch is documented with its output
 
-The new page [Counterexamples](../usage/prove-counterexamples.md) states the
+The new page [Counterexamples](../how-to/prove-counterexamples.md) states the
 five forms that request a breaking input and the one form that skips the
 search. It states the cache effect: the switch is part of the gnatprove option
 string and therefore of the proof result-cache identity, so `on` and `off`

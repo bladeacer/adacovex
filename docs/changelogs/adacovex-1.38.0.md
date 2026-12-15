@@ -287,7 +287,7 @@ request path, so every search result carrying `?highlight=...` (mdBook's
 mark-the-search-term parameter) was looked up in the wrong book-relative
 shape and never found. The docs asset key now derives from the query-stripped path,
 so a search-result link such as
-`/docs/usage/cli-reference.html?highlight=serve#--serve` resolves to the page,
+`/docs/reference/cli-reference.html?highlight=serve#--serve` resolves to the page,
 then the browser's own fragment + mark handling scrolls to the heading and
 highlights the term -- exactly as it does under `mdbook serve`.
 

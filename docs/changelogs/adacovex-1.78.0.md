@@ -58,7 +58,7 @@ format carries the same fields: check kind, file, line, column, message,
 counterexample, fix hint, and category.
 
 The schema and one example per format are on
-[Diagnostics block examples](../usage/prove-diagnostics.md). The accepted value
+[Diagnostics block examples](../reference/prove-diagnostics.md). The accepted value
 appears in `--help`, the man page, the completion scripts, and the action
 input. A prove-e2e check runs each format over one broken fixture, and a schema
 check requires every field.

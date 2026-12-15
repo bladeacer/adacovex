@@ -25,7 +25,7 @@ lands in an alternate data stream and is never found again). The mapping
 is documented on ``Entry_Path`` in the body.
 HLR-CACHE: Result caching
 
-**See also:** [Architecture -- result caching](../contributing/architecture.md#result-caching)
+**See also:** [Architecture -- result caching](../explanation/architecture.md#result-caching)
 
 > **Note:** All items in this package are public.
 

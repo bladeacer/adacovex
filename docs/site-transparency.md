@@ -1,6 +1,7 @@
 # Documentation site transparency
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Deployed manual is a static site on Read the Docs; the project runs no web server and no account system.
 - ¬ Short-answer table: no project analytics, no cookies, no external script, no server-side search word, no paid advertisement, no flyout menu.
 - ¬ Provider counts page views in aggregate without a cookie; search runs from Sphinx's local search index in the browser.
@@ -106,7 +107,7 @@ you ask for it. It reaches the [Alire](glossary/ste100/identifiers.md#technical-
 downloads Alire itself from GitHub when Alire is missing, because the `prove`
 [subcommand](glossary/ste100/tooling-terms.md#technical-name-subcommand) resolves the toolkit through Alire. The cache directory holds the
 downloaded archives under the state directories, and the
-[configuration state page](usage/configuration-state.md) describes the paths
+[configuration state page](reference/configuration-state.md) describes the paths
 and the environment variables.
 
 ## How to examine the manual
@@ -117,6 +118,12 @@ file of the page, and every request goes to `adacovex.readthedocs.io`.
 
 You can also view the page source. You find no third-party script, and no
 cookie is set.
+
+## Manual map
+
+The manual has four doors: [Tutorial](tutorial/index.md), [How-to guides](how-to/index.md), [Reference](reference/index.md), and [Explanation](explanation/index.md).
+Each door is one click from [the manual index](index.md), and every target page
+is at most two clicks from that index.
 
 ## Changes to this page
 
@@ -131,5 +138,5 @@ report it on the
 - [Third-party notices](THIRD_PARTY_NOTICES.md) -- the documentation toolchain
   and the hosting service, with their licences.
 - [Credits](CREDITS.md) -- the attributions behind the manual.
-- [Bundled offline manual](usage/dashboard-docs.md) -- the same pages that
+- [Bundled offline manual](reference/dashboard-docs.md) -- the same pages that
   `--serve` exposes at `/docs`, with no hosting provider in the path.

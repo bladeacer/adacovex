@@ -90,7 +90,7 @@ hand.
 The suite runs as `just prove-e2e` (`python3 tools/tasks.py prove-e2e`), is a
 gate of `just check`, and skips itself when no gnatprove is resolvable. The
 user-facing explanation is the new
-[Reading a prove failure](../contributing/proving-diagnostics.md)
+[Reading a prove failure](../how-to/proving-diagnostics.md)
 page, which shows the two modes, a clean run, a failing run, a table of check
 kinds and their actions, and the budget case.
 

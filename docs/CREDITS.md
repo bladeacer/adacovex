@@ -1,6 +1,7 @@
 # Credits
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Maintainer attribution for bladeacer.
 - ¬ SimpleEnglish skill is the one vendored third-party work; the vendored copy lives under skills/simple-english/.
 - ¬ Full licence details and component tables live in docs/THIRD_PARTY_NOTICES.md; this page is the short record.
@@ -40,7 +41,7 @@ The [docs/THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) file contains the full
 
 ## Performance engineering
 
-The benchmark and profiling work in [docs/contributing/perf/index.md](contributing/perf/index.md)
+The benchmark and profiling work in [docs/explanation/perf/index.md](explanation/perf/index.md)
 uses [perf](https://perfwiki.github.io/main/), [strace](https://strace.io/), and
 [hyperfine](https://github.com/sharkdp/hyperfine). The incremental-caching design
 (drawn from the [Ada Language Server](https://github.com/AdaCore/ada_language_server)
@@ -52,7 +53,7 @@ dirty-tracking of [git](https://git-scm.com/)) is credited in full in the
 
 The dependency coverage is measured against Anchore's
 [syft](https://github.com/anchore/syft) (Apache-2.0). syft is not a dependency:
-the comparison on [SBOM comparison with syft](usage/sbom-syft.md) is a
+the comparison on [SBOM comparison with syft](reference/sbom-syft.md) is a
 developer measurement, and the details are in the
 [Third-Party Notices](THIRD_PARTY_NOTICES.md).
 

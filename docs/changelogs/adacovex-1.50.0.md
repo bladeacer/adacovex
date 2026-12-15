@@ -49,7 +49,7 @@ unchanged`.
 
 The optional global configuration file `~/.adacovex/adacovex.toml` had only
 scattered mentions. The new [Global configuration and
-state](../usage/configuration.md) page documents the `[prove]
+state](../reference/configuration.md) page documents the `[prove]
 gnatprove-version` pin (its exact resolution precedence and never-fall-back
 rule), every environment variable adacovex reads, the `~/.adacovex/` state
 directories (result cache, toolkit, probes, registry metadata, stat-stamp
@@ -88,9 +88,9 @@ compressor such as brotli would save more, but it is not in the Python
 standard library and its output varies by version, so the committed spec
 would stop being byte-reproducible. The full numbers are on [Binary size
 and the bundled
-manual](../contributing/perf/benchmarks-binary-size.md#bundled-offline-manual),
+manual](../explanation/perf/benchmarks-binary-size.md#bundled-offline-manual),
 and the
-LZ4 comparison is on the [dashboard page](../usage/dashboard.md).
+LZ4 comparison is on the [dashboard page](../how-to/dashboard.md).
 
 ### C4: A `just compliance` target and a derived test gate
 
@@ -112,9 +112,9 @@ suite.
 The per-phase timing table gains a `1.48.0-1.50.0` column with 1.50.0 as the
 representative version. The phase covers the doc-bundling methodology shift
 (C1) and folds 1.48.0 and 1.49.0 into it. The figures are on [Prove timing
-and the optimisation review](../contributing/perf/prove-timing.md); the work
+and the optimisation review](../explanation/perf/prove-timing.md); the work
 behind them is on [Performance optimisation
-history](../contributing/perf/optimisation-history.md).
+history](../explanation/perf/optimisation-history.md).
 
 ### C6: Dev-tool audit and the paragraph-splitter gate
 
@@ -167,9 +167,9 @@ own category. Both categories are new `{toctree}` captions in
 The largest remaining contributor page, `docs/contributing/perf/benchmarks.md`
 (250 lines), split by what it measures. The landing keeps the machine and the
 harness, and the three measurement sets moved beside it: [Pipeline and prove
-timings](../contributing/perf/benchmarks-timings.md), [Binary size and the
-bundled manual](../contributing/perf/benchmarks-binary-size.md), and [Server
-throughput and latency](../contributing/perf/benchmarks-server.md).
+timings](../explanation/perf/benchmarks-timings.md), [Binary size and the
+bundled manual](../explanation/perf/benchmarks-binary-size.md), and [Server
+throughput and latency](../explanation/perf/benchmarks-server.md).
 
 The manual now groups its contributor pages into four more sidebar
 categories: **Architecture**, **Proving and proofs**, **Performance**, and
@@ -208,7 +208,7 @@ same pass and now covers every package.
 ### H4: A stale test-count example in the CLI reference
 
 The CI-gate example on the [serving and CI options
-page](../usage/cli-reference-options.md) still used the alias form with the
+page](../reference/cli-reference-options.md) still used the alias form with the
 superseded count of 1287. It now uses the canonical `--require-tests`
 spelling with the current count, which the test-count sync keeps up to date.
 The `--require-tests` gate in `tools/run.py` is derived from
@@ -254,7 +254,7 @@ with an independent scrollbar.
 `tools/gen-docs.py` now stores only the container's inner markup, so the
 injected tree replaces the stub's children in place and exactly one
 `.sidebar-container` remains. Measured in Chromium at 1400x800 on
-`/docs/usage/dashboard.html`: the sidebar stays at `top: 0` after the main
+`/docs/how-to/dashboard.html`: the sidebar stays at `top: 0` after the main
 content scrolls 3000 px, and `.sidebar-scroll` reports a 2275 px scroll
 height over a 668 px box, its own scrollbar exactly as Furo renders it.
 

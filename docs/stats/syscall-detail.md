@@ -1,6 +1,7 @@
 # Detailed syscall profile
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Raw syscall evidence for a warm pipeline run on the development build (-O1 -gnatn, checks on).
 - ¬ Full strace -f -c profile; where the newfstatat stats land, with counts and distinct paths.
 - ¬ openat opens and reads, and the prove warm profile with its floor.

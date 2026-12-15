@@ -16,8 +16,8 @@ generates for its target.
 
 The Markdown renderer writes these files when the assessment runs
 (`--emit-markdown=PATH`). They are generated per target. The full file
-formats are documented in [Target projects](../usage/target-projects.md) and
-[CLI reference](../usage/cli-reference.md).
+formats are documented in [Target projects](../reference/target-projects.md) and
+[CLI reference](../reference/cli-reference.md).
 
 The rendered text uses British English and ASD-STE100 Simplified Technical
 English. Technical terms follow the [STE100 Technical Names

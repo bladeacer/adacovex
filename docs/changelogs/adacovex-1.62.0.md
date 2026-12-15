@@ -145,7 +145,7 @@ is unset) and warns with an exact `man -l` command when the reader does not
 search it. `adacovex status` reports both indexers.
 
 The platform matrix, the root selection, and the upstream reader links 
-are in [Platforms -- local man page](../usage/platforms.md#local-man-page).
+are in [Platforms -- local man page](../reference/platforms.md#local-man-page).
 
 ### C9: The differential modes run on native Windows
 

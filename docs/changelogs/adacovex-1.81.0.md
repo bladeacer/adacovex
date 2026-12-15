@@ -8,7 +8,7 @@ Version bumped 1.80.0 -> 1.81.0.
 
 ### C1: The SBOM ecosystem table names its fixture
 
-The language-detection table on [the `sbom` page](../usage/sbom.md) states
+The language-detection table on [the `sbom` page](../how-to/sbom.md) states
 the fixture that backs every manifest row, so a reader sees the committed
 evidence for an ecosystem beside the ecosystem itself. Every row of the
 support table now names its mini project under

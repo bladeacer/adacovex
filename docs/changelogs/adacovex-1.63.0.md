@@ -42,7 +42,7 @@ a no-op build (-16.8 percent), and the five steps cost 463 ms in series against
 then the parallel bundle, reads the step list from `tools/build.py` so the bench
 cannot measure a phase the build does not run, and prints the overlap as a
 figure. The cold-build and cold-prove phases are recorded with their verdicts
-in [Pipeline and prove timings](../contributing/perf/benchmarks-timings.md): the
+in [Pipeline and prove timings](../explanation/perf/benchmarks-timings.md): the
 compile is gprbuild's own parallel work, the workspace sync fetches nothing on a
 synced tree, the docs phase is a fingerprint hit, and the solver dominates the
 cold prove row.
@@ -78,7 +78,7 @@ warm 62.2 ms against 66.9 ms.
 
 ### C5: Prove-timing phases collated, with 1.63.0 representative for the open phase
 
-[Prove timing and the optimisation review](../contributing/perf/prove-timing.md)
+[Prove timing and the optimisation review](../explanation/perf/prove-timing.md)
 now closes the 1.61.0-1.62.0 phase with 1.62.0 as its representative, opens
 the `1.63.0-` phase with 1.63.0 as its representative, and keeps the three
 most recent closed phases beside the open one. The phase closes because both
@@ -112,7 +112,7 @@ page says so, and every figure now carries the load it was taken under.
 The per-release analysis files at the repository root are removed with this
 release. Their figures, with their loads, live in the reading notes of the
 prove-timing page, which is the page the phase table points at.
-[Performance](../contributing/perf/index.md) names the same phase list.
+[Performance](../explanation/perf/index.md) names the same phase list.
 
 ## Fixes
 

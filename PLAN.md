@@ -39,17 +39,17 @@ Files:
 
 Check: just check
 
-- [ ] Give every hand-written page one Diataxis kind, and write the kind in the
+- [x] Give every hand-written page one Diataxis kind, and write the kind in the
   page's `¬` key-point block at the top of the page.
-- [ ] Move and rename the usage, contributing, and proof pages into the four
+- [x] Move and rename the usage, contributing, and proof pages into the four
   sections, so a reader picks a door by the shape of the question.
-- [ ] Keep `docs/compliance/`, `docs/badges/`, `docs/changelogs/`,
+- [x] Keep `docs/compliance/`, `docs/badges/`, `docs/changelogs/`,
   `docs/api-docs/`, `docs/stats/`, `docs/glossary/`, and `docs/tldr/` at their
   paths, because a published artefact or the CLI links there.
-- [ ] Hold the glossary, the installation page, the contributor guide, the
+- [x] Hold the glossary, the installation page, the contributor guide, the
   benchmarks, the API reference, and the changelog index to three clicks or
   fewer from `docs/index.md`.
-- [ ] State the map and the click depth on `docs/index.md` and on
+- [x] State the map and the click depth on `docs/index.md` and on
   `docs/site-transparency.md`.
 - [ ] The maintainer walks the four doors by hand and ticks this item when each
   target page lands within three clicks.

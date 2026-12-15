@@ -49,7 +49,7 @@ specifications.
 | Complete formal specification | All subprograms carry functional contracts (Pre/Post, Type_Invariant, and any other functional specification) |
 | Total correctness | Every functional contract proved, 0 unproved functional VCs |
 | Full functional coverage | Platinum is only reached when the project has functional contracts to prove: a project that proves its flow, run-time, and assertion checks but has no functional contracts is **not** Platinum |
-| Full proof coverage | Every subprogram the [SPARK coverage report](../usage/cli-reference-flags.md#spark-coverage) assesses is proved. A subprogram the prover skipped, or a unit it never analysed, leaves the project short of the level |
+| Full proof coverage | Every subprogram the [SPARK coverage report](../reference/cli-reference-flags.md#spark-coverage) assesses is proved. A subprogram the prover skipped, or a unit it never analysed, leaves the project short of the level |
 | Enforcement | `gnatprove` reports all functional contracts proved with 0 unproved, and `adacovex spark-coverage --require-coverage=100 --gate-metric=subprograms` passes |
 
 Platinum is the highest SPARK level. It requires a complete formal specification of all subprogram behaviour, and it is only reached when that specification exists. A project that proves all of its flow, run-time, and assertion checks but carries no functional contracts has not reached Platinum: there is nothing to prove at that level.
@@ -76,10 +76,10 @@ adacovex --target=../Ada_CRDT --dal=C
 
 ## See also
 
-- [Standards](../usage/standards.md) -- the minimum proof bar per rigor tier across
+- [Standards](../reference/standards.md) -- the minimum proof bar per rigor tier across
   DO-178C / ISO 26262 / IEC 62304
 - [DAL Levels](adacovex-dal-levels.md) -- the per-level SPARK gates
   (Gold / Silver / Bronze / Stone)
-- [Proof ledger](../proof/16.1.0-ledger.md) -- adacovex's own proof record
+- [Proof ledger](../explanation/proof/16.1.0-ledger.md) -- adacovex's own proof record
   (1058/1058 VCs, 0 unproved, 0 justified under gnatprove 16.1.0; level
   Gold, because its coverage report shows subprograms outside the proof)

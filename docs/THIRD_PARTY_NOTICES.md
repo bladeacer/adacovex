@@ -1,6 +1,7 @@
 # Third-Party Notices
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ adacovex is Apache-2.0 and depends only on the GNAT runtime; third-party tools and bundled artifacts keep their own licences.
 - ¬ Lists the vendored SimpleEnglish skill, the GNAT/GNATprove toolchain, open SBOM specifications, and bundled nomnoml.
 - ¬ Separate tables for documentation build tools (Sphinx, MyST, Furo), Read the Docs site hosting, and development/testing tools (Playwright).
@@ -145,7 +146,7 @@ is linked into adacovex:
 
 | Project | Website / source | Licence | What adacovex learned |
 |---------|------------------|---------|----------------------|
-| [Ada Language Server](https://github.com/AdaCore/ada_language_server) | [github.com/AdaCore/ada_language_server](https://github.com/AdaCore/ada_language_server) | GPL-3.0-or-later (with GNAT runtime exception for its runtime) | Persistent indexed file sets and cross-session dirty tracking: re-parse only files whose on-disk state changed (see `docs/contributing/perf/index.md`, optimisation history 1.44.0) |
+| [Ada Language Server](https://github.com/AdaCore/ada_language_server) | [github.com/AdaCore/ada_language_server](https://github.com/AdaCore/ada_language_server) | GPL-3.0-or-later (with GNAT runtime exception for its runtime) | Persistent indexed file sets and cross-session dirty tracking: re-parse only files whose on-disk state changed (see `docs/explanation/perf/index.md`, optimisation history 1.44.0) |
 | [tree-sitter](https://tree-sitter.github.io/) | [github.com/tree-sitter/tree-sitter](https://github.com/tree-sitter/tree-sitter) | MIT | Reusable single-buffer parse input (`TSInput`) and incremental re-parse cost modelling |
 
 The size/mtime stamp validation additionally follows the same shape as
@@ -161,7 +162,7 @@ modified within the same second as the record: [git](https://git-scm.com/)
 
 syft is Anchore's SBOM generator. adacovex does not link, bundle, or call it:
 the comparison on
-[SBOM comparison with syft](usage/sbom-syft.md) is a developer measurement,
+[SBOM comparison with syft](reference/sbom-syft.md) is a developer measurement,
 and `adacovex sbom` produces its inventory from its own parsers. The page
 names syft's cataloger categories (python, github-action, go-module, npm,
 java-archive, and rust-crate) to explain what a directory scan of the same

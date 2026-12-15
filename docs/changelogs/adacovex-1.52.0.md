@@ -77,13 +77,13 @@ Three pages had grown past 220 lines and mixed two audiences each. The
 CI/CD home page keeps the quick start, the GitLab mapping, and other CI
 systems; the composite action's design, the full `### Inputs` and
 `### Outputs` tables, and result caching moved to
-[the composite action](../usage/ci-cd-action.md); and the release
+[the composite action](../reference/ci-cd-action.md); and the release
 bundling, floating tags, and consumer-manifest prerequisites moved to
 [Release bundling, tags, and consumer
-manifests](../usage/ci-cd-release.md). The dashboard home page keeps the
+manifests](../reference/ci-cd-release.md). The dashboard home page keeps the
 tab walkthrough and the endpoint table; the bundled offline manual's
 compression, encoding, and sidebar navigation moved to
-[The bundled offline manual](../usage/dashboard-docs.md). The
+[The bundled offline manual](../reference/dashboard-docs.md). The
 action-parity gate now reads the `### Inputs` table from the action page,
 and every new page is reachable from the toctree and the doc-links block.
 

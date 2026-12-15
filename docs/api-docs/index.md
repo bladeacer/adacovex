@@ -6,16 +6,16 @@ This reference documents the Ada packages that implement adacovex.
 It is generated from the source docstrings by `just doc`.
 
 - **End users** need the CLI reference, the dashboard guide, and
-  the standards pages.  The [CLI reference](../usage/cli-reference.md)
-  describes every flag.  The [standards guide](../usage/standards.md)
+  the standards pages.  The [CLI reference](../reference/cli-reference.md)
+  describes every flag.  The [standards guide](../reference/standards.md)
   explains the compliance levels.
 - **Contributors** use this reference together with the
   [contributing guide](
   https://github.com/bladeacer/adacovex/blob/main/CONTRIBUTING.md)
-  and the [architecture notes](../contributing/architecture.md).  The
+  and the [architecture notes](../explanation/architecture.md).  The
   [docstring spec](adacovex-docstring-spec.md) defines the
   annotation format.
-- **Maintainers** read the [proof ledger](../proof/index.md) for the
+- **Maintainers** read the [proof ledger](../explanation/proof/index.md) for the
   verified-VC history and the [changelogs](../changelogs/index.md)
   for the release history.
 

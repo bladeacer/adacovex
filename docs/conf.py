@@ -49,7 +49,7 @@ exclude_patterns = [
     "**/*.orig.md",
 ]
 
-# The api-docs/, changelogs/, proof/, compliance/ and badges/ pages are
+# The api-docs/, changelogs/, stats/, compliance/ and badges/ pages are
 # reached through their section index pages (and search), not the top-level
 # sidebar.  Sphinx warns for every page not named in a toctree; those are
 # expected here, so the warning is silenced -- every such page still builds,

@@ -26,7 +26,7 @@ map churn all round-trip through the public hash API.
 
 ### C2: A gnatprove-friendly IR exploration lands as a lean proved slice
 
-The [IR exploration](../contributing/ir.md) asks whether adacovex can
+The [IR exploration](../explanation/ir.md) asks whether adacovex can
 synthesise the bounded, contract-carrying specs that make foreign code
 provable. The exploration question is documented, and a **lean slice** of
 the answer ships: `Synthesize_Bounded_Function` lowers one `P:Type`

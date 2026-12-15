@@ -2,12 +2,12 @@
 
 Welcome! We are excited that you wish to contribute to adacovex. Before you
 start, please take a moment to read and understand our
-[Code of Conduct](./CODE_OF_CONDUCT.md).
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 By contributing, you **agree to abide by its terms.**
 
 **New to the codebase?** Read the
-[Contributor guide: codebase structure and setup](docs/contributing/developer-guide.md)
+[Contributor guide: codebase structure and setup](docs/how-to/developer-guide.md)
 first -- it tours the source layout, explains how to set up a development
 environment, and shows where each kind of change lives.
 
@@ -88,7 +88,7 @@ change serves. Never invent a scope, and add its table row first in a
 
 The type table, the component scope table, the full rules, and the
 suggest-a-message workflow live in the deployed documentation:
-[Commit messages](https://adacovex.readthedocs.io/en/latest/contributing/commits.html).
+[Commit messages](https://adacovex.readthedocs.io/en/latest/reference/commits.html).
 One component per commit: split the rest, explain why the change was
 needed, and never repeat what the diff shows.
 
@@ -101,7 +101,7 @@ Pull requests should follow the following conventions.
 - Ada 2012 / SPARK 2014 only, and zero-dependency: no library dependencies
   beyond the GNAT runtime.
 - Keep the SPARK proof complete: run `just prove` and make sure the VC
-  counts match [docs/proof/16.1.0-ledger.md](docs/proof/16.1.0-ledger.md)
+  counts match [docs/explanation/proof/16.1.0-ledger.md](docs/explanation/proof/16.1.0-ledger.md)
   (1237 VCs, 0 unproved under gnatprove 16.1.0).
 - Keep docstring coverage at 100% (strict mode, cannot be disabled):
   `just run-self` must show Gold, 100% docs, and DAL-C Achieved.
@@ -112,7 +112,7 @@ Pull requests should follow the following conventions.
   (2711 tests across 30 categories) and run `just test`.
 - Keep all source files pure ASCII: `just ascii-check`.
 - If a new CLI flag is added, mirror it as a matching GitHub Action input in
-  `./action.yml` and document it in `docs/usage/cli-reference.md` and the README
+  `./action.yml` and document it in `docs/reference/cli-reference.md` and the README
   (see AGENTS.md, "GitHub Action = base-CLI feature parity").
 - When adding a release changelog, follow the format above and pass
   `just changelog-check`.
@@ -165,7 +165,7 @@ adacovex itself parses. The Python end-to-end suites live under
 `src/tests/e2e/`, and their fixture projects live under
 `src/tests/projects/`. `just test-layout-check` fails when a fixture is not a
 real project, a workflow writes one inline, or an SBOM ecosystem fixture and
-its support-table row in [docs/usage/sbom.md](docs/usage/sbom.md) disagree.
+its support-table row in [docs/how-to/sbom.md](docs/how-to/sbom.md) disagree.
 `just unused-check` fails when a subprogram declared in a package spec is
 named nowhere else in the tree.
 

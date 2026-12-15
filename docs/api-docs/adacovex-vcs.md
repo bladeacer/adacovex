@@ -22,7 +22,7 @@ svn export) can be driven with a change-directory prefix without
 changing the process directory.
 HLR-DIFF: VCS abstraction for differential assessment
 
-**See also:** [VCS support](../usage/vcs.md)
+**See also:** [VCS support](../how-to/vcs.md)
 
 > **Note:** All items in this package are public.
 

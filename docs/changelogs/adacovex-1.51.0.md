@@ -66,7 +66,7 @@ rather than a compact body. `--emit-metrics=PATH` carries the same pretty
 payloads.
 
 The user docs were wrong about the served shape even before this change.
-The [dashboard API page](../usage/dashboard-api.md) sample for `/api/metrics`
+The [dashboard API page](../reference/dashboard-api.md) sample for `/api/metrics`
 carried a stray `" "` line, the `/api/deps` sample showed a bare array while
 the endpoint serves `{"dependencies": [...]}`, and the field tables omitted
 `test_categories`, `dev`, `system`, `license`, and the numeric `parent`. The
@@ -116,7 +116,7 @@ changelog links were updated in the same pass.
 ### C6: The manual tells the reader where the dashboard is
 
 The manual and the dashboard share one server. The
-[Bundled offline manual](../usage/dashboard-docs.md#what-gets-bundled)
+[Bundled offline manual](../reference/dashboard-docs.md#what-gets-bundled)
 section now says so: when the reader is inside a running `--serve` server,
 opening `/` shows the live metrics for the target, and the online manual,
 which carries no live data, tells the reader to run adacovex on their

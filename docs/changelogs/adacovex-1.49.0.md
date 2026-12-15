@@ -9,7 +9,7 @@ Version bumped 1.48.0 -> 1.49.0.
 ### C1: Phase-based `just prove` timing table
 
 The `just prove` timing table on
-[docs/contributing/perf/prove-timing.md](../contributing/perf/prove-timing.md)
+[docs/contributing/perf/prove-timing.md](../explanation/perf/prove-timing.md)
 now keeps one column per **phase** instead of one per release. A phase is a
 range of versions whose implementation methodology is largely similar: the
 table carries 1.40.0-1.41.0, 1.42.0-1.44.0, and 1.45.0-1.47.0. Each phase
@@ -38,9 +38,9 @@ category reference, the expected numbers, the phase rule, CI, and the
 regression triage. The how-to, the benchmark machine, the sample output,
 the single-shot recipe, the binary size, the probe cache, and the serve-API
 load test moved to the new
-[Benchmarking adacovex](../contributing/perf/benchmarks.md) page. The hub
+[Benchmarking adacovex](../explanation/perf/benchmarks.md) page. The hub
 cross-links the phase rule on the [prove-timing
-page](../contributing/perf/prove-timing.md).
+page](../explanation/perf/prove-timing.md).
 
 ### C4: STE100 dictionary split into a hub and six lexicons
 
@@ -144,9 +144,9 @@ third-party notices.
 
 `docs/contributing/architecture.md` and `docs/usage/dashboard.md` sat at the
 250-line cap. The dependency-management half of the architecture page moved
-to [Architecture -- dependencies](../contributing/architecture-dependencies.md),
+to [Architecture -- dependencies](../explanation/architecture-dependencies.md),
 and the chart and playground half of the dashboard page moved to [Dashboard --
-charts and panels](../usage/dashboard-charts.md). Both hubs keep their sections
+charts and panels](../reference/dashboard-charts.md). Both hubs keep their sections
 and cross-link their new sub-pages.
 
 ### C11: Four more pages split, every hub under 160 lines
@@ -157,15 +157,15 @@ every hub in the split is now under 160 lines:
 - `docs/usage/cli-reference-options.md` (228) keeps the serving, CI, and tool
   flags; the emitted-report flags, the scan-scope flags, and the differential
   modes moved to [CLI flag details: emitted reports and differential
-  modes](../usage/cli-reference-emit.md).
+  modes](../reference/cli-reference-emit.md).
 - `docs/contributing/developer-guide.md` (242) keeps setup, testing, tooling,
   the proof discipline, and the workflows; the source tree, the pipeline, and
   the generated artifacts moved to [Contributor guide: repository layout and
-  generated artifacts](../contributing/developer-guide-layout.md).
+  generated artifacts](../reference/developer-guide-layout.md).
 - `docs/contributing/architecture-outputs.md` (245) keeps the output formats,
   the gates, and the reading contract; the platforms, delivery, linker note,
   pipeline order, and compiler swap moved to [Architecture: pipeline,
-  platforms, and delivery](../contributing/architecture-pipeline.md).
+  platforms, and delivery](../explanation/architecture-pipeline.md).
 - `docs/contributing/perf/optimisation-history.md` (243) keeps 1.43.0 and
   later; the 1.42.0 to 1.27.0 entries moved to [Performance optimisation
   history: earlier
@@ -192,7 +192,7 @@ file's siblings instead of falling back to direct enumeration. The probe now
 reports the directory as over-cap, which sets `Truncated = True` and skips
 memoisation, exactly as the package contract describes. The new Dir cache
 test category covers both truncation paths. The snapshot contract is now
-written down in [Architecture -- result caching](../contributing/architecture.md#result-caching).
+written down in [Architecture -- result caching](../explanation/architecture.md#result-caching).
 
 ### H3: A line that exactly filled the read buffer left a spurious blank line
 
@@ -203,7 +203,7 @@ and returned an empty line, which shifted the line numbers of every following
 entry in an HLR, LLR, GNATprove, or test-report parse. The reader now calls
 `Skip_Line` for that case, so the file sits at the next physical line exactly
 as after a drain. The HLR/LLR parsing category and the overflow contract in
-[Architecture](../contributing/architecture.md) pin the behaviour.
+[Architecture](../explanation/architecture.md) pin the behaviour.
 
 ## Test Suite
 

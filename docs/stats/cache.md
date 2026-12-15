@@ -1,6 +1,7 @@
 # Result-cache hit rate
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Result cache is content-addressed per file, so a second run on an unchanged tree hits every scanned file.
 - ¬ Readings compare hits, misses, and evictions for the warm run shape.
 - ¬ Table is generated between perf-report markers; keep prose about the meaning and method, not the numbers.

@@ -10,10 +10,12 @@
 <!-- no-covex-docs-loc: landing page with the full navigation map, the line cap does not apply -->
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
-- ¬ Landing page and navigation map; each directory has one job: usage, glossary, contributing, api-docs, and the record directories.
-- ¬ Reader path: start with site transparency, then getting started, usage, standards, CI/CD, and changelog.
-- ¬ Contributor entry points: developer guide, repository layout, proving, architecture and companions, technical debt, requirements, IR, and LLM usage.
-- ¬ All links here are the manual's navigation; the toctree entries must keep every hand-written usage and contributing page reachable.
+- ¬ Diataxis kind: reference.
+- ¬ Landing page and navigation map with four doors: tutorial, how-to, reference, and explanation.
+- ¬ Reader path: start with site transparency, then tutorial, how-to, reference, explanation, and changelog.
+- ¬ Contributor entry points live in how-to, explanation, and reference; generated records stay at their paths.
+- ¬ All links here are the manual's navigation; the toctree entries must keep every hand-written page in the four sections reachable.
+- ¬ The four doors are one click from this page, and every target page is at most two clicks from here.
 -->
 
 This page is the index for all adacovex documentation. Pick a section
@@ -26,16 +28,20 @@ the [flyout menu](glossary/ste100/web-terms.md#technical-name-flyout-menu).
 
 ## Documentation map
 
-Each directory has one job:
+The manual has four doors. The four doors are one click from this page, and
+every target page is at most two clicks from here.
 
-- `usage/` -- user guides: install, run, read results, publish in CI.
-- `glossary/` -- the reader-facing Technical Names glossary, split into
-  seven lexicons.
-- `contributing/` -- contributor method: architecture, proving, tools, and
-  the benchmark how-to. The per-phase proof timings live under `perf/`.
-- `api-docs/` -- generated package reference from the Ada docstrings.
-- `changelogs/`, `proof/`, `compliance/`, `badges/` -- the release record,
-  proof ledgers, compliance outputs, and badge previews.
+- [Tutorial](tutorial/index.md) -- learn adacovex by doing the first run.
+- [How-to guides](how-to/index.md) -- task guides: install, run, read results,
+  publish in CI, and prove.
+- [Reference](reference/index.md) -- commands, flags, keys, levels, formats,
+  and limits to look up.
+- [Explanation](explanation/index.md) -- architecture, design notes, proof
+  records, and the performance method.
+
+The generated and record directories stay at their paths:
+`glossary/`, `api-docs/`, `changelogs/`, `stats/`, `compliance/`, `badges/`,
+and `tldr/`.
 
 All documentation uses British English and ASD-STE100 Simplified Technical
 English. The controlled Technical Names glossary lives in
@@ -44,58 +50,58 @@ a technical word in any doc, docstring, or changelog.
 
 ## Getting started
 
-- [Installation](usage/installation.md) -- install the binary or the action.
-- [Target projects](usage/target-projects.md) -- what a target needs.
+- [Installation](how-to/installation.md) -- install the binary or the action.
+- [Target projects](reference/target-projects.md) -- what a target needs.
 
 ## Using adacovex
 
-- [Usage guide](usage/index.md) -- the self-contained user guide, grouped by
+- [Usage guide](how-to/index.md) -- the self-contained user guide, grouped by
   task: install and run, assess a project, read the results, publish in CI,
   and manage the [toolkit](glossary/ste100/tooling-terms.md#technical-name-toolkit). Start at
-  [installation](usage/installation.md).
-- [CLI reference](usage/cli-reference.md) -- every command, flag, and exit
+  [installation](how-to/installation.md).
+- [CLI reference](reference/cli-reference.md) -- every command, flag, and exit
   code. The detailed flag pages are
-  [assessment flags and subcommands](usage/cli-reference-flags.md),
-  [serving, CI, and tool options](usage/cli-reference-options.md), and
-  [emitted reports and differential modes](usage/cli-reference-emit.md).
-- [Diagnostics block examples](usage/prove-diagnostics.md) -- the
+  [assessment flags and subcommands](reference/cli-reference-flags.md),
+  [serving, CI, and tool options](reference/cli-reference-options.md), and
+  [emitted reports and differential modes](reference/cli-reference-emit.md).
+- [Diagnostics block examples](reference/prove-diagnostics.md) -- the
   [diagnostics block](glossary/ste100/proof-terms.md#technical-name-diagnostics-block) that `adacovex prove` prints for every check
   kind it classifies, generated from the fixture projects.
-- [Counterexamples](usage/prove-counterexamples.md) -- how to enable or
+- [Counterexamples](how-to/prove-counterexamples.md) -- how to enable or
   disable the counterexample search, what it costs, and one worked block per
   contract kind.
-- [Web dashboard](usage/dashboard.md) -- the HTML report, the JSON API, the
+- [Web dashboard](how-to/dashboard.md) -- the HTML report, the JSON API, the
   dependency views, the metric charts, the themes, and the bundled offline
   manual.
-- [SBOM](usage/sbom.md) -- the bill-of-materials generator, with
-  [dependency resolution](usage/sbom-resolution.md) for licences and versions,
-  [transitive lockfile and workflow dependencies](usage/sbom-transitive.md),
-  [system dependencies](usage/sbom-system.md), and the
-  [syft comparison](usage/sbom-syft.md).
-- [Global configuration and state](usage/configuration.md) -- the optional
+- [SBOM](how-to/sbom.md) -- the bill-of-materials generator, with
+  [dependency resolution](reference/sbom-resolution.md) for licences and versions,
+  [transitive lockfile and workflow dependencies](reference/sbom-transitive.md),
+  [system dependencies](reference/sbom-system.md), and the
+  [syft comparison](reference/sbom-syft.md).
+- [Global configuration and state](reference/configuration.md) -- the optional
   project and global configuration files, every key, and the sample
   configuration. The [state directories, environment variables, and
-  reset](usage/configuration-state.md) are on the next page.
-- [Standards](usage/standards.md) -- [DO-178C](glossary/ste100/tooling-terms.md#technical-name-do-178c), [ISO 26262](glossary/ste100/tooling-terms.md#technical-name-iso-26262), and [IEC 62304](glossary/ste100/tooling-terms.md#technical-name-iec-62304)
+  reset](reference/configuration-state.md) are on the next page.
+- [Standards](reference/standards.md) -- [DO-178C](glossary/ste100/tooling-terms.md#technical-name-do-178c), [ISO 26262](glossary/ste100/tooling-terms.md#technical-name-iso-26262), and [IEC 62304](glossary/ste100/tooling-terms.md#technical-name-iec-62304)
   levels. The per-standard detail is on
-  [DO-178C and the DAL levels](usage/standards-do-178c.md),
-  [ISO 26262 and the ASIL levels](usage/standards-iso-26262.md),
-  [IEC 62304 and the safety classes](usage/standards-iec-62304.md), and
-  [Selecting a standard](usage/standards-selection.md).
-- [Performance and benchmarks](usage/performance.md) -- run times and the
+  [DO-178C and the DAL levels](reference/standards-do-178c.md),
+  [ISO 26262 and the ASIL levels](reference/standards-iso-26262.md),
+  [IEC 62304 and the safety classes](reference/standards-iec-62304.md), and
+  [Selecting a standard](how-to/standards-selection.md).
+- [Performance and benchmarks](reference/performance.md) -- run times and the
   cache shapes behind them. The current measured figures are on
   [Measured figures](stats/index.md).
-- [Platforms](usage/platforms.md) -- supported platforms and toolkit
+- [Platforms](reference/platforms.md) -- supported platforms and toolkit
   state.
-- [VCS support](usage/vcs.md) -- [differential assessment](glossary/ste100/tooling-terms.md#technical-name-differential-assessment) across git, hg,
+- [VCS support](how-to/vcs.md) -- [differential assessment](glossary/ste100/tooling-terms.md#technical-name-differential-assessment) across git, hg,
   svn, fossil, and jj.
-- [CI/CD](usage/ci-cd.md) -- the GitHub Action and the workflow summary.
+- [CI/CD](how-to/ci-cd.md) -- the GitHub Action and the workflow summary.
   The workflow internals are on
-  [CI/CD workflows, summaries, and release bundling](usage/ci-cd-workflows.md),
+  [CI/CD workflows, summaries, and release bundling](reference/ci-cd-workflows.md),
   the action's inputs and outputs are on
-  [the composite action](usage/ci-cd-action.md), and the release bundling,
+  [the composite action](reference/ci-cd-action.md), and the release bundling,
   floating tags, and consumer manifests are on
-  [Release bundling, tags, and consumer manifests](usage/ci-cd-release.md).
+  [Release bundling, tags, and consumer manifests](reference/ci-cd-release.md).
 - [Changelog](changelogs/index.md) -- release history.
 
 ## Glossary
@@ -108,36 +114,36 @@ a technical word in any doc, docstring, or changelog.
 
 ## Contributing to adacovex
 
-- [Developer guide](contributing/developer-guide.md) -- the contributor
+- [Developer guide](how-to/developer-guide.md) -- the contributor
   handbook: setup, gates, and release workflow. The source layout, the
   pipeline, and the generated artifacts are on the
-  [repository layout](contributing/developer-guide-layout.md).
-- [Proving and writing proofs](contributing/proving.md) -- how to run and
-  write [SPARK](glossary/ste100/ada-terms.md#technical-name-spark) proofs, [proof patches](contributing/proving-patches.md), and
-  [reading a prove failure](contributing/proving-diagnostics.md).
-- [Architecture](contributing/architecture.md) -- the full technical
+  [repository layout](reference/developer-guide-layout.md).
+- [Proving and writing proofs](how-to/proving.md) -- how to run and
+  write [SPARK](glossary/ste100/ada-terms.md#technical-name-spark) proofs, [proof patches](how-to/proving-patches.md), and
+  [reading a prove failure](how-to/proving-diagnostics.md).
+- [Architecture](explanation/architecture.md) -- the full technical
   design. The deeper pages are
-  [dependency management and the toolkit](contributing/architecture-dependencies.md),
-  [verification and proof patches](contributing/architecture-verification.md),
-  [outputs and formats](contributing/architecture-outputs.md), and
-  [pipeline, platforms, and delivery](contributing/architecture-pipeline.md).
-- [Technical debt register](contributing/debt.md) -- the open debt, the
+  [dependency management and the toolkit](explanation/architecture-dependencies.md),
+  [verification and proof patches](explanation/architecture-verification.md),
+  [outputs and formats](explanation/architecture-outputs.md), and
+  [pipeline, platforms, and delivery](explanation/architecture-pipeline.md).
+- [Technical debt register](explanation/debt.md) -- the open debt, the
   condition that closes each entry, and the standing SPARK constraints.
-- [Requirements](contributing/requirements.md) -- the dependency
+- [Requirements](reference/requirements.md) -- the dependency
   categorisation.
-- [Performance](contributing/perf/index.md) -- the benchmark categories and
-  the method, with [how to run them](contributing/perf/benchmarks.md),
+- [Performance](explanation/perf/index.md) -- the benchmark categories and
+  the method, with [how to run them](explanation/perf/benchmarks.md),
   the [measured figures](stats/index.md),
-  the [per-phase prove timings](contributing/perf/prove-timing.md) and its
-  [1.55.0 re-baseline](contributing/perf/prove-rebaseline.md), plus the
-  [optimisation history](contributing/perf/optimisation-history.md).
-- [gnatprove-friendly IR](contributing/ir.md) -- the design exploration for
+  the [per-phase prove timings](explanation/perf/prove-timing.md) and its
+  [1.55.0 re-baseline](explanation/perf/prove-rebaseline.md), plus the
+  [optimisation history](explanation/perf/optimisation-history.md).
+- [gnatprove-friendly IR](explanation/ir.md) -- the design exploration for
   synthesising bounded, contract-carrying code.
-- [LLM usage](contributing/llm-usage.md) -- guidance for AI agents.
+- [LLM usage](explanation/llm-usage.md) -- guidance for AI agents.
 
 ## Maintainer references
 
-- [Proof ledger](proof/index.md) -- the verified-[VC](glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) history and the skipped
+- [Proof ledger](explanation/proof/index.md) -- the verified-[VC](glossary/ste100/proof-terms.md#technical-name-verification-condition-vc) history and the skipped
   units audit.
 - [Compliance outputs](compliance/index.md) -- VERIFICATION.md, TRACE.md,
   and the [HLR](glossary/ste100/proof-terms.md#technical-name-high-level-requirement-hlr)/[LLR](glossary/ste100/proof-terms.md#technical-name-low-level-requirement-llr) indexes.
@@ -151,10 +157,9 @@ a technical word in any doc, docstring, or changelog.
 - [tldr page](tldr/adacovex.md) -- the cheat sheet for the CLI, which `adacovex tldr` installs into the local tldr client.
 
 The docs live under `docs/` as a **Sphinx** project (`docs/conf.py` with MyST,
-plus a root `docs/index.md` holding the toctree). `docs/usage/` serves end
-users, `docs/contributing/` serves contributors, and the top-level references
-plus `docs/proof/`, `docs/compliance/`, and `docs/badges/` serve maintainers.
-Build and sync instructions live in the [developer guide](contributing/developer-guide.md).
+plus a root `docs/index.md` holding the toctree). The four sections serve the
+four question shapes; the generated trees and records keep their own paths.
+Build and sync instructions live in the [developer guide](how-to/developer-guide.md).
 
 ```{toctree}
 :caption: Read this first
@@ -165,59 +170,93 @@ site-transparency
 ```
 
 ```{toctree}
-:caption: Getting started
+:caption: Tutorial
 :maxdepth: 1
 :hidden:
 
-usage/index
-usage/installation
-usage/target-projects
+tutorial/index
 ```
 
 ```{toctree}
-:caption: Using adacovex
+:caption: How-to guides
 :maxdepth: 1
 :hidden:
 
-usage/cli-reference
-usage/cli-reference-flags
-usage/cli-reference-options
-usage/cli-reference-emit
-usage/prove-diagnostics
-usage/prove-counterexamples
-tldr/adacovex
-usage/dashboard
-usage/dashboard-html
-usage/dashboard-api
-usage/dashboard-charts
-usage/dashboard-docs
-usage/sbom
-usage/sbom-resolution
-usage/sbom-transitive
-usage/sbom-system
-usage/sbom-syft
-usage/configuration
-usage/configuration-state
-usage/platforms
-usage/vcs
-usage/ci-cd
-usage/ci-cd-action
-usage/ci-cd-workflows
-usage/ci-cd-release
-usage/performance
-changelogs/index
+how-to/index
+how-to/installation
+how-to/dashboard
+how-to/sbom
+how-to/ci-cd
+how-to/vcs
+how-to/prove-counterexamples
+how-to/standards-selection
+how-to/proving
+how-to/proving-patches
+how-to/proving-diagnostics
+how-to/developer-guide
 ```
 
 ```{toctree}
-:caption: Standards
+:caption: Reference
 :maxdepth: 1
 :hidden:
 
-usage/standards
-usage/standards-do-178c
-usage/standards-iso-26262
-usage/standards-iec-62304
-usage/standards-selection
+reference/index
+reference/cli-reference
+reference/cli-reference-flags
+reference/cli-reference-options
+reference/cli-reference-emit
+reference/configuration
+reference/configuration-state
+reference/target-projects
+reference/platforms
+reference/standards
+reference/standards-do-178c
+reference/standards-iso-26262
+reference/standards-iec-62304
+reference/prove-diagnostics
+reference/dashboard-html
+reference/dashboard-charts
+reference/dashboard-api
+reference/dashboard-docs
+reference/performance
+reference/sbom-resolution
+reference/sbom-transitive
+reference/sbom-system
+reference/sbom-syft
+reference/ci-cd-action
+reference/ci-cd-workflows
+reference/ci-cd-release
+reference/commits
+reference/requirements
+reference/developer-guide-layout
+```
+
+```{toctree}
+:caption: Explanation
+:maxdepth: 1
+:hidden:
+
+explanation/index
+explanation/architecture
+explanation/architecture-dependencies
+explanation/architecture-verification
+explanation/architecture-outputs
+explanation/architecture-pipeline
+explanation/ir
+explanation/llm-usage
+explanation/debt
+explanation/proof/index
+explanation/proof/16.1.0-ledger
+explanation/perf/index
+explanation/perf/benchmarks
+explanation/perf/benchmarks-timings
+explanation/perf/benchmarks-binary-size
+explanation/perf/benchmarks-server
+explanation/perf/prove-timing
+explanation/perf/prove-rebaseline
+explanation/perf/check-pipeline
+explanation/perf/optimisation-history
 ```
 
 ```{toctree}
@@ -236,58 +275,6 @@ glossary/ste100/web-terms
 ```
 
 ```{toctree}
-:caption: Contributing to adacovex
-:maxdepth: 1
-:hidden:
-
-contributing/developer-guide
-contributing/developer-guide-layout
-contributing/debt
-contributing/requirements
-contributing/ir
-contributing/llm-usage
-contributing/commits
-```
-
-```{toctree}
-:caption: Architecture
-:maxdepth: 1
-:hidden:
-
-contributing/architecture
-contributing/architecture-dependencies
-contributing/architecture-verification
-contributing/architecture-outputs
-contributing/architecture-pipeline
-```
-
-```{toctree}
-:caption: Proving and proofs
-:maxdepth: 1
-:hidden:
-
-contributing/proving
-contributing/proving-patches
-contributing/proving-diagnostics
-```
-
-```{toctree}
-:caption: Performance
-:maxdepth: 1
-:hidden:
-
-contributing/perf/index
-contributing/perf/benchmarks
-contributing/perf/benchmarks-timings
-contributing/perf/benchmarks-binary-size
-contributing/perf/benchmarks-server
-contributing/perf/prove-timing
-contributing/perf/prove-rebaseline
-contributing/perf/check-pipeline
-contributing/perf/optimisation-history
-```
-
-```{toctree}
 :caption: Measured figures
 :maxdepth: 1
 :hidden:
@@ -303,13 +290,14 @@ stats/tests
 ```
 
 ```{toctree}
-:caption: Maintainer references
+:caption: Records and references
 :maxdepth: 1
 :hidden:
 
+tldr/adacovex
+changelogs/index
 compliance/HLR
 compliance/LLR
-proof/index
 compliance/index
 badges/index
 api-docs/index

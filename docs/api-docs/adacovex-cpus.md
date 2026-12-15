@@ -8,7 +8,7 @@ default GNATprove job count. On a developer machine it leaves two cores
 free for system responsiveness. Inside CI it uses every core.
 HLR-CPU: Cross-platform CPU core detection
 
-**See also:** [Platforms](../usage/platforms.md)
+**See also:** [Platforms](../reference/platforms.md)
 
 > **Note:** 12 public item(s) shown below; 1 private internal item(s) are in the `private` section.
 
@@ -55,7 +55,7 @@ HLR-CPU: Cross-platform CPU core detection
 
 ### function Get_Temp_Directory return Standard.String `[Global]` `[SPARK]`
 
-> Portable system temp directory. It checks TMPDIR, TEMP, TMP (in that order) and falls back to "/tmp". It reads Ada.Environment_Variables. SPARK_Mode On: gnatprove 16 analyses the runtime env-var readers with `[assumed-global-null]` warnings (the runtime has no Global contracts), so the function stays fully in the SPARK subset. The six warnings are recorded in docs/proof/16.1.0-ledger.md. The remaining SPARK_Mode Off exceptions are the non-formal Ada.Containers instantiations (adacovex-types and adacovex-complexity), which gnatprove rejects in SPARK_Mode On code; see docs/proof/16.1.0-ledger.md.
+> Portable system temp directory. It checks TMPDIR, TEMP, TMP (in that order) and falls back to "/tmp". It reads Ada.Environment_Variables. SPARK_Mode On: gnatprove 16 analyses the runtime env-var readers with `[assumed-global-null]` warnings (the runtime has no Global contracts), so the function stays fully in the SPARK subset. The six warnings are recorded in docs/explanation/proof/16.1.0-ledger.md. The remaining SPARK_Mode Off exceptions are the non-formal Ada.Containers instantiations (adacovex-types and adacovex-complexity), which gnatprove rejects in SPARK_Mode On code; see docs/explanation/proof/16.1.0-ledger.md.
 
 ### function Is_Running_In_CI return Standard.Boolean
 

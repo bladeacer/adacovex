@@ -1,6 +1,7 @@
 # Badges
 
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Directory holds the SVG badges that adacovex renders for a target.
 - ¬ Badge set table maps each file to its meaning: SPARK level, tests, DO-178C, ISO 26262, IEC 62304, and docs coverage.
 - ¬ Previews render each badge so a reader can inspect it before download.

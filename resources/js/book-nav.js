@@ -3,7 +3,7 @@
  *  The bundled manual keeps one copy of the Furo global toctree per distinct
  *  tree, under _nav/, instead of repeating the same 8 KB of markup in all 191
  *  pages (tools/gen-docs.py writes the stubs; see the bundle review in
- *  docs/contributing/perf/benchmarks-binary-size.md).  Each page carries
+ *  docs/explanation/perf/benchmarks-binary-size.md).  Each page carries
  *
  *    <div class="sidebar-container" data-nav="N">
  *      <script defer src="../_static/adacovex-nav.js"></script>
