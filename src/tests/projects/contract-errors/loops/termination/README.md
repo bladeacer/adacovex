@@ -7,4 +7,4 @@ proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.

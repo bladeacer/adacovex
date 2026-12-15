@@ -7,6 +7,6 @@ Checks on a ghost lemma and the proof it carries.
 | `ghost_lemma` | `postcondition` | the run fails with a diagnostics block | `ghost_code/ghost_lemma/` |
 
 The pairs are driven by `src/tests/e2e/prove/prove_diagnostics.py` and named
-in the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+in the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 `tools/gen-contract-fixtures.py` writes them from
 `src/tests/projects/contract-errors/fixtures.toml`.

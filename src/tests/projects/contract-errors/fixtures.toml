@@ -258,7 +258,7 @@ variant is expected to report the `pointer dereference check` check; the fixed v
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    type Int_Access is access Integer;
@@ -302,7 +302,7 @@ variant is expected to report the flow error for aliasing between subprogram par
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Exchange two values.
@@ -370,7 +370,7 @@ variant is expected to report the `assertion` check; the fixed variant proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Halve X.
@@ -413,7 +413,7 @@ reports the assigned value as dead. The fixed variant reads the value and
 proves clean.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
-the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Write both outputs.
@@ -480,7 +480,7 @@ variant is expected to report the `discriminant check` check; the fixed variant 
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    type Kind is (A, B);
@@ -537,7 +537,7 @@ variant is expected to report the `divide by zero` check; the fixed variant prov
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Divide X by Y.
@@ -582,7 +582,7 @@ variant is expected to report the float overflow check; the fixed variant proves
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Double X into Y.
@@ -621,7 +621,7 @@ variant is expected to report the `initialization` check; the fixed variant prov
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Add an offset to a value.
@@ -664,7 +664,7 @@ variant is expected to report the postcondition on a ghost lemma; the fixed vari
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  State a fact about X.
@@ -707,7 +707,7 @@ variant is expected to report the `index check` check; the fixed variant proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    type Table is array (Positive range <>) of Integer;
@@ -754,7 +754,7 @@ variant is expected to report the `postcondition` check; the fixed variant prove
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Sum the values from 1 to N.
@@ -806,7 +806,7 @@ variant is expected to report the `loop invariant` check; the fixed variant prov
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Count down to zero.
@@ -861,7 +861,7 @@ variant is expected to report the range check on a modular narrowing; the fixed 
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    type Mod_256 is mod 256;
@@ -907,7 +907,7 @@ variant is expected to report the `overflow check` check; the fixed variant prov
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Quadruple a bounded value.
@@ -950,7 +950,7 @@ variant is expected to report the `postcondition` check; the fixed variant prove
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Return the magnitude of X.
@@ -993,7 +993,7 @@ variant is expected to report the `precondition` check; the fixed variant proves
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Return a non-negative value.
@@ -1056,7 +1056,7 @@ variant is expected to report the predicate check; the fixed variant proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    subtype Small is Integer with Dynamic_Predicate => Small in 0 .. 10;
@@ -1097,7 +1097,7 @@ variant is expected to report the `range check` check; the fixed variant proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    subtype Small is Integer range 0 .. 100;
@@ -1142,7 +1142,7 @@ One call-shape warning with its fixed counterpart. The broken variant keeps an
 variant reads the signature instead, and proves clean.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
-the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  A fixed-size signature.
@@ -1191,7 +1191,7 @@ variant is expected to report the range check on a subtype conversion; the fixed
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    subtype Byte is Integer range 0 .. 255;
@@ -1237,7 +1237,7 @@ proves.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    type Counter is range 0 .. 100;
@@ -1288,7 +1288,7 @@ variant is expected to report a compile error (no diagnostics block); the fixed 
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Double a bounded value.
@@ -1331,7 +1331,7 @@ variant is expected to report a compile error (no diagnostics block); the fixed 
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and
 named in the diagnostics matrix in
-`docs/contributing/proving-diagnostics.md`.
+`docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  Double a bounded value.
@@ -1376,7 +1376,7 @@ compiler proves can never run. The fixed variant removes the redundant branch
 and proves clean.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
-the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 '''
 broken_spec = '''
    --  The three colours the function names.

@@ -174,10 +174,10 @@ package body Adacovex_Server_Tests is
      (R : in out Adacovex.Test_Support.Runner'Class) is
    begin
       R.Check
-        (Adacovex.Docs_Template.Find ("usage/cli-reference") /= 0,
+        (Adacovex.Docs_Template.Find ("reference/cli-reference") /= 0,
          "Find resolves an extensionless leaf to its .html page");
       R.Check
-        (Adacovex.Docs_Template.Find ("usage/") /= 0,
+        (Adacovex.Docs_Template.Find ("how-to/") /= 0,
          "Find appends index.html to a trailing slash");
       R.Check
         (Adacovex.Docs_Template.Find ("_nav/0") /= 0,

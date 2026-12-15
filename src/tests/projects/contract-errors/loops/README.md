@@ -9,6 +9,6 @@ Checks that a loop carries: the invariant a postcondition needs, the invariant t
 | `termination` | `loop variant` | the run fails with a diagnostics block | `loops/termination/` |
 
 The pairs are driven by `src/tests/e2e/prove/prove_diagnostics.py` and named
-in the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+in the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 `tools/gen-contract-fixtures.py` writes them from
 `src/tests/projects/contract-errors/fixtures.toml`.

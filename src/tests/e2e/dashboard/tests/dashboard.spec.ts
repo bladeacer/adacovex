@@ -298,8 +298,8 @@ test.describe('Dashboard layout', () => {
   test('the injected manual sidebar links resolve at every page depth', async ({ page }) => {
     for (const path of [
       '/docs/index.html',
-      '/docs/usage/dashboard.html',
-      '/docs/contributing/perf/index.html',
+      '/docs/how-to/dashboard.html',
+      '/docs/explanation/perf/index.html',
       '/docs/api-docs/index.html',
     ]) {
       await page.goto(path);
@@ -349,7 +349,7 @@ test.describe('Dashboard layout', () => {
     // pre-1.51.0 bug) collapsed that block to 100vh, so the sidebar scrolled
     // away with the page instead of sticking with its own scrollbar.
     await page.setViewportSize({ width: 1400, height: 800 });
-    await page.goto('/docs/usage/dashboard.html');
+    await page.goto('/docs/how-to/dashboard.html');
     await expect(page.locator('.sidebar-container a.sidebar-brand'))
       .toBeVisible({ timeout: 10000 });
     await expect(page.locator('.sidebar-container')).toHaveCount(1);
@@ -504,10 +504,10 @@ test.describe('Dashboard layout', () => {
 
   test('the benchmarks category pages are served and render', async ({ page }) => {
     for (const [path, h1] of [
-      ['/docs/contributing/perf/benchmarks.html', 'Benchmarking adacovex'],
-      ['/docs/contributing/perf/benchmarks-timings.html', 'Pipeline and prove timings'],
-      ['/docs/contributing/perf/benchmarks-binary-size.html', 'Binary size and the bundled manual'],
-      ['/docs/contributing/perf/benchmarks-server.html', 'Server throughput and latency'],
+      ['/docs/explanation/perf/benchmarks.html', 'Benchmarking adacovex'],
+      ['/docs/explanation/perf/benchmarks-timings.html', 'Pipeline and prove timings'],
+      ['/docs/explanation/perf/benchmarks-binary-size.html', 'Binary size and the bundled manual'],
+      ['/docs/explanation/perf/benchmarks-server.html', 'Server throughput and latency'],
     ]) {
       await page.goto(path);
       await expect(page.locator('h1').first()).toContainText(h1, { timeout: 10000 });
@@ -531,7 +531,7 @@ test.describe('Dashboard layout', () => {
     // leaf (Find's normalisation), and a missing page that must 404.
     // The page moved under contributing/ with the 1.49.0 docs restructure,
     // so an exact path that tracks docs/ is what this pins.
-    const pageResp = await page.request.get('/docs/contributing/architecture.html');
+    const pageResp = await page.request.get('/docs/explanation/architecture.html');
     expect(pageResp.status()).toBe(200);
     expect(await pageResp.text()).toContain('Architecture');
     const nested = await page.request.get('/docs/api-docs/adacovex-types.html');

@@ -6,4 +6,4 @@ compiler proves can never run. The fixed variant removes the redundant branch
 and proves clean.
 
 The pair is driven by `src/tests/e2e/prove/prove_diagnostics.py` and named in
-the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.

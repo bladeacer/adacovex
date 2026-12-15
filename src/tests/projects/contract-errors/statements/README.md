@@ -9,6 +9,6 @@ Call-shape warnings: an assigned value nothing reads, a statement with no effect
 | `unreachable_statement` | `unreachable statement` | the proof stays green and the finding is a warning | `statements/unreachable_statement/` |
 
 The pairs are driven by `src/tests/e2e/prove/prove_diagnostics.py` and named
-in the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+in the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 `tools/gen-contract-fixtures.py` writes them from
 `src/tests/projects/contract-errors/fixtures.toml`.

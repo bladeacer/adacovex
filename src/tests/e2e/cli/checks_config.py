@@ -196,7 +196,7 @@ def check_init(r: Results, tmp: Path) -> None:
         and cfg.is_file()
         and "[prove]" in text
         and "[complexity]" in text
-        and "readthedocs.io/en/latest/usage/configuration.html" in text,
+        and "readthedocs.io/en/latest/reference/configuration.html" in text,
         "init writes a scaffolded adacovex.toml that links to the manual",
     )
     kept = run(["init", "-t", str(proj)], env_extra=env)

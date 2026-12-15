@@ -35,9 +35,9 @@ replay keeps the error with its location, the run fails loudly, and no
 diagnostics block appears.  A finding is not an error.
 
 Each case is also compared with its worked example on
-`docs/usage/prove-diagnostics.md`, so the page a reader sees is the output the
+`docs/reference/prove-diagnostics.md`, so the page a reader sees is the output the
 fixtures produce.  The same run renders one counterexample block per contract
-kind on `docs/usage/prove-counterexamples.md`.  `--write-examples` rewrites
+kind on `docs/how-to/prove-counterexamples.md`.  `--write-examples` rewrites
 both sections from a real run.
 
   python3 src/tests/e2e/prove/prove_diagnostics.py
@@ -46,8 +46,8 @@ both sections from a real run.
   python3 src/tests/e2e/prove/prove_diagnostics.py --case=index --debug
       # one case, full output
   python3 src/tests/e2e/prove/prove_diagnostics.py --write-examples
-      # rewrite the examples on docs/usage/prove-diagnostics.md and
-      # docs/usage/prove-counterexamples.md
+      # rewrite the examples on docs/reference/prove-diagnostics.md and
+      # docs/how-to/prove-counterexamples.md
 
 The fixture pins gnatprove in its own `alire.toml` (the same version
 `alire-dev.toml` pins), so a host that ran `just prove` already holds the
@@ -96,13 +96,13 @@ FIXABLE_KINDS: Tuple[str, ...] = ("statement has no effect",
                                   "unreachable statement")
 
 #  The worked examples live in one generated section of this page.
-EXAMPLES_PAGE: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
+EXAMPLES_PAGE: Path = ROOT / "docs" / "reference" / "prove-diagnostics.md"
 EXAMPLES_BEGIN: str = "<!-- diagnostics-examples:begin -->"
 EXAMPLES_END: str = "<!-- diagnostics-examples:end -->"
 
 #  The counterexample page prints one block per contract kind, from the case
 #  that is the representative of that kind in the diagnostics matrix.
-COUNTEREXAMPLE_PAGE: Path = ROOT / "docs" / "usage" / "prove-counterexamples.md"
+COUNTEREXAMPLE_PAGE: Path = ROOT / "docs" / "how-to" / "prove-counterexamples.md"
 CE_BEGIN: str = "<!-- counterexample-examples:begin -->"
 CE_END: str = "<!-- counterexample-examples:end -->"
 COUNTEREXAMPLE_KINDS: Tuple[Tuple[str, str], ...] = (
@@ -914,7 +914,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="run only the output-mode checks")
     parser.add_argument(
         "--write-examples", action="store_true",
-        help="rewrite the worked examples in docs/usage/prove-diagnostics.md")
+        help="rewrite the worked examples in docs/reference/prove-diagnostics.md")
     args = parser.parse_args(argv)
     if not Path(BIN).is_file():
         print(f"error: {BIN} not found; run `just build` first",
