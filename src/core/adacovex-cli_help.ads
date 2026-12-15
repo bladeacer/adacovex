@@ -57,7 +57,7 @@ package Adacovex.Cli_Help is
    --  option the table does not know, returns "". The man page renders each
    --  alias immediately after the option it aliases, so a reader who typed
    --  the short spelling meets it beside the canonical line. The order rule
-   --  is stated on `docs/usage/cli-reference.md` as well, so a later option
+   --  is stated on `docs/reference/cli-reference.md` as well, so a later option
    --  table change keeps it.
    --  @param Flag  Option name without its leading dashes.
    --  @return The canonical option name, or "" when Flag is canonical.

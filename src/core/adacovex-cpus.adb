@@ -153,7 +153,7 @@ package body Adacovex.CPUs is
    --  call re-reads /proc/cpuinfo. The machine topology cannot change
    --  inside one run, so the first successful detection is cached. The
    --  unit is I/O-bound and skipped by gnatprove (see
-   --  docs/proof/16.1.0-ledger.md), so the memoised state adds no proof
+   --  docs/explanation/proof/16.1.0-ledger.md), so the memoised state adds no proof
    --  surface. The fallback 1 is deliberately not memoised: a transient
    --  probe failure should not poison every later call.
    Memoized_Cores : Natural := 0;

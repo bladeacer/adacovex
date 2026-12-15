@@ -5,7 +5,7 @@
 # and this file overrides the global one at <config>/adacovex.toml.
 # Delete the file to return to the built-in defaults.
 #
-# Reference: https://adacovex.readthedocs.io/en/latest/usage/configuration.html
+# Reference: https://adacovex.readthedocs.io/en/latest/reference/configuration.html
 
 [prove]
 # Print the proof-coverage summary line after a successful run.

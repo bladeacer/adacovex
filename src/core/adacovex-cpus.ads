@@ -43,11 +43,11 @@ package Adacovex.CPUs is
    --  SPARK_Mode On: gnatprove 16 analyses the runtime env-var readers with
    --  `[assumed-global-null]` warnings (the runtime has no Global
    --  contracts), so the function stays fully in the SPARK subset. The six
-   --  warnings are recorded in docs/proof/16.1.0-ledger.md. The remaining
+   --  warnings are recorded in docs/explanation/proof/16.1.0-ledger.md. The remaining
    --  SPARK_Mode Off exceptions are the non-formal Ada.Containers
    --  instantiations (adacovex-types and adacovex-complexity), which
    --  gnatprove rejects in SPARK_Mode On code; see
-   --  docs/proof/16.1.0-ledger.md.
+   --  docs/explanation/proof/16.1.0-ledger.md.
    function Get_Temp_Directory return String
    with SPARK_Mode => On, Global => null;
 

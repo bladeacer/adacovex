@@ -3237,7 +3237,7 @@ package body Adacovex.Config is
          Put_Line
            (F,
             "# Reference: https://adacovex.readthedocs.io/en/latest/"
-            & "usage/configuration.html");
+            & "reference/configuration.html");
          Put_Line (F, "");
          Put_Line (F, "[prove]");
          Put_Line
@@ -3671,7 +3671,7 @@ package body Adacovex.Config is
          Print_Topic_Tail
            ("  adacovex help prove",
             "adacovex --help, adacovex help completion;"
-            & " docs/usage/cli-reference.md");
+            & " docs/reference/cli-reference.md");
       elsif T = "serve" then
          Print_Section
            ("--serve",
@@ -3711,7 +3711,7 @@ package body Adacovex.Config is
             & "Related: --theme, --port.");
          Print_Topic_Tail
            ("  adacovex --serve --port=9000 --theme=dark",
-            "--port, --theme, --no-watch; docs/usage/dashboard.md");
+            "--port, --theme, --no-watch; docs/how-to/dashboard.md");
       elsif T = "theme" then
          Print_Section
            ("--theme=NAME",
@@ -3732,7 +3732,7 @@ package body Adacovex.Config is
             & "--theme on later visits.  Only relevant with --serve.");
          Print_Topic_Tail
            ("  adacovex --serve --theme=light",
-            "--serve, --port; docs/usage/dashboard-api.md");
+            "--serve, --port; docs/reference/dashboard-api.md");
       elsif T = "port" then
          Print_Section
            ("--port=N",
@@ -3741,7 +3741,7 @@ package body Adacovex.Config is
             & "positive integer.  Only relevant with --serve.");
          Print_Topic_Tail
            ("  adacovex --serve --port=8081",
-            "--serve, --serve-workers; docs/usage/dashboard.md");
+            "--serve, --serve-workers; docs/how-to/dashboard.md");
       elsif T = "serve-workers" or else T = "workers" then
          Print_Section
            ("--serve-workers=N / --workers=N",
@@ -3759,7 +3759,7 @@ package body Adacovex.Config is
             & "Related: --serve, --port.");
          Print_Topic_Tail
            ("  adacovex --serve --serve-workers=4",
-            "--serve, --port; docs/usage/dashboard.md");
+            "--serve, --port; docs/how-to/dashboard.md");
       elsif T = "tz" or else T = "timezone" then
          Print_Section
            ("--tz=ZONE / --timezone=ZONE",
@@ -3781,7 +3781,7 @@ package body Adacovex.Config is
             & "  adacovex status --timezone=UTC+8");
          Print_Topic_Tail
            ("  adacovex status --tz=Asia/Singapore",
-            "adacovex help status, --timezone; docs/usage/platforms.md");
+            "adacovex help status, --timezone; docs/reference/platforms.md");
       elsif T = "excludes" or else T = "complexity" or else T = "skip-path"
       then
          Print_Section
@@ -3812,7 +3812,7 @@ package body Adacovex.Config is
          Print_Topic_Tail
            ("  adacovex complexity --target=. --excludes=md,rst",
             "adacovex help --target, adacovex help --relaxed;"
-            & " docs/usage/cli-reference-flags.md");
+            & " docs/reference/cli-reference-flags.md");
       elsif T = "spark-coverage"
         or else T = "group"
         or else T = "metric"
@@ -3853,7 +3853,7 @@ package body Adacovex.Config is
          Print_Topic_Tail
            ("  adacovex spark-coverage --target=. --group=package",
             "adacovex help --require-coverage;"
-            & " docs/usage/cli-reference-flags.md",
+            & " docs/reference/cli-reference-flags.md",
             "  1  --require-coverage is below its threshold");
       elsif T = "standard"
         or else T = "dal"
@@ -3899,7 +3899,7 @@ package body Adacovex.Config is
             & "for the full tier mapping.");
          Print_Topic_Tail
            ("  adacovex --target=. --standard=all",
-            "--dal, --asil, --class; docs/usage/standards.md");
+            "--dal, --asil, --class; docs/reference/standards.md");
       elsif T = "target" or else T = "manifest" then
          Print_Section
            ("--target / --manifest",
@@ -3912,7 +3912,7 @@ package body Adacovex.Config is
             & "auto-detected Alire manifest (alire-dev.toml, then alire.toml).");
          Print_Topic_Tail
            ("  adacovex --target=../my-project --dal=C",
-            "--manifest, --standard; docs/usage/target-projects.md");
+            "--manifest, --standard; docs/reference/target-projects.md");
       elsif T = "compare-base"
         or else T = "coverage-delta"
         or else T = "diff"
@@ -3937,7 +3937,7 @@ package body Adacovex.Config is
             & "only.  Works on git, mercurial, subversion, fossil, and jj.");
          Print_Topic_Tail
            ("  adacovex --target=. --compare-base=v1.2.0",
-            "--coverage-delta; docs/usage/vcs.md");
+            "--coverage-delta; docs/how-to/vcs.md");
       elsif T = "sbom"
         or else T = "format"
         or else T = "out"
@@ -3965,7 +3965,7 @@ package body Adacovex.Config is
             & "pipeline entirely.");
          Print_Topic_Tail
            ("  adacovex sbom --format=spdx-json --out=sbom.spdx.json",
-            "--format, --out, --no-sbom; docs/usage/sbom.md");
+            "--format, --out, --no-sbom; docs/how-to/sbom.md");
       elsif T = "prove"
         or else T = "jobs"
         or else T = "level"
@@ -4107,7 +4107,7 @@ package body Adacovex.Config is
          Print_Topic_Tail
            ("  adacovex prove --level=2 --jobs=4",
             "adacovex help --diagnostics, adacovex help --counterexamples;"
-            & " docs/usage/cli-reference-flags.md",
+            & " docs/reference/cli-reference-flags.md",
             "  1  a check is unproved, or the proof run failed");
       elsif T = "status" then
          Print_Section
@@ -4128,7 +4128,7 @@ package body Adacovex.Config is
             & "                 metrics summary (one per line) for scripts.");
          Print_Topic_Tail
            ("  adacovex status --metrics",
-            "--export; docs/usage/platforms.md");
+            "--export; docs/reference/platforms.md");
       elsif T = "tldr" then
          Print_Section
            ("adacovex tldr",
@@ -4175,7 +4175,7 @@ package body Adacovex.Config is
             & "global configuration disables the scaffold for every project.");
          Print_Topic_Tail
            ("  adacovex init --target=../my-project",
-            "--target, --force; docs/usage/configuration.md",
+            "--target, --force; docs/reference/configuration.md",
             "  1  adacovex.toml exists and --force is not given");
       elsif T = "watch" or else T = "no-watch" or else T = "serve-workers" then
          Print_Section
@@ -4195,7 +4195,7 @@ package body Adacovex.Config is
             & "the server.  The prove subcommand never watches.");
          Print_Topic_Tail
            ("  adacovex --serve --no-watch",
-            "--serve, --theme; docs/usage/dashboard.md");
+            "--serve, --theme; docs/how-to/dashboard.md");
       elsif T = "man" or else T = "check" or else T = "dir" or else T = "force"
       then
          Print_Section
@@ -4220,7 +4220,7 @@ package body Adacovex.Config is
             & "or corrupt installed page.");
          Print_Topic_Tail
            ("  adacovex man --check",
-            "adacovex help tldr; docs/usage/platforms.md",
+            "adacovex help tldr; docs/reference/platforms.md",
             "  0  the installed page matches this binary"
             & ASCII.LF
             & "  1  the page is missing, or a newer version is available");
@@ -4236,7 +4236,7 @@ package body Adacovex.Config is
             & "--no-svg suppresses badge output and wins over the emit form.");
          Print_Topic_Tail
            ("  adacovex --target=. --emit-svg=docs/badges",
-            "--no-svg, --emit-markdown; docs/usage/cli-reference-emit.md");
+            "--no-svg, --emit-markdown; docs/reference/cli-reference-emit.md");
       elsif T = "emit-markdown"
         or else T = "emit-md"
         or else T = "md-path"
@@ -4255,7 +4255,7 @@ package body Adacovex.Config is
             & "--no-md suppresses the reports and wins over the emit forms.");
          Print_Topic_Tail
            ("  adacovex --target=. --emit-markdown=docs",
-            "--no-md, --emit-svg; docs/usage/cli-reference-emit.md");
+            "--no-md, --emit-svg; docs/reference/cli-reference-emit.md");
       elsif T = "emit-metrics" then
          Print_Section
            ("--emit-metrics=FILE",
@@ -4270,7 +4270,7 @@ package body Adacovex.Config is
             & "/api/metrics + /api/deps expose.");
          Print_Topic_Tail
            ("  adacovex --target=. --emit-metrics=metrics.json",
-            "--serve, --emit-markdown; docs/usage/cli-reference-emit.md");
+            "--serve, --emit-markdown; docs/reference/cli-reference-emit.md");
       elsif T = "completion" then
          Print_Section
            ("completion [bash|fish|zsh|pwsh]",
@@ -4285,7 +4285,7 @@ package body Adacovex.Config is
             & "suggestion walks) plus the subcommands.");
          Print_Topic_Tail
            ("  adacovex completion bash > ~/.bashrc",
-            "adacovex --help; docs/usage/cli-reference.md");
+            "adacovex --help; docs/reference/cli-reference.md");
       elsif T = "skip-dir" or else T = "relaxed" or else T = "strict" then
          Print_Section
            ("--skip-dir / --relaxed",
@@ -4296,7 +4296,7 @@ package body Adacovex.Config is
             & "adds a directory to the skip list in relaxed mode.");
          Print_Topic_Tail
            ("  adacovex --target=. --relaxed --skip-dir=vendor",
-            "--strict, --target; docs/usage/target-projects.md");
+            "--strict, --target; docs/reference/target-projects.md");
       elsif T = "verbose" then
          Print_Section
            ("--verbose",
@@ -4305,7 +4305,7 @@ package body Adacovex.Config is
             & "and rendering.");
          Print_Topic_Tail
            ("  adacovex --target=. --verbose",
-            "adacovex help status; docs/usage/cli-reference-options.md");
+            "adacovex help status; docs/reference/cli-reference-options.md");
       elsif T = "version" then
          Print_Section
            ("--version",
@@ -4316,7 +4316,7 @@ package body Adacovex.Config is
             & "then alire-dev.toml (source checkouts), then alire.toml.");
          Print_Topic_Tail
            ("  adacovex --version",
-            "adacovex help status; docs/usage/installation.md");
+            "adacovex help status; docs/how-to/installation.md");
       elsif T = "cache"
         or else T = "no-cache"
         or else T = "cache-dir"
@@ -4339,7 +4339,7 @@ package body Adacovex.Config is
             & "never).  --cache-clear removes every entry and exits.");
          Print_Topic_Tail
            ("  adacovex --cache-dir=.cache --cache-expiry=30",
-            "--no-cache, --cache-clear; docs/usage/configuration.md");
+            "--no-cache, --cache-clear; docs/reference/configuration.md");
       elsif T = "require-spark"
         or else T = "require-docstrings"
         or else T = "require-tests"
@@ -4359,7 +4359,7 @@ package body Adacovex.Config is
             & "--require-proof=PCT (shorthand -r).  Default off.");
          Print_Topic_Tail
            ("  adacovex --target=. --require-spark=Gold --require-tests=2489",
-            "--fail-on; docs/usage/cli-reference-options.md",
+            "--fail-on; docs/reference/cli-reference-options.md",
             "  1  a pinned minimum is not met");
       else
          --  An unknown topic names itself, suggests the nearest known topic
