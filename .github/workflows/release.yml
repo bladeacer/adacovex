@@ -124,7 +124,7 @@ jobs:
     #  passes on macOS and Windows, on the plain consumer path (`alr build`,
     #  no tools/ generators) that Alire's own crate-index CI also exercises.
     #  Linux is covered by the release job's own build, so this matrix is
-    #  the evidence for the non-Linux rows of docs/usage/platforms.md.  It
+    #  the evidence for the non-Linux rows of docs/reference/platforms.md.  It
     #  runs only on a release tag, and the publish job waits for it, so an
     #  ordinary push or pull request never pays for the two extra runners
     #  and a release never ships a binary the other platforms could not
