@@ -7,6 +7,7 @@
 - ¬ Contributor handbook: setting up the repository, prerequisites, and the native zero-dependency test suite.
 - ¬ New test category registration must update four places or the count-sync gates fail.
 - ¬ Documentation and dashboard tooling: Python gates keep pages and dashboard in step with source; lists generated artifacts and regeneration commands.
+- ¬ Rewrite-notes block format: hidden HTML comment, Diataxis kind first, one key point per bullet, delete after rewrite.
 - ¬ SPARK proof discipline: 0 unproved, 0 justified, no third SPARK_Mode Off package; just prove is the sub-gate.
 - ¬ Common workflows and the release process; line cap opt-out marker convention.
 -->
@@ -279,6 +280,11 @@ tooling Python-only by convention:
 - `tools/gen-dashboard.py` bundles the dashboard resources into
   `src/adacovex-dashboard_template.ads` and minifies the authored CSS and
   JavaScript (comments stripped, whitespace collapsed) before inlining.
+
+The rewrite-notes block is a hidden HTML comment at the top of a hand-written
+page. Its first bullet names the Diataxis kind, and each later bullet states
+one key point. The maintainer rewrites the prose from those points, then
+deletes the block.
 
 Edit the dashboard under `resources/`, never the generated template. After
 any docs or resource change, run `just docs-check` and `just csslint-check`

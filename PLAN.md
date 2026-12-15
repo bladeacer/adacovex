@@ -103,7 +103,7 @@ Check: just check
 
 #### Change R16.6a: Page notes
 
-- [ ] Summarise each page's key points in its `¬` block, in one line each, before
+- [x] Summarise each page's key points in its `¬` block, in one line each, before
   any prose changes.
 - [ ] Explain every page in the maintainer's own words on top of those points,
   and keep the original meaning, the figures, and the commands unchanged.
@@ -143,7 +143,7 @@ Files:
 
 Check: just check
 
-- [ ] Write the key pointers the README must carry as `- ¬` bullet lines in
+- [x] Write the key pointers the README must carry as `- ¬` bullet lines in
   its hidden block at the top of the file: what adacovex is, what it checks,
   the install line, the first command, the standards, where the manual starts,
   and how to contribute.
