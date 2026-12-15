@@ -585,7 +585,7 @@ class TaskkitLayoutTests(unittest.TestCase):
         from taskkit import checks
         self.assertEqual(tasks.TASKS["check"], checks.task_check)
         self.assertIs(tasks.CHECK_GATES, checks.CHECK_GATES)
-        self.assertEqual(len(tasks.CHECK_GATES), 36)
+        self.assertEqual(len(tasks.CHECK_GATES), 37)
 
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"
@@ -595,6 +595,55 @@ class TaskkitLayoutTests(unittest.TestCase):
         registry = (cli / "cli_flags.py").read_text(encoding="utf-8")
         self.assertIn("CHECKS = [", registry)
         self.assertIn('("tldr install", check_tldr_install)', registry)
+
+class RewriteStatusTests(unittest.TestCase):
+    """The docs rewrite checker reports due pages and never fails on them."""
+
+    def test_scan_splits_due_and_done_and_skips_generated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "usage").mkdir(parents=True)
+            (root / "docs" / "api-docs").mkdir(parents=True)
+            (root / "docs" / "usage" / "due.md").write_text(
+                "- \u00ac key point\n", encoding="utf-8")
+            (root / "docs" / "usage" / "done.md").write_text(
+                "# Done\n", encoding="utf-8")
+            (root / "docs" / "api-docs" / "api.md").write_text(
+                "- \u00ac excluded\n", encoding="utf-8")
+            (root / "docs" / "test_result.md").write_text(
+                "- \u00ac generated\n", encoding="utf-8")
+            (root / "README.md").write_text(
+                "- \u00ac readme point\n", encoding="utf-8")
+            due, done = check_rewrite_status.scan(root)
+            self.assertEqual(due, ["README.md", "docs/usage/due.md"])
+            self.assertEqual(done, ["docs/usage/done.md"])
+
+    def test_main_prints_due_pages_and_counts_with_exit_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs" / "due.md").write_text(
+                "- \u00ac key point\n", encoding="utf-8")
+            (root / "docs" / "done.md").write_text(
+                "# Done\n", encoding="utf-8")
+            (root / "README.md").write_text("# Readme\n", encoding="utf-8")
+            with mock.patch.object(check_rewrite_status, "ROOT", root), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(check_rewrite_status.main(), 0)
+            text = out.getvalue()
+            self.assertIn("docs/due.md", text)
+            self.assertIn("1 due, 2 done", text)
+
+    def test_main_fails_when_the_page_set_cannot_be_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(check_rewrite_status, "ROOT", Path(tmp)), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(check_rewrite_status.main(), 1)
+            self.assertIn("ERROR", err.getvalue())
+
+    def test_gate_is_wired_into_tasks_and_the_check_list(self) -> None:
+        self.assertIn("rewrite-check", tasks.TASKS)
+        self.assertIn("rewrite status", tasks.check_gate_labels())
 
 class PerfReportTests(unittest.TestCase):
     """`just perf-report` renders measured values, never remembered ones.

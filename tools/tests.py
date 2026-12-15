@@ -35,8 +35,8 @@ from test_tasks import (BenchCloneTests, CheckGateOrderTests,
                         CliShardTests, ConfigParityTests,
                         DiagnosticCoverageTests, LiveFilePruneTests,
                         PerfReportTests, ProofStatusSyncTests,
-                        TaskkitLayoutTests, TestCoverageGate,
-                        TestLayoutTests)
+                        RewriteStatusTests, TaskkitLayoutTests,
+                        TestCoverageGate, TestLayoutTests)
 from test_misc import (DevSiblingsTests, SparkOffCheckTests, TestAsciiCheck,
                        TestDevCmd, TestGNATprovePin, TestRun)
 

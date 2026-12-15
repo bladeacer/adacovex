@@ -83,6 +83,9 @@ def task_ascii_check() -> int:
 def task_docs_check() -> int:
     return py("tools/check-docs.py")
 
+def task_rewrite_check() -> int:
+    return py("tools/check-rewrite-status.py")
+
 def task_para_split_check() -> int:
     return py("tools/para-split.py", "--check")
 
