@@ -183,6 +183,10 @@ ascii-check:
 docs-check:
     @python3 tools/tasks.py docs-check
 
+# Report the hand-written pages that still need a rewrite.
+rewrite-check:
+    @python3 tools/tasks.py rewrite-check
+
 # Paragraph-splitter gate.
 para-split-check:
     @python3 tools/tasks.py para-split-check
