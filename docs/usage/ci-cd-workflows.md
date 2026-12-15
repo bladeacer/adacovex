@@ -24,7 +24,7 @@ that records the decision for every trigger.
     action/CLI/docs parity, configuration/CLI/docs parity, documentation
     coverage, diagnostics coverage, the test layout, test portability, CLI
     surface parity, the docs tree, markdown
-    links, user documentation, the paragraph splitter, the [tldr](../glossary/ste100/identifiers.md#technical-name-tldr) structure, the
+    links, user documentation, the docs rewrite status, the paragraph splitter, the [tldr](../glossary/ste100/identifiers.md#technical-name-tldr) structure, the
     tools unit tests, the version source, and version consistency. It then
     verifies that the crate description and `requirements.txt` are in sync
     without writing (`CHECK=1`).

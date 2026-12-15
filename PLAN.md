@@ -73,20 +73,20 @@ Files:
 
 Check: just rewrite-check
 
-- [ ] Add a hidden block at the top of each hand-written page with `- ¬`
+- [x] Add a hidden block at the top of each hand-written page with `- ¬`
   bullet lines that state the page's key points and original intent. Leave
   `docs/api-docs/`, `docs/changelogs/`, and `docs/glossary/` unmarked.
-- [ ] Make the checker a regex search for `¬`: a page with one or more `¬`
+- [x] Make the checker a regex search for `¬`: a page with one or more `¬`
   bullets is due, and a page with no `¬` is done.
-- [ ] Print each due page and the count of due and done pages, so the rewrite
+- [x] Print each due page and the count of due and done pages, so the rewrite
   progress is visible in the gate summary.
-- [ ] Never fail on a page that is still due; fail only when the marker set
+- [x] Never fail on a page that is still due; fail only when the marker set
   is impossible to scan.
-- [ ] Wire the gate into `just check`, the task list, the CI quality job, and
+- [x] Wire the gate into `just check`, the task list, the CI quality job, and
   the AGENTS.md task table.
-- [ ] Allow the `¬` character in Markdown in `tools/ascii-check.py`, and add a
+- [x] Allow the `¬` character in Markdown in `tools/ascii-check.py`, and add a
   unit test for the Markdown marker and the rejected non-Markdown case.
-- [ ] Add the marker block to every hand-written page under `docs/` and
+- [x] Add the marker block to every hand-written page under `docs/` and
   `README.md`, with the key points taken from the page itself.
 
 ### docs: Rewrite the manual in our own words

@@ -1,5 +1,11 @@
 # Dependencies
 
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Groups dependencies by category: Core, Development, and Good to have.
+- ¬ Core needs the GNAT runtime, the GNAT compiler, and gnatprove, which is resolved at run time.
+- ¬ Development lists Alire, the Alire dev tools (gnatprove, gnatdoc, gnatformat), Python 3 as a build-time tool, Sphinx plus MyST through the venv, and Playwright for e2e.
+- ¬ Good to have lists hyperfine, strace, perf, and mandb; Alire-managed crates keep their crate names and the released binary has no runtime Python.
+-->
 This table groups adacovex dependencies by category. [Alire](../glossary/ste100/identifiers.md#technical-name-alire)-managed
 dependencies are listed under their Alire crate names.
 

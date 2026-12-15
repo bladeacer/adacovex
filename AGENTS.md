@@ -159,7 +159,8 @@ DESCRIPTION, and the AGENTS.md blurb to carry the README tagline.
 Finish every change in the same response that made it: update the relevant
 docs and re-run the sync gates at the end of that response, or invoke the
 wrapper directly instead `just check`:
-`just docs-check`, `just action-parity-check`, `just config-parity-check`,
+`just docs-check`, `just rewrite-check`, `just action-parity-check`,
+`just config-parity-check`,
 `just docs-coverage-check`, `just diagnostics-coverage-check`,
 `just test-layout-check`, `just portability-check`, `just unused-check`,
 `just surface-parity-check`,
@@ -847,6 +848,7 @@ compatibility shim. The table names the canonical target for each task.
 | `action-parity-check` | Fail if the GitHub Action drifts from the base CLI option set or the docs/usage/ci-cd.md input table (tools/check-action-parity.py; feature gate) |
 | `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/usage/configuration.md key table (or the row names a stale flag), when a keyed flag has no action input and no CLI_ONLY reason, when that input has no row in the docs/usage/ci-cd-action.md `### Inputs` table, or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written usage/contributing page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
+| `rewrite-check` | Report each hand-written docs page that still carries a U+00AC rewrite marker, with due and done counts; never fail on a due page (tools/check-rewrite-status.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/contributing/proving-diagnostics.md` and `docs/usage/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
 | `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, a contract-error family lacks its README, an SBOM ecosystem fixture lacks a README or a row in the `docs/usage/sbom.md` support table, or a workflow writes a project inline (tools/check-test-layout.py), and when a contract-error tree drifts from its table (tools/gen-contract-fixtures.py --check; feature gate) |
 | `portability-check` | Fail when a test source carries a POSIX path, shell invocation, permission bit, or another host-specific shape without a documented allow-list entry (tools/check-test-portability.py; feature gate) |

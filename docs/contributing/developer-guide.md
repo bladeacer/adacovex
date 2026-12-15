@@ -246,6 +246,10 @@ tooling Python-only by convention:
 - `tools/csslint.py` (`just csslint-check`) enforces the 4px spacing rule:
   every `margin`, `padding`, and `gap` pixel length is a multiple of 4px.
   It runs inside `just build` and `just check`.
+- `tools/check-rewrite-status.py` (`just rewrite-check`) prints each
+  hand-written docs page that still carries a hidden U+00AC key-point block,
+  with the due and done counts. It skips generated pages and never fails on a
+  page that is still due.
 - `tools/check-docs.py` (`just docs-check`) fails when any paragraph in the
   user docs, README, or human changelogs exceeds four sentences, and it
   rejects em dashes and Latin abbreviations (`i.e.`, `e.g.`, `etc.`). It also
