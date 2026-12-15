@@ -72,7 +72,7 @@ package Adacovex.IR_Synthesiser is
    --  carry no guard. Lowered code carries its contracts in the
    --  generated text, so a proof run checks only bounded-scalar
    --  arithmetic instead of foreign semantics. The three-pass design and
-   --  the full exploration are documented in docs/contributing/ir.md.
+   --  the full exploration are documented in docs/explanation/ir.md.
    --  @param Name        Subprogram name (an Ada identifier).
    --  @param Param_List  Comma-separated "P:Type" pairs, no spaces, at
    --                     most 32 pairs. Each Type is an IR_* name
