@@ -21,6 +21,18 @@ class TestAsciiCheck(unittest.TestCase):
             self.assertEqual(len(bad), 1)
             self.assertEqual(bad[0].name, "b.md")
 
+    def test_rewrite_marker_allowed_in_markdown(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "page.md").write_text("- \u00ac key point\n",
+                                              encoding="utf-8")
+            self.assertEqual(ascii_check.bad_files(Path(tmp)), [])
+
+    def test_rewrite_marker_rejected_outside_markdown(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "page.py").write_text("# \u00ac key point\n",
+                                              encoding="utf-8")
+            self.assertEqual(len(ascii_check.bad_files(Path(tmp))), 1)
+
     def test_crlf_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "c.md").write_bytes(b"line1\r\nline2\r\n")

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Verify every source file in the repo is pure ASCII.
+"""Verify every source file in the repo is pure ASCII, except U+00AC in Markdown.
+
+The docs rewrite uses the U+00AC character as a bullet marker in Markdown
+pages to show which pages still need a handwritten rewrite.  The character is
+allowed in `.md` files only; every other scanned file stays pure ASCII.
 
 The old `make ascii-check` recipe used `grep -rIlP` with a `\\x20-\\x7E`
 class.  `grep -P` (PCRE) is a GNU extension: it does not exist on BSD/macOS
@@ -12,6 +16,7 @@ scope on every platform; a plain directory is walked in full.  The
 semantics of the check itself are the old gate's:
 
 - scanned extensions: .ads .adb .md .py .toml .gpr
+- the U+00AC character is allowed in `.md` files only
 - excluded directories: `.git`, `.venv` (docs-build virtualenv),
   `alire`, `obj`, `skills`, `node_modules`, `playwright-report`,
   `test-results` (generated e2e output)
@@ -102,12 +107,22 @@ def bad_files(root: Path) -> List[Path]:
             data: bytes = path.read_bytes()
         except OSError:
             continue
-        for byte in data:
+        try:
+            text: str = data.decode("utf-8")
+        except UnicodeDecodeError:
+            bad.append(path)
+            continue
+        allowed: frozenset = frozenset("\u00ac") if path.suffix == ".md" \
+            else frozenset()
+        for char in text:
             # Allow tab, line feed (grep's line mode never sees it), and
             # printable ASCII.  Carriage return is rejected exactly as the
             # old `grep -P '[^\x20-\x7E\t]'` pattern rejected it, so CRLF
-            # line endings still fail the gate.
-            if byte not in (0x09, 0x0A) and (byte < 0x20 or byte > 0x7E):
+            # line endings still fail the gate.  Markdown may also carry the
+            # U+00AC rewrite marker.
+            if char in ("\t", "\n") or char in allowed:
+                continue
+            if ord(char) < 0x20 or ord(char) > 0x7E:
                 bad.append(path)
                 break
     return bad
@@ -119,7 +134,7 @@ def main() -> int:
     print("=== ASCII Charset Verification ===")
     bad = bad_files(root)
     if not bad:
-        print("All source files are pure ASCII.")
+        print("All source files are pure ASCII (Markdown may carry U+00AC).")
         return 0
     for path in sorted(bad):
         print(f"  NON-ASCII: {path.relative_to(root)}")
