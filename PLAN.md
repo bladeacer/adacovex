@@ -378,6 +378,116 @@ Check: just check
 - [ ] Add the new guide and the notes reference to the `AGENTS.md` context
   map, so an LLM loads only the page a task needs.
 
+### ci: Publish Linux and Windows release archives
+
+Files:
+- edit `.github/workflows/release.yml`
+- edit `action.yml`
+- edit `tools/release.py`
+- edit `tools/test_release.py`
+
+Check: just check
+
+- [ ] Build the Linux x86_64 archive
+  `adacovex-vX.Y.Z-linux-x86_64.tar.gz` with `adacovex`, the `covex`
+  symlink, `README.md`, and `LICENSE` only.
+- [ ] Build the Windows x86_64 archive
+  `adacovex-vX.Y.Z-windows-x86_64.zip` with `adacovex.exe`, `covex.exe`,
+  `README.md`, and `LICENSE` only.
+- [ ] Publish `install.sh`, `install.ps1`, and `install.py` as separate
+  release assets; keep them out of both binary archives.
+- [ ] Add a Windows release build job that runs `tools/build.py --release`
+  with `ADACOVEX_VERSION`, checks `bin/adacovex.exe --version`, and uploads
+  the zip.
+- [ ] Make the release job download the Windows artifact and publish both
+  archives, the three installers, and `adacovex-action-vX.Y.Z.tar.gz`.
+- [ ] Attest every published asset with `actions/attest`.
+- [ ] Update `tools/release.py` to build the host archive shape and copy the
+  three installers as separate assets.
+- [ ] Update `action.yml` to download the Linux tar.gz or Windows zip by
+  `runner.os`, extract it, and verify `adacovex --version`.
+- [ ] Update `tools/test_release.py` for both archive shapes and the separate
+  installer assets.
+
+### build: Add install.ps1 and the source-build fallback
+
+Files:
+- edit `install.sh`
+- create `install.ps1`
+- create `install.py`
+- create `tools/test_install.py`
+- edit `tools/tests.py`
+- edit `tools/testsupport.py`
+- edit `tools/test_docs_gates.py`
+
+Check: just check
+
+- [ ] Keep `install.sh` as the POSIX prebuilt installer, and keep its
+  `--python-venv` mode.
+- [ ] Add `install.ps1` as the Windows prebuilt installer with `-Version`,
+  `-Prefix`, and `-Yes`; install `adacovex.exe` and `covex.exe`.
+- [ ] Add `install.py` as the platform-agnostic source-build fallback:
+  shallow clone the release tag, run `alr build`, and install the binary and
+  alias.
+- [ ] Detect the platform before the fallback: `install.sh` accepts Linux
+  x86_64, `install.ps1` accepts Windows x86_64, and `install.py` maps the
+  tldr platform set and uses `common` when detection is empty.
+- [ ] Use the host's standard platform facts, and keep the names identical
+  to `Adacovex.Renderers.Tldr.Platform_From_System`; do not add a second Ada
+  table.
+- [ ] Make all three scripts refuse a piped run unless `--yes` or `-Yes` is
+  given, and print the source URL and version.
+- [ ] Make `install.py` require `git` and `alr`, and print the exact
+  source-build commands when either is missing.
+- [ ] Add tests for platform mapping, asset selection, and the source
+  fallback in `tools/test_install.py`; load the script in
+  `tools/testsupport.py` and register the class in `tools/tests.py`.
+- [ ] Add `install.ps1` and `install.py` to the terminology gate roots in
+  `tools/test_docs_gates.py`.
+- [ ] Run `install.sh` and `install.py` in a temp directory after the release
+  assets exist, and check `adacovex --version` and `covex --version`.
+- [ ] Run `install.ps1` in a temp directory on Windows, and check
+  `adacovex.exe --version` and `covex.exe --version`.
+
+### docs: Document the release installers and platform support
+
+Files:
+- edit `README.md`
+- edit `docs/how-to/installation.md`
+- edit `docs/reference/platforms.md`
+- edit `docs/how-to/ci-cd.md`
+- edit `docs/reference/ci-cd-release.md`
+- edit `docs/reference/ci-cd-workflows.md`
+- edit `docs/reference/ci-cd-action.md`
+- edit `docs/reference/commits.md`
+- edit `AGENTS.md`
+
+Check: just check
+
+- [ ] State the supported platforms clearly: Linux x86_64 and Windows x86_64
+  have prebuilt archives; macOS, Android, SunOS, FreeBSD, NetBSD, OpenBSD,
+  and other Alire hosts build from source.
+- [ ] Replace every `curl | bash` example with download, read, then run for
+  `install.sh`; add the PowerShell download, read, then run sequence for
+  `install.ps1`.
+- [ ] Document `install.py` as the source-build fallback: shallow clone,
+  `alr build`, install, and the `git` and `alr` prerequisites.
+- [ ] Document the release assets and bundle contents: Linux tar.gz, Windows
+  zip, three installers, and the action bundle; binary archives hold only
+  the binary, alias, README, and LICENSE.
+- [ ] State the attestation and asset names, and remove the checksum claim
+  unless the release publishes a checksum.
+- [ ] Update the action docs: Linux and Windows download a platform asset;
+  macOS builds from source.
+- [ ] Update the CI docs and release workflow description for the Windows
+  build and the new asset names.
+- [ ] Update the commit scope table `build` row to name `install.sh`,
+  `install.ps1`, and `install.py`.
+- [ ] Update the rewrite-notes blocks on the changed pages to match the new
+  install routes and platform matrix.
+- [ ] Update `AGENTS.md` install references and point to the installation
+  page.
+
 ## v1.85.0
 
 ### docs: Fact-check the standards claim
