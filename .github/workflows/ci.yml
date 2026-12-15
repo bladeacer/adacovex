@@ -74,6 +74,7 @@ jobs:
             docs-tree-check \
             link-check \
             docs-check \
+            rewrite-check \
             para-split-check \
             tldr-check \
             tools-check \
