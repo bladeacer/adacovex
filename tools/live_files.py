@@ -19,7 +19,7 @@ Rules:
   * historical records are excluded: past-release changelogs
     (docs/changelogs/adacovex-<v>.md other than the current dev changelog
     derived from the version in alire-dev.toml), past proof ledgers
-    (docs/proof/*-ledger.md other than the one for the gnatprove version
+    (docs/explanation/proof/*-ledger.md other than the one for the gnatprove version
     pinned in alire-dev.toml), and
     their release-time numbers;
   * the tool scripts themselves (tools/*.py) are excluded: they contain the
@@ -105,7 +105,7 @@ def current_changelog() -> Path:
 def current_ledger() -> Path:
     """Path of the current proof ledger (derived, never hardcoded)."""
     v: Optional[str] = gnatprove_version()
-    return ROOT / "docs" / "proof" / (f"{v}-ledger.md" if v else ".none")
+    return ROOT / "docs" / "explanation" / "proof" / (f"{v}-ledger.md" if v else ".none")
 
 
 def iter_live_files() -> Iterator[Path]:
@@ -128,10 +128,10 @@ def iter_live_files() -> Iterator[Path]:
                 continue
             # Historical records: past-release changelogs and past proof
             # ledgers, except the current ones.  A hub page such as
-            # docs/proof/index.md carries *current* metrics, so it stays live.
+            # docs/explanation/proof/index.md carries *current* metrics, so it stays live.
             if parts[:2] == ("docs", "changelogs") and p not in current:
                 continue
-            if parts[:2] == ("docs", "proof") \
+            if parts[:3] == ("docs", "explanation", "proof") \
                     and p.name.endswith("-ledger.md") and p not in current:
                 continue
             # Only text files that could carry metric phrases.

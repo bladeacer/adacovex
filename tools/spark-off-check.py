@@ -7,7 +7,7 @@ container package) and `src/core/adacovex-complexity.ads` (the complexity
 checker).  Both instantiate non-formal `Ada.Containers`, which SPARK
 forbids in `SPARK_Mode On` code; gnatprove 16.1.0 rejects such
 instantiations with "not allowed in SPARK (due to entity declared with
-SPARK_Mode Off)".  See docs/proof/16.1.0-ledger.md for the empirical
+SPARK_Mode Off)".  See docs/explanation/proof/16.1.0-ledger.md for the empirical
 evidence.  `CPUs.Get_Temp_Directory` returned to `SPARK_Mode On` in
 1.27.0.
 
@@ -124,7 +124,7 @@ def main() -> int:
         print(f"  {rel}:{lineno}: {line}")
     print("  Only Types.Implementation and Complexity may be SPARK_Mode Off")
     print("  (non-formal Ada.Containers instantiations are illegal in")
-    print("  SPARK_Mode On code; see docs/proof/16.1.0-ledger.md).")
+    print("  SPARK_Mode On code; see docs/explanation/proof/16.1.0-ledger.md).")
     return 1
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the diagnostics support matrix against the code and fixtures.
 
-`docs/contributing/proving-diagnostics.md` holds one row per gnatprove check
+`docs/how-to/proving-diagnostics.md` holds one row per gnatprove check
 kind (between the `diagnostic-matrix` markers).  The row states whether the
 kind is Supported, Hinted, or a Fallback, which fix-hint keyword covers it,
 and which fixture proves it.
@@ -16,7 +16,7 @@ This gate fails when the three sources drift:
 * a matrix case has no worked example on the usage page, or the page names a
   case the matrix does not;
 * a check kind that can print a counterexample has no block on
-  `docs/usage/prove-counterexamples.md`, a block names no matrix kind, or a
+  `docs/how-to/prove-counterexamples.md`, a block names no matrix kind, or a
   block prints no counterexample line.
 
 
@@ -31,11 +31,11 @@ from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
 ROOT: Path = Path(__file__).resolve().parent.parent
-MATRIX: Path = ROOT / "docs" / "contributing" / "proving-diagnostics.md"
+MATRIX: Path = ROOT / "docs" / "how-to" / "proving-diagnostics.md"
 PROVE_OUTPUT: Path = ROOT / "src" / "core" / "adacovex-prove_output.adb"
 CONTRACT_DIR: Path = ROOT / "src" / "tests" / "projects" / "contract-errors"
-EXAMPLES: Path = ROOT / "docs" / "usage" / "prove-diagnostics.md"
-COUNTEREXAMPLE_PAGE: Path = (ROOT / "docs" / "usage" /
+EXAMPLES: Path = ROOT / "docs" / "reference" / "prove-diagnostics.md"
+COUNTEREXAMPLE_PAGE: Path = (ROOT / "docs" / "how-to" /
                              "prove-counterexamples.md")
 
 BEGIN_MARKER: str = "<!-- diagnostic-matrix:begin -->"

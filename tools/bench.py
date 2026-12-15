@@ -28,7 +28,7 @@ was easy to break.  This script owns the same flow:
   cache AND a wiped gnatprove session store (obj/gnatprove/), hyperfine
   with 3 runs.  This is the truly cold shape: every repetition pays a
   from-scratch solver run, as a first CI invocation on a bare runner
-  would.  It is expensive by construction; see docs/contributing/perf/prove-timing.md
+  would.  It is expensive by construction; see docs/explanation/perf/prove-timing.md
   for the cheaper adacovex-side-only cold shape.
 - Prove warm timing: `prove` with the result cache populated, hyperfine
   with 2 warm-ups + 15 runs.  This is the true proof-performance number:
@@ -110,7 +110,7 @@ def load_avg() -> str:
     measured late inherits the load the earlier ones left behind. Printing the
     reading in front of each scenario is what lets a reader tell a real
     difference from a sequence artefact -- see the paired-comparison note in
-    docs/contributing/perf/prove-timing.md. Best effort: a machine without
+    docs/explanation/perf/prove-timing.md. Best effort: a machine without
     /proc/loadavg reports "unknown" rather than failing the bench.
     """
     try:

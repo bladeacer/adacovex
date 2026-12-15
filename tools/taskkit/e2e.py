@@ -104,7 +104,7 @@ def task_e2e() -> int:
         return rc
     if shutil.which("pnpm") is None:
         print("--- SKIP: dashboard e2e: pnpm is not on PATH "
-              "(see docs/contributing/developer-guide.md) ---")
+              "(see docs/how-to/developer-guide.md) ---")
         return 0
     dashboard = "src/tests/e2e/dashboard"
     rc = run(["pnpm", "--dir", dashboard, "install"])

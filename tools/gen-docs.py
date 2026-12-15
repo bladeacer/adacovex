@@ -41,7 +41,7 @@ parser, so the pages stay `.md`).  This script:
      instead of sticking with its own scrollbar.  Furo repeats the whole
      8 KB toctree in all 191 pages, so the pages are what a per-page gzip
      stream cannot dedupe -- see the bundle review in
-     docs/contributing/perf/benchmarks-binary-size.md;
+     docs/explanation/perf/benchmarks-binary-size.md;
 
    Sphinx's own search stays fully functional in the bundle: the search
    assets are bundled and the search box is left visible.  The search index
@@ -285,7 +285,7 @@ B85: str = ("0123456789abcdefghijklmnopqrstuvwxyz"
 # fills from one of these (build-relative) assets.  The tree is identical for
 # all pages of a section, so the toctree is stored a handful of times instead
 # of 191 times (see the bundle review in
-# docs/contributing/perf/benchmarks-binary-size.md).
+# docs/explanation/perf/benchmarks-binary-size.md).
 NAV_DIR: str = "_nav"
 NAV_SCRIPT: str = "_static/adacovex-nav.js"
 # The injector is authored project code, so it lives under resources/js/ (the
@@ -532,7 +532,7 @@ def source_page_outputs(sources: Iterable[str]) -> Set[str]:
 
     Sphinx maps a docname to `<docname>.html`, and a docname is the source path
     with its suffix removed, so the mapping needs no special cases: `index.md`
-    and `usage/index.md` both keep their `index`.
+    and `how-to/index.md` both keep their `index`.
     """
     pages: Set[str] = set()
     for rel in sources:

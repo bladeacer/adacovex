@@ -11,7 +11,7 @@ The test tree has one root (`src/tests`) and one shape:
 * a contract-error class holds `case.toml` plus a `broken/` and a
   `fixed/` project, and its metadata agrees with the fixture shape;
 * every SBOM ecosystem fixture has a README and is named by exactly one row
-  of the support table in `docs/usage/sbom.md`, and every row names a
+  of the support table in `docs/how-to/sbom.md`, and every row names a
   fixture that exists, so a published row can never lose its evidence;
 * no workflow writes an Ada project or manifest inline with a heredoc.
 
@@ -34,7 +34,7 @@ TEST_ROOT: Path = ROOT / "src" / "tests"
 E2E_ROOT: Path = TEST_ROOT / "e2e"
 PROJECTS_ROOT: Path = TEST_ROOT / "projects"
 ECOSYSTEMS_ROOT: Path = TEST_ROOT / "fixtures" / "ecosystems"
-SBOM_DOC: Path = ROOT / "docs" / "usage" / "sbom.md"
+SBOM_DOC: Path = ROOT / "docs" / "how-to" / "sbom.md"
 WORKFLOWS: Path = ROOT / ".github" / "workflows"
 ECOSYSTEM_REF = re.compile(r"`ecosystems/(?P<name>[A-Za-z0-9._-]+)`")
 
@@ -142,7 +142,7 @@ def _rel(path: Path) -> str:
 def _ecosystem_gaps() -> List[str]:
     """Return every SBOM ecosystem fixture or support-table row that drifts.
 
-    The support table in `docs/usage/sbom.md` names the fixture that backs
+    The support table in `docs/how-to/sbom.md` names the fixture that backs
     each manifest row. A fixture without a README, a named fixture that does
     not exist, and a fixture the table never names are all reported, so the
     published table and the committed evidence cannot disagree.

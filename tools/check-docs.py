@@ -26,7 +26,7 @@ paragraphs are outside the four-sentence cap, and the comment text of every
 Ada line is only ever read from its `--` marker on, so code alignment, string
 literals, and the `--  ` prefix itself are outside the rule.
 
-The embedded sample configuration on `docs/usage/configuration.md` is also
+The embedded sample configuration on `docs/reference/configuration.md` is also
 checked: the fenced `adacovex.toml` block between the `config-sample` markers
 must match the committed `adacovex.toml`, so the copy in the manual cannot
 drift from the file the repository ships.
@@ -82,7 +82,7 @@ CONFIG_SAMPLE_END = "<!-- config-sample:end -->"
 
 def config_sample_errors(root: Path = ROOT) -> List[str]:
     """Compare the embedded sample configuration with the committed file."""
-    page = root / "docs" / "usage" / "configuration.md"
+    page = root / "docs" / "reference" / "configuration.md"
     sample_file = root / "adacovex.toml"
     rel = page.relative_to(root)
     text = page.read_text(encoding="utf-8")

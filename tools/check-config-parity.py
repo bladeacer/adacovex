@@ -10,7 +10,7 @@ which keys are documented.  It fails when the three sources drift:
   FLAG_ONLY (a new flag must make that decision);
 - a `FLAG_TO_KEY`, `ALIAS_OF`, or `FLAG_ONLY` entry that names a flag the
   parser no longer accepts;
-- a key the config parsers read that has no row in the docs/usage/
+- a key the config parsers read that has no row in the docs/reference/
   configuration.md key table, or a table row for a key no parser reads;
 - a documented key whose mirror flag is wrong, or a key-only row that names
   a flag;
@@ -24,7 +24,7 @@ Sources of truth:
 - keys: the dispatch in `Read_Settings` (src/core/adacovex-config.adb) and
   the global pin reader in `Global_GNATprove_Pin`
   (src/core/adacovex-prove.adb);
-- docs: the `config-keys` table in docs/usage/configuration.md;
+- docs: the `config-keys` table in docs/reference/configuration.md;
 - samples: the committed `adacovex.toml` and the `Write_Sample_Project_File`
   literals in src/core/adacovex-config.adb.
 
@@ -163,7 +163,7 @@ ALIAS_OF: Dict[str, str] = {
     "format": "sbom-format",
 }
 
-DOCS: Path = ROOT / "docs" / "usage" / "configuration.md"
+DOCS: Path = ROOT / "docs" / "reference" / "configuration.md"
 DOCS_BEGIN: str = "<!-- config-keys:begin -->"
 DOCS_END: str = "<!-- config-keys:end -->"
 
@@ -203,7 +203,7 @@ def parser_keys(root: Path = ROOT) -> Dict[Key, str]:
 
 def docs_keys(root: Path = ROOT) -> Dict[Key, Dict[str, str]]:
     """Read the documented key table (key -> its row cells)."""
-    text = (root / "docs" / "usage" / "configuration.md").read_text(
+    text = (root / "docs" / "reference" / "configuration.md").read_text(
         encoding="utf-8")
     if DOCS_BEGIN not in text or DOCS_END not in text:
         raise SystemExit(f"  ERROR: key table markers missing from {DOCS}")
@@ -392,7 +392,7 @@ def _ci_surface_errors(flags: Set[str]) -> List[str]:
                 errors.append(
                     f"`--{flag}` maps to {FLAG_TO_KEY[flag]} and has the"
                     f" action input `{expected}`, but that input has no row"
-                    " in docs/usage/ci-cd-action.md")
+                    " in docs/reference/ci-cd-action.md")
         elif flag not in cli_only:
             errors.append(
                 f"`--{flag}` maps to {FLAG_TO_KEY[flag]}, but the action"

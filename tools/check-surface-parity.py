@@ -154,8 +154,8 @@ def man_description() -> str:
 
 
 def cli_reference_fence() -> str:
-    """The usage fence of docs/usage/cli-reference.md."""
-    path: Path = ROOT / "docs" / "usage" / "cli-reference.md"
+    """The usage fence of docs/reference/cli-reference.md."""
+    path: Path = ROOT / "docs" / "reference" / "cli-reference.md"
     text: str = path.read_text(encoding="utf-8")
     m = re.search(r"## Usage[ \t]*\n+```.*?\n(.*?)```", text, re.S)
     if m is None:

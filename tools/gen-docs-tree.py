@@ -44,10 +44,11 @@ GENERATED_DIRS: Dict[str, str] = {
 #  The order a reader meets the manual in.  A directory not named here is
 #  appended alphabetically, so a new section is never hidden.
 DIR_ORDER: List[str] = [
-    "usage",
+    "tutorial",
+    "how-to",
+    "reference",
+    "explanation",
     "glossary",
-    "contributing",
-    "proof",
     "compliance",
     "badges",
 ]
@@ -79,7 +80,7 @@ def collect() -> Tuple[Dict[str, List[Tuple[str, str]]], List[str]]:
     """Return (files by directory, pages missing an H1).
 
     Keys are POSIX directory paths relative to the project root ("" for
-    project-root pages, "docs", "docs/usage", ...).
+    project-root pages, "docs", "docs/tutorial", ...).
     """
     files: Dict[str, List[Tuple[str, str]]] = {}
     untitled: List[str] = []

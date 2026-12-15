@@ -235,10 +235,10 @@ def check_gnatprove() -> List[str]:
                 problems.append(
                     f"{rel}: gnat-version {found}, but "
                     f"alire-dev.toml pins gnatprove {pin}")
-    ledger = ROOT / "docs" / "proof" / f"{pin}-ledger.md"
+    ledger = ROOT / "docs" / "explanation" / "proof" / f"{pin}-ledger.md"
     if not ledger.is_file():
         problems.append(
-            f"docs/proof/{pin}-ledger.md: no proof ledger for the pinned "
+            f"docs/explanation/proof/{pin}-ledger.md: no proof ledger for the pinned "
             f"gnatprove {pin}")
     for path in GNATPROVE_EXAMPLES:
         if not path.is_file():

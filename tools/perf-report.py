@@ -322,7 +322,7 @@ def render_pages(report: Dict, out_dir: Path) -> int:
         }[name]
         existing = load_page(path, title, "Measured output of `just "
                              "perf-report`; the method is on "
-                             "[Benchmarking adacovex](../contributing/perf/"
+                             "[Benchmarking adacovex](../explanation/perf/"
                              "benchmarks.md).")
         text = replace_block(existing, RENDERERS[renderer](report))
         if write_page(path, text):

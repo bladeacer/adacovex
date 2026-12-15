@@ -53,7 +53,7 @@ release build forwards the gprbuild external `ADACOVEX_PROFILE=release`
 through to `alr build`, which selects the `Release` case of adacovex.gpr
 (`-O2`, no `-g`); a development build forwards nothing and takes the
 default `Development` case (`-O1`, with `-g`).  Every performance figure in
-docs/contributing/perf/ is measured on the release profile.
+docs/explanation/perf/ is measured on the release profile.
 
 Exit code is alr's (0 on success).  A failure in any earlier step aborts
 the build like the old `&&`-chained recipe did.  gen-docs.py never fails

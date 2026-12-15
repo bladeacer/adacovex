@@ -81,7 +81,7 @@ FAMILY_README: str = """\
 {rows}
 
 The pairs are driven by `src/tests/e2e/prove/prove_diagnostics.py` and named
-in the diagnostics matrix in `docs/contributing/proving-diagnostics.md`.
+in the diagnostics matrix in `docs/how-to/proving-diagnostics.md`.
 `tools/gen-contract-fixtures.py` writes them from
 `src/tests/projects/contract-errors/fixtures.toml`.
 """

@@ -260,7 +260,7 @@ class TestGNATprovePin(unittest.TestCase):
                     f"    default: '{action}'\n")
         self._write(".github/workflows/ci.yml",
                     f"          gnat-version: {workflow}\n")
-        self._write("docs/proof/16.1.0-ledger.md", "# ledger\n")
+        self._write("docs/explanation/proof/16.1.0-ledger.md", "# ledger\n")
         self._write("src/core/adacovex-prove.ads",
                     f"-- expression (`{example}`, `~16.1.0`)\n")
         self._write("docs/api-docs/adacovex-prove.md",
@@ -284,7 +284,7 @@ class TestGNATprovePin(unittest.TestCase):
         self.assertTrue(any("action.yml" in p for p in problems))
 
     def test_missing_ledger_fails(self) -> None:
-        (check_version.ROOT / "docs" / "proof" / "16.1.0-ledger.md").unlink()
+        (check_version.ROOT / "docs" / "explanation" / "proof" / "16.1.0-ledger.md").unlink()
         problems = check_version.check_gnatprove()
         self.assertTrue(any("no proof ledger" in p for p in problems))
 

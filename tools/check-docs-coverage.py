@@ -7,11 +7,12 @@ that audit into a feature gate, exactly like `tools/check-action-parity.py`
 does for the action inputs:
 
 - every CLI flag in `Known_Flags` is documented in one of the
-  `docs/usage/cli-reference*.md` pages (as `--flag` or as a bare subcommand);
+  `docs/reference/cli-reference*.md` pages (as `--flag` or as a bare subcommand);
 - every path the server dispatches on (the `Route` function in
   src/server/adacovex-server-http.ads) appears in the
-  `docs/usage/dashboard.md` endpoint table;
-- every hand-written page under `docs/usage/` and `docs/contributing/`
+  `docs/how-to/dashboard.md` endpoint table;
+- every hand-written page under `docs/tutorial/`, `docs/how-to/`, `docs/reference/`, and
+  `docs/explanation/`
   is reachable from a `{toctree}` in `docs/index.md` (a page that no toctree
   names is a page the sidebar never shows).
 
@@ -22,7 +23,7 @@ Sources of truth:
   read);
 - server routes: the string literals in the `Route` function in
   src/server/adacovex-server-http.ads;
-- documentation: docs/usage/cli-reference*.md, docs/usage/dashboard.md, and
+- documentation: docs/reference/cli-reference*.md, docs/how-to/dashboard.md, and
   the `{toctree}` entries in docs/index.md.
 
 Usage:
@@ -84,16 +85,16 @@ def route_paths() -> Set[str]:
 
 
 def cli_reference_text() -> str:
-    """Every docs/usage/cli-reference*.md page, concatenated."""
-    pages = sorted((ROOT / "docs" / "usage").glob("cli-reference*.md"))
+    """Every docs/reference/cli-reference*.md page, concatenated."""
+    pages = sorted((ROOT / "docs" / "reference").glob("cli-reference*.md"))
     if not pages:
-        raise SystemExit("  ERROR: no docs/usage/cli-reference*.md pages")
+        raise SystemExit("  ERROR: no docs/reference/cli-reference*.md pages")
     return "\n".join(p.read_text(encoding="utf-8") for p in pages)
 
 
 def dashboard_text() -> str:
-    """The docs/usage/dashboard.md endpoint table page."""
-    path: Path = ROOT / "docs" / "usage" / "dashboard.md"
+    """The docs/how-to/dashboard.md endpoint table page."""
+    path: Path = ROOT / "docs" / "how-to" / "dashboard.md"
     if not path.is_file():
         raise SystemExit(f"  ERROR: {path} not found")
     return path.read_text(encoding="utf-8")
@@ -131,9 +132,9 @@ def missing_toctree_targets() -> List[str]:
 
 
 def hand_written_pages() -> List[Path]:
-    """The hand-written usage/ and contributing/ pages (api-docs excluded)."""
+    """The hand-written pages in the four Diataxis sections."""
     pages: List[Path] = []
-    for sub in ("usage", "contributing"):
+    for sub in ("tutorial", "how-to", "reference", "explanation"):
         pages.extend(sorted((ROOT / "docs" / sub).rglob("*.md")))
     return pages
 
@@ -158,7 +159,7 @@ def check() -> int:
         if not _flag_documented(flag, docs):
             errors.append(
                 f"CLI flag `--{flag}` is not documented in "
-                f"docs/usage/cli-reference*.md. Add it (as a flag or as a "
+                f"docs/reference/cli-reference*.md. Add it (as a flag or as a "
                 f"subcommand) in the same change.")
 
     # 2. Every dispatched server path appears in the dashboard endpoint table.
@@ -166,7 +167,7 @@ def check() -> int:
         if path not in dash:
             errors.append(
                 f"server route `{path}` is not documented in "
-                f"docs/usage/dashboard.md. Add its row in the same change.")
+                f"docs/how-to/dashboard.md. Add its row in the same change.")
 
     # 3. Every toctree entry names a real page.
     for entry in missing_toctree_targets():

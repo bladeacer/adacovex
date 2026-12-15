@@ -663,7 +663,7 @@ GUIDE_PAGES: List[Tuple[str, str]] = [
 PACKAGE_GUIDES: Dict[str, List[Tuple[str, str]]] = {
     "Adacovex.Parsers.Source": [
         ("Docstring Spec", "adacovex-docstring-spec.md"),
-        ("Architecture -- Patch System", "../contributing/architecture-verification.md#patch-system"),
+        ("Architecture -- Patch System", "../explanation/architecture-verification.md#patch-system"),
     ],
     "Adacovex.Parsers.Tests": [
         ("Test Result Formats", "adacovex-test-format.md"),
@@ -675,36 +675,36 @@ PACKAGE_GUIDES: Dict[str, List[Tuple[str, str]]] = {
     ],
     "Adacovex.Compliance.DAL": [
         ("DAL Levels", "adacovex-dal-levels.md"),
-        ("Standards", "../usage/standards.md"),
+        ("Standards", "../reference/standards.md"),
     ],
     "Adacovex.Types": [
-        ("Standards", "../usage/standards.md"),
+        ("Standards", "../reference/standards.md"),
         ("DAL Levels", "adacovex-dal-levels.md"),
     ],
     "Adacovex.Prove": [
         ("Architecture -- toolkit resolution",
-         "../contributing/architecture-dependencies.md#gnatprove-toolchain-resolution-prove-subcommand"),
+         "../explanation/architecture-dependencies.md#gnatprove-toolchain-resolution-prove-subcommand"),
     ],
     "Adacovex.Cache": [
-        ("Architecture -- result caching", "../contributing/architecture.md#result-caching"),
+        ("Architecture -- result caching", "../explanation/architecture.md#result-caching"),
     ],
     "Adacovex.Diff": [
-        ("VCS support", "../usage/vcs.md"),
+        ("VCS support", "../how-to/vcs.md"),
     ],
     "Adacovex.VCS": [
-        ("VCS support", "../usage/vcs.md"),
+        ("VCS support", "../how-to/vcs.md"),
     ],
     "Adacovex.CPUs": [
-        ("Platforms", "../usage/platforms.md"),
+        ("Platforms", "../reference/platforms.md"),
     ],
     "Adacovex.Renderers.SBOM": [
-        ("SBOM", "../usage/sbom.md"),
+        ("SBOM", "../how-to/sbom.md"),
     ],
     "Adacovex.Renderers.HTML": [
-        ("Web dashboard", "../usage/dashboard.md"),
+        ("Web dashboard", "../how-to/dashboard.md"),
     ],
     "Adacovex.Server.HTTP": [
-        ("Web dashboard", "../usage/dashboard.md"),
+        ("Web dashboard", "../how-to/dashboard.md"),
     ],
 }
 
@@ -720,16 +720,16 @@ def render_index(packages: Dict[str, str]) -> str:
             "It is generated from the source docstrings by `just doc`.",
             "",
             "- **End users** need the CLI reference, the dashboard guide, and",
-            "  the standards pages.  The [CLI reference](../usage/cli-reference.md)",
-            "  describes every flag.  The [standards guide](../usage/standards.md)",
+            "  the standards pages.  The [CLI reference](../reference/cli-reference.md)",
+            "  describes every flag.  The [standards guide](../reference/standards.md)",
             "  explains the compliance levels.",
             "- **Contributors** use this reference together with the",
             "  [contributing guide](",
             "  https://github.com/bladeacer/adacovex/blob/main/CONTRIBUTING.md)",
-            "  and the [architecture notes](../contributing/architecture.md).  The",
+            "  and the [architecture notes](../explanation/architecture.md).  The",
             "  [docstring spec](adacovex-docstring-spec.md) defines the",
             "  annotation format.",
-            "- **Maintainers** read the [proof ledger](../proof/index.md) for the",
+            "- **Maintainers** read the [proof ledger](../explanation/proof/index.md) for the",
             "  verified-VC history and the [changelogs](../changelogs/index.md)",
             "  for the release history.",
             "",
