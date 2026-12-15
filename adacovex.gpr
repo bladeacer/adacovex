@@ -33,10 +33,10 @@ project Adacovex is
    --  artefact. gnatprove runs its own analysis and never reads the -O
    --  level, so the profile does not move a single proof obligation.
    --
-   --  Every figure in docs/contributing/perf/ must be measured on the
+   --  Every figure in docs/explanation/perf/ must be measured on the
    --  release profile, whatever profile a developer uses day to day; the
    --  profile is named beside each figure. See
-   --  docs/contributing/perf/prove-timing.md.
+   --  docs/explanation/perf/prove-timing.md.
    package Compiler is
       case Profile is
          when "development" =>
