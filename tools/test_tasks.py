@@ -587,6 +587,24 @@ class TaskkitLayoutTests(unittest.TestCase):
         self.assertIs(tasks.CHECK_GATES, checks.CHECK_GATES)
         self.assertEqual(len(tasks.CHECK_GATES), 37)
 
+    def test_gates_task_is_registered_and_covers_check_gates(self) -> None:
+        self.assertIn("gates", tasks.TASKS)
+        gates = set(tasks.check_gate_labels())
+        self.assertTrue(tasks.CHEAP_GATE_LABELS)
+        for label in tasks.CHEAP_GATE_LABELS:
+            self.assertIn(label, gates, f"gates names an unknown gate: {label}")
+        self.assertEqual(len(tasks.CHEAP_GATE_LABELS),
+                         len(set(tasks.CHEAP_GATE_LABELS)))
+
+    def test_justfile_groups_the_main_targets_and_hides_the_gates(self) -> None:
+        text = (Path(__file__).resolve().parent.parent /
+                "justfile").read_text(encoding="utf-8")
+        for group in ("core", "docs", "quality", "performance", "release"):
+            self.assertIn(f"[group('{group}')]", text)
+        for recipe in ("gates:", "docs: doc book"):
+            self.assertIn(recipe, text)
+        self.assertIn("[private]\ndocs-check:", text)
+
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"
         for name in ("cli_support", "checks_basic", "checks_sbom",

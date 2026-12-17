@@ -27,9 +27,10 @@ from taskkit.build import (fmt_sources, task_bench, task_book, task_build,
                            task_perf_report, task_prove,
                            task_run_ada_crdt, task_run_self, task_sbom,
                            task_test)
-from taskkit.checks import (CHECK_GATES, CHECK_PARALLEL_PROCESS,
-                            CHECK_SERIAL_HEAD, CHECK_SERIAL_MID,
-                            CHECK_SERIAL_TAIL, check_gate_labels, task_check)
+from taskkit.checks import (CHEAP_GATE_LABELS, CHECK_GATES,
+                            CHECK_PARALLEL_PROCESS, CHECK_SERIAL_HEAD,
+                            CHECK_SERIAL_MID, CHECK_SERIAL_TAIL,
+                            check_gate_labels, task_check, task_gates)
 from taskkit.common import FIXTURE_ROOTS, GENERATED_SPECS, PY, ROOT
 from taskkit.e2e import task_cli_e2e, task_e2e, task_prove_e2e
 from taskkit.gates import (task_action_parity_check, task_agents_tree,
@@ -114,6 +115,7 @@ TASKS: Dict[str, Callable[[], int]] = {
     "prove-e2e": task_prove_e2e,
     "e2e": task_e2e,
     "check": task_check,
+    "gates": task_gates,
 }
 
 

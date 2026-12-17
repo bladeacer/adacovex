@@ -118,6 +118,36 @@ CHECK_PARALLEL_PROCESS: Dict[str, str] = {
 }
 
 
+#  The cheap static gates that `just gates` runs.  They need no build, no
+#  proof run, and no test suite, so a developer can run them in one pass
+#  without paying for the full `just check` pipeline.
+CHEAP_GATE_LABELS: List[str] = [
+    "ASCII",
+    "CSS 4px spacing",
+    "SPARK_Mode Off",
+    "changelog format",
+    "action/CLI/docs parity",
+    "config/CLI/docs parity",
+    "documentation coverage",
+    "test layout",
+    "test portability",
+    "unused subprograms",
+    "diagnostics coverage",
+    "CLI surface parity",
+    "tools unit tests",
+    "version source",
+    "version consistency",
+    "docs tree",
+    "markdown links",
+    "user documentation",
+    "rewrite status",
+    "paragraph splitter",
+    "tldr structure",
+    "bundled offline manual links",
+    "bundled offline manual spec",
+]
+
+
 def check_gate_labels() -> List[str]:
     """The gate labels of the `check` recipe, in order."""
     return [label for label, _, _ in CHECK_GATES]
@@ -145,6 +175,44 @@ def _run_gate_parallel(label: str,
         _PARALLEL_CAPTURE.active = False
         output = "".join(_PARALLEL_CAPTURE.chunks)
     return rc, output
+
+def task_gates() -> int:
+    """Run every cheap static gate in one pass and summarise the results."""
+    gate_by_label = {label: (action, preflight)
+                    for label, action, preflight in CHECK_GATES}
+    passed: List[str] = []
+    failed: List[Tuple[str, int]] = []
+    skipped: List[Tuple[str, str]] = []
+    for label in CHEAP_GATE_LABELS:
+        action, preflight = gate_by_label[label]
+        reason = preflight() if preflight is not None else None
+        if reason is not None:
+            print(f"--- SKIP: {label}: {reason} ---")
+            skipped.append((label, reason))
+            continue
+        print(f"=== Quality gate: {label} ===")
+        rc = action()
+        if rc == 0:
+            passed.append(label)
+        else:
+            print(f"--- FAIL: {label} (exit {rc}) ---")
+            failed.append((label, rc))
+    print("")
+    print("=== Quality gate summary ===")
+    for label in passed:
+        print(f"  PASS  {label}")
+    for label, reason in skipped:
+        print(f"  SKIP  {label}: {reason}")
+    for label, rc in failed:
+        print(f"  FAIL  {label} (exit {rc})")
+    print("")
+    if failed:
+        print(f"{len(failed)} of {len(CHEAP_GATE_LABELS)} gate(s) failed.")
+        return failed[0][1]
+    note = f" ({len(skipped)} skipped)" if skipped else ""
+    print(f"All {len(passed)} gate(s) passed{note}.")
+    return 0
+
 
 def task_check() -> int:
     """Run every gate and keep going past a failure, then summarise.
