@@ -86,6 +86,11 @@ prove:
 check: docs-venv
     @PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py check
 
+# Run `check` without the build, test, gnatprove, and SPARK gates.
+[group('core')]
+check-lite: docs-venv
+    @PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py check-lite
+
 # Format the Ada sources with gnatformat.
 [group('core')]
 fmt:
@@ -149,6 +154,16 @@ e2e:
 [group('quality')]
 coverage-gate:
     @python3 tools/tasks.py coverage-gate
+
+# Cyclomatic-complexity and LOC gate.
+[group('quality')]
+complexity-check:
+    @python3 tools/tasks.py complexity-check
+
+# Report the hand-written pages that still need a rewrite.
+[group('quality')]
+rewrite-check:
+    @python3 tools/tasks.py rewrite-check
 
 # Benchmark the pipeline and the prove subcommand.
 [group('performance')]
@@ -257,11 +272,6 @@ docs-tree:
 changelog-check:
     @python3 tools/tasks.py changelog-check
 
-# Cyclomatic-complexity and LOC gate.
-[private]
-complexity-check:
-    @python3 tools/tasks.py complexity-check
-
 # Dashboard CSS 4px spacing gate.
 [private]
 csslint-check:
@@ -276,11 +286,6 @@ ascii-check:
 [private]
 docs-check:
     @python3 tools/tasks.py docs-check
-
-# Report the hand-written pages that still need a rewrite.
-[private]
-rewrite-check:
-    @python3 tools/tasks.py rewrite-check
 
 # Paragraph-splitter gate.
 [private]

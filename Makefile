@@ -9,20 +9,22 @@
 # Environment variables pass through unchanged: `make release VERSION=1.59.0`,
 # `make description CHECK=1`, and `make release DRY_RUN=1` behave as before.
 
-.PHONY: help build man test prove fmt doc book book-serve docs-serve clean \
-        run-self run-ada-crdt ascii-check spark-off-check bump-version \
+.PHONY: help build man test prove fmt doc book docs book-serve docs-serve \
+        clean run-self run-ada-crdt ascii-check spark-off-check bump-version \
         coverage-gate release publish test-publish agents-tree sbom compliance \
-        description proof-status test-count docs-tree link-check \
-        requirements changelog-check action-parity-check docs-coverage-check \
-        diagnostics-coverage-check surface-parity-check tools-check \
-        test-layout-check portability-check \
+        description proof-status test-count docs-tree docs-tree-check \
+        link-check requirements changelog-check action-parity-check \
+        config-parity-check docs-coverage-check diagnostics-coverage-check \
+        surface-parity-check tools-check test-layout-check portability-check \
+        unused-check rewrite-check \
         bench perf-bench perf-report complexity-check csslint-check \
-        version-consistency-check sync docs-check para-split-check tldr-check \
-        tldr-lint book-links-check cli-e2e prove-e2e e2e check
+        version-consistency-check version-source-check sync docs-check \
+        para-split-check tldr-check tldr-lint book-links-check cli-e2e \
+        prove-e2e e2e check check-lite gates
 
 .DEFAULT_GOAL := help
 
-# List the available tasks (tools/tasks.py --list).
+# List the main tasks in groups (tools/tasks.py --list).
 help:
 	@python3 tools/tasks.py --list
 
@@ -46,6 +48,29 @@ doc:
 
 book:
 	@python3 tools/tasks.py book
+
+docs: doc book
+
+gates:
+	@python3 tools/tasks.py gates
+
+check-lite:
+	@python3 tools/tasks.py check-lite
+
+rewrite-check:
+	@python3 tools/tasks.py rewrite-check
+
+unused-check:
+	@python3 tools/tasks.py unused-check
+
+config-parity-check:
+	@python3 tools/tasks.py config-parity-check
+
+docs-tree-check:
+	@python3 tools/tasks.py docs-tree-check
+
+version-source-check:
+	@python3 tools/tasks.py version-source-check
 
 book-serve:
 	@python3 tools/tasks.py book-serve
