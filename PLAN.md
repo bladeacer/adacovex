@@ -320,6 +320,10 @@ Check: just docs-check, just para-split-check, just surface-parity-check, python
   page that still carries the U+00AC rewrite marker, and resume as soon as
   its rewrite-notes block is deleted. The rules themselves and the fixers
   stay unchanged, so a draft is skipped without weakening a finished page.
+- [x] Put the root README.md outside both prose gates for good. It is a
+  personal-voice landing page and an exception to the Simplified Technical
+  English rules, so its prose is neither checked nor rewritten, notes or no
+  notes.
 - [x] Drop the README tagline check from `check-surface-parity.py` entirely.
   The gate compares the CLI surfaces only; the manual, tldr, man page, and
   `--help` are the authoritative description after the rewrite. No gate

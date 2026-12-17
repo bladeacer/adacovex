@@ -6,7 +6,7 @@
 - ¬ Generated artifacts and their generators, including the Ada template specs, API docs, SBOM, and docs bundle.
 - ¬ Test root layout, fixture projects, and the agents-tree map.
 - ¬ Keeps the architecture tree in AGENTS.md aligned with the source tree via gen-agents-tree.
-- ¬ The U+00AC marker is shared: the prose gates defer a draft page, and surface parity uses the CLI surfaces, not README prose, as the authoritative description.
+- ¬ The U+00AC marker is shared: the prose gates defer a draft page, leave the personal-voice README out for good, and surface parity uses the CLI surfaces, not README prose, as the authoritative description.
 -->
 
 This page is the layout half of the [contributor guide](../how-to/developer-guide.md):
@@ -67,7 +67,7 @@ A handful of modes exit before the pipeline: `--help`, `--version`, `man`,
 | Sync test counts | `just test-count` (reads `docs/test_result.md`, rewrites every anchored count) |
 | Sync proof metrics | `just proof-status` |
 | Regenerate AGENTS.md blocks | `just agents-tree` (src tree) and `just docs-tree` (docs tree) |
-| Defer prose rules on a rewrite draft | `tools/check-rewrite-status.py` owns the U+00AC marker that `check-docs.py` and `para-split.py --check` use; `check-surface-parity.py` reads no README prose |
+| Defer prose rules on a rewrite draft | `tools/check-rewrite-status.py` owns the U+00AC marker that `check-docs.py` and `para-split.py --check` use; both leave the personal-voice README permanently out of scope, and `check-surface-parity.py` reads no README prose |
 | Verify markdown links | `just link-check` |
 
 ### API docs and cross-links

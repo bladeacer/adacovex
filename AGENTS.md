@@ -157,8 +157,11 @@ examples -- advertising exactly the parser's subcommand set with no stale
 flag. It reads no prose from README.md: after the rewrite the manual, tldr,
 man page, and `--help` are the authoritative surfaces, so a draft README
 never gates the CLI surfaces. The prose gates (`docs-check`,
-`para-split-check`) likewise defer any hand-written page that still carries a
-U+00AC rewrite marker; each rule resumes when that page's notes are deleted.
+`para-split-check`) defer any hand-written page that still carries a U+00AC
+rewrite marker; each rule resumes when that page's notes are deleted. The
+root README.md is outside those gates altogether: it is a personal-voice
+landing page and an exception to the Simplified Technical English rules, so
+its prose is never checked or rewritten, notes or no notes.
 
 Finish every change in the same response that made it: update the relevant
 docs and re-run the sync gates at the end of that response, or invoke the
@@ -876,7 +879,7 @@ canonical target for each task.
 | `e2e` | Run `cli-e2e`, then the Playwright dashboard layout tests (pnpm + chromium). SKIPs the browser half when pnpm is absent or the Chromium download fails |
 | `csslint-check` | Dashboard CSS 4px spacing gate: every margin/padding/gap must be a multiple of 4px (tools/csslint.py; also run inside `just build`) |
 | `complexity-check` | Cyclomatic-complexity + LOC gate: no god objects/functions, no file above its LOC or percentage-of-codebase caps (multi-language scan incl. Markdown; `--excludes=rst --skip-path=docs/api-docs`; files can opt out with a `no-covex-complexity-scan` header marker; gated by just complexity-check) |
-| `para-split-check` | Paragraph splitter gate: report every paragraph over the 4-sentence rule by name (tools/para-split.py --check, its non-mutating mode), deferring any page that still carries a U+00AC rewrite marker. `docs-check` enforces the same rule with the same deferral; running the splitter here keeps the tool that advises on a failure provably in step with the gate (a drift fails the gate instead of rewriting a page wrongly) |
+| `para-split-check` | Paragraph splitter gate: report every paragraph over the 4-sentence rule by name (tools/para-split.py --check, its non-mutating mode), deferring any page that still carries a U+00AC rewrite marker and never checking the personal-voice README. `docs-check` enforces the same rule and scope; running the splitter here keeps the tool that advises on a failure provably in step with the gate (a drift fails the gate instead of rewriting a page wrongly) |
 | `book-links-check` | Fail when a link inside the bundled offline manual does not resolve (checked against a fresh `sphinx-build` from a temp copy of `docs/`; tools/check-book-links.py; shares the offline-asset rules with tools/gen-docs.py). `just check` also runs `python3 tools/gen-docs.py --check`, which fails when the committed spec `src/adacovex-docs_template.ads` drifts from a fresh build |
 | `bench` | Benchmark the build phases, the pipeline, and the `prove` subcommand with hyperfine (bash `time` fallback): strace syscall profiles of the no-op build and the cold-tree docs run, build warm (`alr build` no-op), cold build (`tools/build.py --release` in a fresh tree copy: no `obj/`, `bin/`, `docs/_build/`), the per-step generator breakdown and the parallel bundle (`tools/build.py --steps-only`, with the step list read from `tools/build.py`), docs cold tree (the committed spec's fingerprint hit) and docs full Sphinx (`--fresh`), pipeline cold/warm, prove cold (`prove --no-cache`, result cache + gnatprove session wiped), prove warm, prove cold clone (fresh tree: no cache, no session, no summary), + binary size (`python3 tools/bench.py build|pipeline|prove` runs one section; docs/explanation/perf/index.md) |
 | `perf-bench` | Profile the adacovex binary with perf and strace (tools/perf-bench.py; docs/explanation/perf/index.md) |
