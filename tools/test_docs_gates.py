@@ -121,8 +121,6 @@ class ParaSplitTests(unittest.TestCase):
         # the four-sentence rule.  The split helpers stay pure throughout.
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(para_split, "ROOT", Path(tmp)):
-                (Path(tmp) / "README.md").write_text("# Home\n",
-                                                     encoding="utf-8")
                 docs = Path(tmp) / "docs"
                 docs.mkdir()
                 page = docs / "draft.md"
@@ -137,6 +135,19 @@ class ParaSplitTests(unittest.TestCase):
                                 encoding="utf-8")
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(para_split.check(), 1)
+
+    def test_readme_is_outside_the_paragraph_gate(self) -> None:
+        # The README is a personal-voice landing page.  Neither the gate nor
+        # the fixer ever checks or rewrites its prose, notes or no notes.
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(para_split, "ROOT", Path(tmp)):
+                readme = Path(tmp) / "README.md"
+                readme.write_text(
+                    "One. Two. Three. Four. Five. Six.  More prose.\n",
+                    encoding="utf-8")
+                self.assertNotIn(readme, para_split._doc_files())
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(para_split.check(), 0)
 
     def test_is_prose(self) -> None:
         self.assertFalse(para_split._is_prose("1. item"))
@@ -262,7 +273,6 @@ class TestCheckDocs(unittest.TestCase):
         # block brings the same page back under the four-sentence rule.
         with tempfile.TemporaryDirectory() as tmp:
             check_docs.ROOT = Path(tmp)
-            (Path(tmp) / "README.md").write_text("# Home\n", encoding="utf-8")
             docs = Path(tmp) / "docs"
             docs.mkdir()
             page = docs / "draft.md"
@@ -281,6 +291,22 @@ class TestCheckDocs(unittest.TestCase):
                                    return_value=[]):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(check_docs.main([]), 1)
+
+    def test_readme_is_outside_the_prose_gate(self) -> None:
+        # The README never enters the prose rule set, so its own voice is free
+        # even after the rewrite-notes block is deleted.
+        with tempfile.TemporaryDirectory() as tmp:
+            check_docs.ROOT = Path(tmp)
+            readme = Path(tmp) / "README.md"
+            readme.write_text(
+                "One. Two. Three. Four. Five. Six.  More prose.\n",
+                encoding="utf-8")
+            self.assertNotIn(readme, check_docs.doc_files())
+            self.assertNotIn(readme, check_docs.spacing_files())
+            with mock.patch.object(check_docs, "config_sample_errors",
+                                   return_value=[]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(check_docs.main([]), 0)
 
     def test_two_spaces_after_a_sentence_is_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

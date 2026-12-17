@@ -16,15 +16,17 @@ Rules enforced here:
 
 The paragraph rule is a hard gate: exceeding four sentences in any paragraph
 fails the check with exit 1.  It covers the hand-written user documentation
-under docs/, the human changelogs under docs/changelogs/, and the root
-README.md.  docs/api-docs is excluded because `just doc` regenerates those
-pages from Ada source docstrings (the paragraph rule there belongs in the
-source docstrings, not the generated output).  The single-space rule has a
-wider set: it also covers AGENTS.md and CONTRIBUTING.md, whose long-form
-paragraphs are outside the four-sentence cap, and the comment text of every
-`src/**/*.ads` and `src/**/*.adb` file, where a docstring is prose too.  An
-Ada line is only ever read from its `--` marker on, so code alignment, string
-literals, and the `--  ` prefix itself are outside the rule.
+under docs/ and the human changelogs under docs/changelogs/.  docs/api-docs is
+excluded because `just doc` regenerates those pages from Ada source docstrings
+(the paragraph rule there belongs in the source docstrings, not the generated
+output).  The root README.md is outside the prose gates altogether: it is a
+personal-voice landing page and an exception to the Simplified Technical
+English rules (see AGENTS.md), so neither this gate nor para-split.py checks
+or rewrites it.  The single-space rule covers AGENTS.md and CONTRIBUTING.md,
+whose long-form paragraphs are outside the four-sentence cap, and the comment
+text of every `src/**/*.ads` and `src/**/*.adb` file, where a docstring is
+prose too.  An Ada line is only ever read from its `--` marker on, so code
+alignment, string literals, and the `--  ` prefix itself are outside the rule.
 
 A hand-written page that still carries the U+00AC rewrite marker is a work in
 progress: the gate defers its prose rules until the rewrite-notes block is
@@ -116,13 +118,17 @@ def config_sample_errors(root: Path = ROOT) -> List[str]:
 
 
 def doc_files() -> List[Path]:
-    """Return hand-written Markdown pages: user docs + changelogs + README."""
+    """Return the prose-checked Markdown pages: user docs + changelogs.
+
+    README.md is deliberately absent.  It is a personal-voice landing page
+    outside the prose gates, so neither the paragraph rule nor the spacing
+    rule (which follows this set) applies to it.
+    """
     files = set()
     for p in (ROOT / "docs").rglob("*.md"):
         if "api-docs" in p.relative_to(ROOT / "docs").parts:
             continue
         files.add(p)
-    files.add(ROOT / "README.md")
     return sorted(files)
 
 

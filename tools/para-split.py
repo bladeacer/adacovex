@@ -8,8 +8,9 @@ completed sentences.  It never rewrites a sentence: it inserts blank lines
 only, and it keeps the existing line wrapping at every line except the two
 that a break falls between.
 
-It edits only the hand-written Markdown: docs/ (excluding generated
-docs/api-docs) and the root README.md.
+It edits only the hand-written Markdown under docs/ (excluding generated
+docs/api-docs).  The root README.md is outside the prose gates: it is a
+personal-voice landing page, so this tool neither checks nor rewrites it.
 
 A page that still carries the U+00AC rewrite marker is a work in progress, so
 `--check` defers it until its rewrite-notes block is deleted.  The fixer keeps
@@ -299,7 +300,8 @@ def _doc_files() -> List[Path]:
         if "api-docs" in p.relative_to(ROOT / "docs").parts:
             continue
         files.add(p)
-    files.add(ROOT / "README.md")
+    # README.md is deliberately absent: a personal-voice landing page that
+    # the prose gates do not check or rewrite.
     return sorted(files)
 
 
