@@ -7,6 +7,7 @@
 - ¬ Building from source with git clone and Alire, with prerequisites.
 - ¬ Version source per installation method: ADACOVEX_VERSION, alire-dev.toml, or alire.toml.
 - ¬ Keeping the man page and tldr page in sync with adacovex man and adacovex tldr.
+- ¬ The contributor note names `just build`, `just test`, and `just help` for the grouped task list.
 -->
 
 ## Quick start
@@ -148,7 +149,7 @@ needed. No other dependencies.
 
 > **For contributors:** `just build` regenerates the version, dashboard, and
 offline-manual specs before it runs `alr build`, and `just test` runs the
-native suite. `just --list` names every task. The
+native suite. `just help` lists the main tasks in groups. The
 [developer guide](developer-guide.md) covers the rest.
 
 ## Version source per installation method

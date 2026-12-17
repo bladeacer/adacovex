@@ -200,6 +200,33 @@ Check: just docs-coverage-check
 - [ ] Fill the gaps the audit reports in the option table.
 - [ ] Keep the gate in `just check` and in the CI quality job.
 
+### build: Group the just targets and organise the help output
+
+Files:
+- edit `justfile`
+- edit `tools/tasks.py`
+- edit `tools/taskkit/checks.py`
+- edit `tools/test_tasks.py`
+- edit `AGENTS.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/reference/platforms.md`
+- edit `docs/how-to/installation.md`
+
+Check: just gates
+
+- [x] Show only the main tasks in `just help`, grouped as `core`, `docs`,
+  `quality`, `performance`, and `release`.
+- [x] Hide the single gate and sync recipes from the list with `[private]`,
+  and keep every one callable by name.
+- [x] Add `just gates` to run every cheap static gate in one pass, and
+  `just docs` to run the API docs and the manual together; `just sync` and
+  `just check` keep their grouped invocations.
+- [x] Document the grouped list and the hidden recipes on the developer guide,
+  the platforms page, the installation page, the `AGENTS.md` task table, and
+  the rewrite-notes blocks of the changed pages.
+- [x] Add a test that every cheap gate label exists in the `check` registry
+  and that `gates` is registered.
+
 ## v1.83.0
 
 ### perf: Cut the coverage share of a warm prove

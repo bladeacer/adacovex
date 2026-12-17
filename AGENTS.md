@@ -821,7 +821,11 @@ Windows.
 ## Task targets (`just`)
 
 Run a task with `just <task>`; the `Makefile` accepts the same names as a
-compatibility shim. The table names the canonical target for each task.
+compatibility shim. `just help` shows the main tasks in groups (`core`,
+`docs`, `quality`, `performance`, `release`); the individual gate and sync
+recipes stay callable by name but stay out of the list, and `just gates`,
+`just docs`, and `just sync` group their invocations. The table names the
+canonical target for each task.
 
 | Target | Description |
 |--------|-------------|

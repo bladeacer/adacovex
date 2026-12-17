@@ -9,6 +9,7 @@
 - ¬ Platform-agnostic design: word-size buffers, Long_Long_Integer counters, Adacovex.Paths, CPU detection, cache names legal on every platform.
 - ¬ Supported gnatprove versions with the 15.1.0 floor; status subcommand fields for platform, installation, toolkit, CPU, CI, and VCS tools.
 - ¬ Installing on other platforms, release binaries, and local man and tldr page paths.
+- ¬ The task runner is `just`; `just help` lists the main tasks in groups, and the hidden gate recipes stay callable by name.
 -->
 
 adacovex supports any platform that can run alire: packaging and delivery go
@@ -185,8 +186,9 @@ just test           # the native suite
 just check          # every gate CI runs before a release
 ```
 
-`just` is the task runner every target in this manual uses (`just --list`
-lists them); the `Makefile` is a thin shim that delegates to the same tasks,
+`just` is the task runner every target in this manual uses (`just help` lists
+the main tasks in groups); the `Makefile` is a thin shim that delegates to the
+same tasks,
 so an existing `make <task>` reference still works. A plain `alr build` also
 builds the binary when `just` is not installed yet.
 
