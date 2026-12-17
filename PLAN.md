@@ -227,6 +227,29 @@ Check: just gates
 - [x] Add a test that every cheap gate label exists in the `check` registry
   and that `gates` is registered.
 
+### build: Add `docs-watch` for manual development
+
+Files:
+- create `tools/docs-watch.py`
+- edit `tools/taskkit/gates.py`
+- edit `tools/tasks.py`
+- edit `tools/test_tasks.py`
+- edit `justfile`
+- edit `Makefile`
+- edit `AGENTS.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/reference/developer-guide-layout.md`
+
+Check: just docs-watch
+
+- [x] Add `just docs-watch` (and `make docs-watch`) to build and serve the
+  Sphinx manual, rebuild when a page changes, and never regenerate the Ada
+  manual spec.
+- [x] Show `docs-watch` in the visible docs group of `just help` and
+  `make help`.
+- [x] Document the development-only task on the contributor pages and the
+  `AGENTS.md` task table.
+
 ### docs: Make the manual the authoritative introduction and slim the README
 
 Files:

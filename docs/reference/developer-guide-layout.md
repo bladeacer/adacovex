@@ -80,6 +80,8 @@ Cross-links between the generated package pages and the reference pages live in 
 
 `docs/` is a Sphinx project (`docs/conf.py` with the Furo theme, using the MyST parser so every page stays Markdown). Read the Docs builds the public site from it (`.readthedocs.yaml`, `sphinx.configuration: docs/conf.py`); the same docs are bundled into the binary as the offline manual. When you add, move, or rename a doc page, update the relevant `{toctree}` in `docs/index.md` in the same change. Then run `just book` (regenerates `src/adacovex-docs_template.ads`), `just link-check`, and `just docs-check`. `just book-serve` builds with Sphinx and serves the built site locally; `just docs-serve` serves the raw Markdown over plain HTTP.
 
+`just docs-watch` builds the Sphinx site, rebuilds it when a page changes, and serves it on a local port, without regenerating the embedded Ada spec. It is a development task only.
+
 ### Building the manual
 
 - `just book` runs `tools/gen-docs.py`, which first runs `sphinx-build -b
