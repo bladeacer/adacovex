@@ -824,11 +824,15 @@ Run a task with `just <task>`; the `Makefile` accepts the same names as a
 compatibility shim. `just help` shows the main tasks in groups (`core`,
 `docs`, `quality`, `performance`, `release`); the individual gate and sync
 recipes stay callable by name but stay out of the list, and `just gates`,
-`just docs`, and `just sync` group their invocations. The table names the
+`just docs`, and `just sync` group their invocations. `rewrite-check` and
+`complexity-check` stay visible under `quality`, and `just check-lite` runs
+`check` without the build, test, gnatprove, and SPARK gates. The `Makefile`
+front end prints the same grouped list from `make help`. The table names the
 canonical target for each task.
 
 | Target | Description |
 |--------|-------------|
+| `check-lite` | `check` without the build, test, gnatprove, and SPARK gates: the cheap static gates plus the API docs, offline manual, and sync gates |
 | `check` | **The single verification entry point.** Run it after any change. `fmt` and `build` run first and alone, then the docs-tree regeneration, the manual, API-docs, SBOM, proof, and tools gates, then one parallel phase for the independent read-only gates, then the sync gates -- which **regenerate** the dynamic content (test counts and the AGENTS.md source tree, proof metrics and badges, the crate-description copies, `requirements.txt`) instead of failing a stale one. Build, docs bundle, proof, formatting, and gnatdoc are memoised or content-stamped, so a warm tree runs in about 39 s. A missing host tool SKIPs its gate with the reason; the summary is PASS/FAIL/SKIP. Order, timings, and the preflight rule: [The `just check` pipeline](docs/explanation/perf/check-pipeline.md). `just prove` is the SPARK sub-gate if you only changed proof-affecting code |
 | `build` | Regenerate `src/adacovex_version_info.ads` from alire-dev.toml (or `ADACOVEX_VERSION`), then `alr build` (adacovex + test_runner, covex alias) |
 | `man` | Install the man page into the local man database + refresh mandb (warns when mandb is missing) |

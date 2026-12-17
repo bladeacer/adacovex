@@ -227,6 +227,33 @@ Check: just gates
 - [x] Add a test that every cheap gate label exists in the `check` registry
   and that `gates` is registered.
 
+### build: Align the Makefile list and add `check-lite`
+
+Files:
+- edit `justfile`
+- edit `Makefile`
+- edit `tools/tasks.py`
+- edit `tools/taskkit/checks.py`
+- edit `tools/test_tasks.py`
+- edit `AGENTS.md`
+- edit `docs/how-to/developer-guide.md`
+
+Check: just check-lite
+
+- [x] Keep `rewrite-check` and `complexity-check` visible under the `quality`
+  group instead of hidden.
+- [x] Make `tools/tasks.py --list` print the same grouped task list as
+  `just help`, so `make help` matches the `just` list.
+- [x] Add the missing Makefile targets (`docs`, `gates`, `check-lite`,
+  `rewrite-check`, `unused-check`, `config-parity-check`, `docs-tree-check`,
+  `version-source-check`).
+- [x] Add `check-lite`: the `check` pipeline without the build, test,
+  gnatprove, and SPARK gates (build, complexity, CLI end-to-end, native tests,
+  SPARK proof, prove diagnostics, SBOM).
+- [x] Document `check-lite`, the grouped `make help`, and the visible
+  `rewrite-check` and `complexity-check` recipes on the developer guide and
+  the `AGENTS.md` task table.
+
 ## v1.83.0
 
 ### perf: Cut the coverage share of a warm prove

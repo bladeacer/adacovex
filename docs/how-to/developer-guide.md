@@ -10,7 +10,7 @@
 - ¬ Rewrite-notes block format: hidden HTML comment, Diataxis kind first, one key point per bullet, delete after rewrite.
 - ¬ SPARK proof discipline: 0 unproved, 0 justified, no third SPARK_Mode Off package; just prove is the sub-gate.
 - ¬ Common workflows and the release process; line cap opt-out marker convention.
-- ¬ `just help` lists the main tasks in groups (core, docs, quality, performance, release); the gate and sync recipes stay callable by name but hidden, and `just gates`, `just docs`, and `just sync` group their invocations.
+- ¬ `just help` lists the main tasks in groups (core, docs, quality, performance, release); `rewrite-check` and `complexity-check` stay visible under quality, the other gate and sync recipes stay callable by name but hidden, and `just gates`, `just docs`, `just sync`, and `just check-lite` group their invocations. `make help` prints the same grouped list.
 -->
 
 This page is a human-readable tour of the adacovex codebase for people who want
@@ -51,9 +51,10 @@ just check        # the whole quality gate CI runs before a release
 `just` is the task runner (`just help` lists the main tasks in groups). The
 individual gate and sync recipes stay callable by name but stay out of the
 list; `just gates` runs every cheap static gate, `just docs` runs `doc` and
-`book`, and `just sync` runs every sync task. The `Makefile` is a thin shim
-that delegates to the same Python tasks, so an existing `make <task>`
-reference still works. The tasks live in `tools/taskkit/`:
+`book`, and `just sync` runs every sync task. `just check-lite` runs `check`
+without the build, test, gnatprove, and SPARK gates. The `Makefile` is a thin
+shim that delegates to the same Python tasks and prints the same grouped list
+from `make help`, so an existing `make <task>` reference still works. The tasks live in `tools/taskkit/`:
 `common` owns paths and process helpers, `build` owns products, `gates` owns
 the cheap checks, `e2e` owns the suites, `release` owns versioning, and
 `checks` owns `CHECK_GATES`. `tools/tasks.py` is only the entry point and the
