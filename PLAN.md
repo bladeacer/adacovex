@@ -227,6 +227,30 @@ Check: just gates
 - [x] Add a test that every cheap gate label exists in the `check` registry
   and that `gates` is registered.
 
+### docs: Make the manual the authoritative introduction and slim the README
+
+Files:
+- edit `alire/long-description.txt`
+- edit `alire.toml`
+- edit `alire-dev.toml`
+- edit `README.md`
+- edit `docs/index.md`
+- edit `docs/how-to/index.md` and the grouped how-to pages
+- edit `docs/reference/index.md`, `docs/explanation/index.md`, and `docs/tutorial/index.md`
+
+Check: just docs-check
+
+- [x] Rewrite `alire/long-description.txt` around the product overview (Assess,
+  Differential, Audit, Compliance, Out of the box, Verification, Extension,
+  eXperience) and sync the Alire manifests.
+- [ ] Make the manual the authoritative source: add an introduction page that
+  says what adacovex is and does, split it into pages where it helps, and keep
+  detail out of the README.
+- [ ] Nest the sidebar toctree by category (`how-to/<category>/<page>.md`), so
+  the sidebar reads how-to -> category -> page.
+- [ ] Rewrite the README to branding, audience, the `What is adacovex`
+  overview, a short quick start, and sparse links to the manual.
+
 ### build: Align the Makefile list and add `check-lite`
 
 Files:

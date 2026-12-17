@@ -15,6 +15,9 @@ assessment (DO-178C / ISO 26262 / IEC 62304), and interactive dashboards.
 - ¬ Links to the manual, platform support, installed tooling, CLI reference, and examples.
 - ¬ Sections for target project requirements, docstrings and patches, compliance levels, and development.
 - ¬ Rewrite must keep the badges, link list, tables, and CLI reference fence; the maintainer chooses the new wording and order.
+- ¬ Target reading path: branding and the audience first, then the `## What is adacovex` overview (Assess, Differential, Audit, Compliance, Out of the box, Verification, Extension, eXperience), then one short `## Quick start` block, and links into the manual for the detail.
+- ¬ Suggested heading structure: `# adacovex`; tagline and badges; `## What is adacovex`; `## Who is this for`; `## Quick start`; `## Documentation`; `## Examples`; `## Branding and lore`; `## Credits`; `## License`.
+- ¬ Move pages of detail to the manual and keep only sparse links here: installation, CLI reference, dashboard, SBOM, VCS, standards, proving, architecture, developer guide, API reference, docstring spec, test format, site transparency, changelog, CI/CD, and LLM usage.
 -->
 
 Distributed as a single self-contained binary built on the standard GNAT runtime, `adacovex`
