@@ -301,6 +301,35 @@ Check: just check-lite
   `rewrite-check` and `complexity-check` recipes on the developer guide and
   the `AGENTS.md` task table.
 
+### fix: Keep the quality gates usable during the rewrite
+
+Files:
+- edit `tools/check-rewrite-status.py`
+- edit `tools/check-docs.py`
+- edit `tools/para-split.py`
+- edit `tools/check-surface-parity.py`
+- edit `tools/test_docs_gates.py`
+- edit `AGENTS.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/reference/developer-guide-layout.md`
+
+Check: just docs-check, just para-split-check, just surface-parity-check, python3 tools/tests.py
+
+- [x] Make `is_due()` in `check-rewrite-status.py` the one source of truth a
+  gate reads: `docs-check` and `para-split-check` defer the prose rules of a
+  page that still carries the U+00AC rewrite marker, and resume as soon as
+  its rewrite-notes block is deleted. The rules themselves and the fixers
+  stay unchanged, so a draft is skipped without weakening a finished page.
+- [x] Drop the README tagline check from `check-surface-parity.py` entirely.
+  The gate compares the CLI surfaces only; the manual, tldr, man page, and
+  `--help` are the authoritative description after the rewrite. No gate
+  scrapes prose from a README the maintainer is rewriting by hand.
+- [x] Pin both behaviours with unit tests in `tools/test_docs_gates.py`,
+  including a test that surface parity never reads `README.md`.
+- [x] Document the deferral and the authoritative surfaces on `AGENTS.md`
+  and the two contributor pages, updating their `¬` blocks with the new
+  points.
+
 ## v1.83.0
 
 ### perf: Cut the coverage share of a warm prove

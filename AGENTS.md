@@ -154,8 +154,11 @@ surface-parity-check` is the third feature gate: it keeps the surfaces that
 describe the CLI itself -- the `--help` usage block, the man page SYNOPSIS,
 the cli-reference usage fence, the completion subcommand lists, and the tldr
 examples -- advertising exactly the parser's subcommand set with no stale
-flag, and it requires the tldr description, the `--help` footer, the man
-DESCRIPTION, and the AGENTS.md blurb to carry the README tagline.
+flag. It reads no prose from README.md: after the rewrite the manual, tldr,
+man page, and `--help` are the authoritative surfaces, so a draft README
+never gates the CLI surfaces. The prose gates (`docs-check`,
+`para-split-check`) likewise defer any hand-written page that still carries a
+U+00AC rewrite marker; each rule resumes when that page's notes are deleted.
 
 Finish every change in the same response that made it: update the relevant
 docs and re-run the sync gates at the end of that response, or invoke the
@@ -697,9 +700,9 @@ CI.
 surface-parity-check`, and the `ci.yml` `surface-parity` job): it fails when
 the `--help` usage block, the man page SYNOPSIS, the cli-reference usage
 fence, or a completion script stops advertising the parser's subcommand set,
-when one of those surfaces shows a stale subcommand or flag, or when the tldr
-description, the `--help` footer, the man DESCRIPTION, or the AGENTS.md
-blurb drops the README tagline. The tldr page may advertise a subset (it is
+or when one of those surfaces shows a stale subcommand or flag. It compares
+no prose to README.md; the rewrite leaves the manual, tldr, man page, and
+`--help` as the authoritative surfaces. The tldr page may advertise a subset (it is
 a cheat sheet) and the README quick-start fence is a link-out summary, so
 neither has to enumerate every subcommand -- they only have to stay true.
 `tools/dev_siblings.py` reads the developer manifest `adacovex-dev.toml`
@@ -858,12 +861,12 @@ canonical target for each task.
 | `action-parity-check` | Fail if the GitHub Action drifts from the base CLI option set or the docs/how-to/ci-cd.md input table (tools/check-action-parity.py; feature gate) |
 | `config-parity-check` | Fail when a CLI flag has neither a configuration key nor a documented reason, when a key the config parsers read has no row in the docs/reference/configuration.md key table (or the row names a stale flag), when a keyed flag has no action input and no CLI_ONLY reason, when that input has no row in the docs/reference/ci-cd-action.md `### Inputs` table, or when the committed `adacovex.toml` and the `adacovex init` scaffold stop naming every project key (tools/check-config-parity.py; feature gate) |
 | `docs-coverage-check` | Fail when a `Known_Flags` entry, a dispatched server route, or a hand-written section page is missing from the user docs (tools/check-docs-coverage.py; feature gate) |
-| `rewrite-check` | Report each hand-written docs page that still carries a U+00AC rewrite marker, with due and done counts; never fail on a due page (tools/check-rewrite-status.py; feature gate) |
+| `rewrite-check` | Report each hand-written docs page that still carries a U+00AC rewrite marker, with due and done counts; never fail on a due page. `is_due()` is also the single source of truth the prose gates use to defer a draft page (tools/check-rewrite-status.py; feature gate) |
 | `diagnostics-coverage-check` | Fail when a `Fix_Hint` keyword, a prove-diagnostics fixture, a supported matrix row, or a worked example drifts from `docs/how-to/proving-diagnostics.md` and `docs/reference/prove-diagnostics.md` (tools/check-diagnostic-coverage.py; feature gate) |
 | `test-layout-check` | Fail when a test sits outside `src/tests`, a fixture project lacks its manifest, project file, or README, a contract-error family lacks its README, an SBOM ecosystem fixture lacks a README or a row in the `docs/how-to/sbom.md` support table, or a workflow writes a project inline (tools/check-test-layout.py), and when a contract-error tree drifts from its table (tools/gen-contract-fixtures.py --check; feature gate) |
 | `portability-check` | Fail when a test source carries a POSIX path, shell invocation, permission bit, or another host-specific shape without a documented allow-list entry (tools/check-test-portability.py; feature gate) |
 | `unused-check` | Fail when a subprogram declared in a hand-written `src/**/*.ads` is used nowhere else in the tree (no unit, native test, or tool script names it; a comment is not a use), with a documented `ALLOW` table in the script for a deliberate public entry point (tools/check-unused-subprograms.py; feature gate) |
-| `surface-parity-check` | Fail when the `--help` usage block, the man SYNOPSIS, the cli-reference fence, or a completion script stops advertising the parser's subcommand set, when a surface shows a stale subcommand/flag, or when the tldr/help/man/AGENTS prose drops the README tagline (tools/check-surface-parity.py; feature gate) |
+| `surface-parity-check` | Fail when the `--help` usage block, the man SYNOPSIS, the cli-reference fence, or a completion script stops advertising the parser's subcommand set, or when a surface shows a stale subcommand/flag. Reads no prose from README.md: the CLI surfaces are the authoritative description after the rewrite (tools/check-surface-parity.py; feature gate) |
 | `version-consistency-check` | Fail when a manifest, the generated version spec, the built binary, or the committed SBOM names a different version (tools/check-version-consistency.py; feature gate) |
 | `release` | Build the release binary and verify its version, prove, validate, run coverage gate vs last release, bundle + tag & push |
 | `ascii-check` | Verify all source files are pure ASCII (skips generated e2e output: playwright-report / test-results) |
@@ -873,7 +876,7 @@ canonical target for each task.
 | `e2e` | Run `cli-e2e`, then the Playwright dashboard layout tests (pnpm + chromium). SKIPs the browser half when pnpm is absent or the Chromium download fails |
 | `csslint-check` | Dashboard CSS 4px spacing gate: every margin/padding/gap must be a multiple of 4px (tools/csslint.py; also run inside `just build`) |
 | `complexity-check` | Cyclomatic-complexity + LOC gate: no god objects/functions, no file above its LOC or percentage-of-codebase caps (multi-language scan incl. Markdown; `--excludes=rst --skip-path=docs/api-docs`; files can opt out with a `no-covex-complexity-scan` header marker; gated by just complexity-check) |
-| `para-split-check` | Paragraph splitter gate: report every paragraph over the 4-sentence rule by name (tools/para-split.py --check, its non-mutating mode). `docs-check` enforces the same rule; running the splitter here keeps the tool that advises on a failure provably in step with the gate (a drift fails the gate instead of rewriting a page wrongly) |
+| `para-split-check` | Paragraph splitter gate: report every paragraph over the 4-sentence rule by name (tools/para-split.py --check, its non-mutating mode), deferring any page that still carries a U+00AC rewrite marker. `docs-check` enforces the same rule with the same deferral; running the splitter here keeps the tool that advises on a failure provably in step with the gate (a drift fails the gate instead of rewriting a page wrongly) |
 | `book-links-check` | Fail when a link inside the bundled offline manual does not resolve (checked against a fresh `sphinx-build` from a temp copy of `docs/`; tools/check-book-links.py; shares the offline-asset rules with tools/gen-docs.py). `just check` also runs `python3 tools/gen-docs.py --check`, which fails when the committed spec `src/adacovex-docs_template.ads` drifts from a fresh build |
 | `bench` | Benchmark the build phases, the pipeline, and the `prove` subcommand with hyperfine (bash `time` fallback): strace syscall profiles of the no-op build and the cold-tree docs run, build warm (`alr build` no-op), cold build (`tools/build.py --release` in a fresh tree copy: no `obj/`, `bin/`, `docs/_build/`), the per-step generator breakdown and the parallel bundle (`tools/build.py --steps-only`, with the step list read from `tools/build.py`), docs cold tree (the committed spec's fingerprint hit) and docs full Sphinx (`--fresh`), pipeline cold/warm, prove cold (`prove --no-cache`, result cache + gnatprove session wiped), prove warm, prove cold clone (fresh tree: no cache, no session, no summary), + binary size (`python3 tools/bench.py build|pipeline|prove` runs one section; docs/explanation/perf/index.md) |
 | `perf-bench` | Profile the adacovex binary with perf and strace (tools/perf-bench.py; docs/explanation/perf/index.md) |
