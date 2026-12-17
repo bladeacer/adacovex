@@ -11,7 +11,8 @@
 
 .PHONY: help build man test prove fmt doc book docs book-serve docs-serve \
         clean run-self run-ada-crdt ascii-check spark-off-check bump-version \
-        coverage-gate release publish test-publish agents-tree sbom compliance \
+        docs-watch coverage-gate release publish test-publish agents-tree \
+        sbom compliance \
         description proof-status test-count docs-tree docs-tree-check \
         link-check requirements changelog-check action-parity-check \
         config-parity-check docs-coverage-check diagnostics-coverage-check \
@@ -49,7 +50,11 @@ doc:
 book:
 	@python3 tools/tasks.py book
 
-docs: doc book
+docs:
+	doc book
+
+docs-watch:
+	@python3 tools/tasks.py docs-watch
 
 gates:
 	@python3 tools/tasks.py gates

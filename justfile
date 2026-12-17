@@ -130,6 +130,11 @@ docs: doc book
 man:
     @python3 tools/tasks.py man
 
+# Build and serve the docs with live rebuilds at http://localhost:8000 (development only).
+[group('docs')]
+docs-watch: docs-venv
+    @PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py docs-watch
+
 # Serve the docs source at http://localhost:8000.
 [group('docs')]
 docs-serve:
