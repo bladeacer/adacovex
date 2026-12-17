@@ -623,6 +623,17 @@ class TaskkitLayoutTests(unittest.TestCase):
         self.assertIn("rewrite-check", text)
         self.assertNotIn("docs-check", text)
 
+    def test_docs_watch_is_registered_and_visible(self) -> None:
+        self.assertIn("docs-watch", tasks.TASKS)
+        self.assertIn("docs-watch",
+                      dict(tasks.TASK_GROUPS)["docs"])
+        root = Path(__file__).resolve().parent.parent
+        self.assertTrue((root / "tools" / "docs-watch.py").is_file())
+        justfile = (root / "justfile").read_text(encoding="utf-8")
+        self.assertIn("[group('docs')]\ndocs-watch:", justfile)
+        makefile = (root / "Makefile").read_text(encoding="utf-8")
+        self.assertIn("docs-watch:", makefile)
+
     def test_check_lite_skips_build_and_proof_gates(self) -> None:
         self.assertIn("check-lite", tasks.TASKS)
         gates = set(tasks.check_gate_labels())
@@ -632,9 +643,10 @@ class TaskkitLayoutTests(unittest.TestCase):
             self.assertIn(label, tasks.CHECK_LITE_SKIP_LABELS)
         makefile = (Path(__file__).resolve().parent.parent /
                     "Makefile").read_text(encoding="utf-8")
-        for target in ("check-lite:", "gates:", "docs: doc book",
+        for target in ("check-lite:", "gates:", "docs:", "docs-watch:",
                        "rewrite-check:", "unused-check:"):
             self.assertIn(target, makefile)
+        self.assertIn("docs:\n\tdoc book", makefile)
 
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"

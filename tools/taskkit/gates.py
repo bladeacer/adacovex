@@ -112,6 +112,9 @@ def task_book_serve() -> int:
         [PY, "-m", "http.server", "8000", "--directory", "docs/_build/html"]
     )
 
+def task_docs_watch() -> int:
+    return py("tools/docs-watch.py")
+
 def task_tools_check() -> int:
     return py("tools/tests.py")
 
