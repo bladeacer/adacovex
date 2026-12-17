@@ -1,4 +1,4 @@
-Zero-dependency Ada/SPARK CLI tool for coverage analysis, proof verification,
+Ada/SPARK CLI toolkit for coverage analysis, proof verification,
 test-result parsing, multi-standard safety-compliance assessment (DO-178C /
 ISO 26262 / IEC 62304), and interactive dashboards.
 

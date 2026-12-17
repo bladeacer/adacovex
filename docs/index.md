@@ -290,7 +290,7 @@ stats/tests
 ```
 
 ```{toctree}
-:caption: Records and references
+:caption: Others
 :maxdepth: 1
 :hidden:
 
