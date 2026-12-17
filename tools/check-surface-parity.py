@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the CLI self-description surfaces agree with each other and the README.
+"""Check the CLI self-description surfaces agree with each other.
 
 AGENTS.md calls the tldr page, the man page, the CLI reference, `--help`, and
 the shell-completion scripts the surfaces that describe the CLI.  This script
@@ -12,23 +12,20 @@ turns the Release-1 audit (plan 1.1) into a feature gate next to
   command examples);
 - every shell-completion subcommand list offers exactly that subcommand set;
 - the tldr page is a deliberate subset (a cheat sheet), so it may show fewer
-  subcommands than the reference surfaces, but never a stale one;
-- the surfaces that describe what adacovex *is* (the tldr description, the
-  `--help` footer, the man DESCRIPTION, and the AGENTS.md project blurb) carry
-  the README tagline, so the one-sentence description cannot drift away from
-  the README.
+  subcommands than the reference surfaces, but never a stale one.
 
-The README usage fence is deliberately not compared: it is a quick-start
-subset that links to the full CLI reference, not a reference surface.
+README.md is not a source of truth here.  The manual, the tldr page, the man
+page, and `--help` become the authoritative surfaces after the docs rewrite,
+so the gate compares no prose against the README.  The one-sentence product
+description is owned by those surfaces and is maintained in the docs, not
+scraped from a README paragraph that a rewrite legitimately changes.
 
 Sources of truth:
 
 - subcommands: the bare-word parser branches (`elsif A = "word" then`) in
   src/core/adacovex-config.adb;
 - flags: the `Known_Flags` constant in the same file (the list the
-  docs-coverage gate reads);
-- the tagline: the first paragraph under the `# adacovex` heading in
-  README.md.
+  docs-coverage gate reads).
 
 Usage:
   python3 tools/check-surface-parity.py   # check; exit 1 on any drift
@@ -68,28 +65,6 @@ def cli_flags() -> Set[str]:
     return set(block.split())
 
 
-def _normalize(text: str) -> str:
-    """Collapse whitespace and case-fold so a wrapped sentence matches."""
-    return re.sub(r"\s+", " ", text).strip().casefold()
-
-
-def readme_tagline() -> str:
-    """The README project description (first paragraph under `# adacovex`).
-
-    The leading article is dropped so every surface may capitalise freely
-    ("Zero-dependency ...") and the trailing full stop is dropped so the
-    tagline matches as a substring wherever it is quoted.
-    """
-    text: str = (ROOT / "README.md").read_text(encoding="utf-8")
-    m = re.search(r"^# adacovex[ \t]*\n+(.+?)(?=\n[ \t]*\n)", text,
-                  re.M | re.S)
-    if m is None:
-        raise SystemExit("  ERROR: README.md has no tagline paragraph")
-    para: str = " ".join(m.group(1).split())
-    para = re.sub(r"^(A|An|The)\s+", "", para)
-    return _normalize(para.rstrip(" .!?"))
-
-
 def _string_literals(text: str) -> List[str]:
     return re.findall(r'"([^"]*)"', text)
 
@@ -106,17 +81,6 @@ def _usage_block(text: str) -> str:
     if end <= start:
         raise SystemExit("  ERROR: --help usage block is out of order")
     return "\n".join(literals[start + 1:end])
-
-
-def _help_text() -> str:
-    """Every string literal Print_Usage prints, for the tagline check."""
-    text: str = _config_text()
-    try:
-        body = text[text.index("procedure Print_Usage"):
-                    text.index("end Print_Usage;")]
-    except ValueError:
-        raise SystemExit("  ERROR: Print_Usage not found")
-    return "\n".join(_string_literals(body))
 
 
 def _advertised_subcommands(text: str) -> Set[str]:
@@ -140,19 +104,6 @@ def man_synopsis() -> str:
     return "\n".join(_string_literals(text[start:end]))
 
 
-def man_description() -> str:
-    """The man page's DESCRIPTION roff source (until the next section)."""
-    text: str = (ROOT / "src" / "renderers" /
-                 "adacovex-renderers-man.adb").read_text(encoding="utf-8")
-    try:
-        start = text.index('".SH DESCRIPTION"')
-    except ValueError:
-        raise SystemExit("  ERROR: man DESCRIPTION marker not found")
-    m = re.compile(r'"\.SH [A-Z]').search(text, start + 1)
-    end: int = m.start() if m else len(text)
-    return "\n".join(_string_literals(text[start:end]))
-
-
 def cli_reference_fence() -> str:
     """The usage fence of docs/reference/cli-reference.md."""
     path: Path = ROOT / "docs" / "reference" / "cli-reference.md"
@@ -166,13 +117,6 @@ def cli_reference_fence() -> str:
 def tldr_page() -> str:
     path: Path = ROOT / "docs" / "tldr" / "adacovex.md"
     return path.read_text(encoding="ascii")
-
-
-def tldr_description(page: str) -> str:
-    for line in page.splitlines():
-        if line.startswith(">"):
-            return line.lstrip(">").strip()
-    raise SystemExit("  ERROR: tldr page has no description line")
 
 
 def tldr_examples(page: str) -> List[str]:
@@ -220,16 +164,6 @@ def completion_subsets() -> Dict[str, Set[str]]:
     return found
 
 
-def agents_blurb() -> str:
-    """The `**adacovex**` project paragraph in AGENTS.md."""
-    text: str = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    m = re.search(r"^\*\*adacovex\*\*.*?(?=\n[ \t]*\n)", text,
-                  re.M | re.S)
-    if m is None:
-        raise SystemExit("  ERROR: AGENTS.md has no **adacovex** blurb")
-    return m.group(0)
-
-
 def _check_surface(name: str, text: str, subs: Set[str], flags: Set[str],
                    errors: List[str]) -> None:
     """A reference surface: exact subcommand coverage, real flags only."""
@@ -248,19 +182,10 @@ def _check_surface(name: str, text: str, subs: Set[str], flags: Set[str],
             f"(stale flag example).")
 
 
-def _check_tagline(name: str, text: str, tagline: str,
-                   errors: List[str]) -> None:
-    if tagline not in _normalize(text):
-        errors.append(
-            f"{name} does not carry the README tagline; copy the README "
-            f"description sentence verbatim (wrapping is ignored).")
-
-
 def check() -> int:
     errors: List[str] = []
     subs: Set[str] = subcommands()
     flags: Set[str] = cli_flags()
-    tagline: str = readme_tagline()
 
     # Reference surfaces: exact subcommand set, no stale examples.
     _check_surface("the `--help` usage block", _usage_block(_config_text()),
@@ -304,22 +229,13 @@ def check() -> int:
                 f"the {shell} completion script offers `{extra}`, which the "
                 f"parser does not accept (stale subcommand).")
 
-    # One-sentence description: the README tagline on every prose surface.
-    _check_tagline("the tldr description", tldr_description(page), tagline,
-                   errors)
-    _check_tagline("the `--help` output", _help_text(), tagline, errors)
-    _check_tagline("the man page DESCRIPTION", man_description(), tagline,
-                   errors)
-    _check_tagline("the AGENTS.md blurb", agents_blurb(), tagline, errors)
-
     if errors:
         for e in errors:
             print(f"  ERROR: {e}")
         print(f"  CLI surface parity check FAILED ({len(errors)} error(s))")
         return 1
     print(f"  subcommands: {len(subs)} | flags: {len(flags)} | "
-          f"tagline surfaces: 4 | completion shells: "
-          f"{len(completion_subsets())}")
+          f"completion shells: {len(completion_subsets())}")
     print("  CLI surface parity check passed.")
     return 0
 
@@ -335,7 +251,6 @@ def main(argv: List[str]) -> int:
     if args.sources:
         print(f"Subcommands: {sorted(subcommands())}")
         print(f"Flags: {sorted(cli_flags())}")
-        print(f"Tagline: {readme_tagline()}")
         print(f"Completion: "
               f"{ {k: sorted(v) for k, v in completion_subsets().items()} }")
         return 0

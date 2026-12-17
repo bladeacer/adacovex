@@ -15,6 +15,13 @@ The gate never fails on a page that is still due.  It fails only when the page
 set cannot be scanned, so a missing `docs/` directory or an unreadable page
 stops the run with an error.
 
+`is_due()` is also the single source of truth the prose gates use to defer
+their work-in-progress rules: check-docs.py and para-split.py skip their rules
+while a page still carries the marker.  Deleting the rewrite-notes block makes
+each rule active again, so the gates tighten automatically as the rewrite
+lands.  check-surface-parity.py needs no deferral because it reads no prose
+from README.md at all.
+
 Usage:
   python3 tools/check-rewrite-status.py
 """

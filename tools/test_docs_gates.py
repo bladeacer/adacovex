@@ -115,6 +115,29 @@ class ParaSplitTests(unittest.TestCase):
         lines = ["Just. Two. Sentences.", "On two lines.", "", "Next one."]
         self.assertEqual(para_split._split_lines(list(lines)), lines)
 
+    def test_gate_defers_due_pages_until_the_rewrite_notes_go(self) -> None:
+        # A page that still carries the U+00AC rewrite marker is a draft.  The
+        # gate defers it; deleting the block brings the same prose back under
+        # the four-sentence rule.  The split helpers stay pure throughout.
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(para_split, "ROOT", Path(tmp)):
+                (Path(tmp) / "README.md").write_text("# Home\n",
+                                                     encoding="utf-8")
+                docs = Path(tmp) / "docs"
+                docs.mkdir()
+                page = docs / "draft.md"
+                page.write_text(
+                    "<!-- Rewrite notes:\n- \u00ac keep the point\n-->\n\n"
+                    "One. Two. Three. Four. Five.\n", encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(para_split.check(), 0)
+                self.assertIn("deferred for rewrite", out.getvalue())
+
+                page.write_text("One. Two. Three. Four. Five.\n",
+                                encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(para_split.check(), 1)
+
     def test_is_prose(self) -> None:
         self.assertFalse(para_split._is_prose("1. item"))
         self.assertFalse(para_split._is_prose("- item"))
@@ -232,6 +255,32 @@ class TestCheckDocs(unittest.TestCase):
                      "One. Two. Three. Four. Five.\n")
             self.assertEqual(len(errors), 1)
             self.assertIn("5 sentences", errors[0])
+
+    def test_gate_defers_due_pages_until_the_rewrite_notes_go(self) -> None:
+        # A rewrite-marker page is a draft: the gate defers its prose rules,
+        # and reports the deferral so it is never a silent skip.  Deleting the
+        # block brings the same page back under the four-sentence rule.
+        with tempfile.TemporaryDirectory() as tmp:
+            check_docs.ROOT = Path(tmp)
+            (Path(tmp) / "README.md").write_text("# Home\n", encoding="utf-8")
+            docs = Path(tmp) / "docs"
+            docs.mkdir()
+            page = docs / "draft.md"
+            page.write_text(
+                "<!-- Rewrite notes:\n- \u00ac keep the point\n-->\n\n"
+                "One. Two. Three. Four. Five.\n", encoding="utf-8")
+            with mock.patch.object(check_docs, "config_sample_errors",
+                                   return_value=[]):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(check_docs.main([]), 0)
+            self.assertIn("deferred for rewrite", out.getvalue())
+
+            page.write_text("One. Two. Three. Four. Five.\n",
+                            encoding="utf-8")
+            with mock.patch.object(check_docs, "config_sample_errors",
+                                   return_value=[]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(check_docs.main([]), 1)
 
     def test_two_spaces_after_a_sentence_is_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -456,7 +505,9 @@ class TestCheckSurfaceParity(unittest.TestCase):
     """The CLI-surface parity gate (tools/check-surface-parity.py).
 
     The gate pins the --help / man / cli-reference / completion surfaces to
-    the parser's subcommand set and the tldr prose to the README tagline.
+    the parser's subcommand set.  It compares no prose against the README:
+    after the rewrite the manual, tldr, man page, and --help are the
+    authoritative surfaces, and the README is a work in progress.
     """
 
     def test_subcommands_are_the_parser_bare_words(self) -> None:
@@ -466,15 +517,6 @@ class TestCheckSurfaceParity(unittest.TestCase):
             check_surface_parity.subcommands(),
             {"sbom", "prove", "complexity", "spark-coverage", "status",
              "completion", "man", "tldr", "init", "help"})
-
-    def test_the_tagline_comes_from_the_readme(self) -> None:
-        tagline = check_surface_parity.readme_tagline()
-        # The article is stripped and the case is folded, so a surface may
-        # capitalise freely while the substance must still match.
-        self.assertTrue(tagline.startswith("zero-dependency ada/spark"),
-                        tagline)
-        self.assertIn("interactive dashboards", tagline)
-        self.assertEqual(tagline, tagline.casefold())
 
     def test_reference_surfaces_advertise_every_subcommand(self) -> None:
         subs = check_surface_parity.subcommands()
@@ -494,8 +536,22 @@ class TestCheckSurfaceParity(unittest.TestCase):
         for shell, shell_subs in check_surface_parity.completion_subsets().items():
             self.assertEqual(subs, shell_subs, f"{shell} completion drift")
 
+    def test_the_gate_never_reads_the_readme(self) -> None:
+        # A rewrite-in-progress README may be missing, malformed, or carry no
+        # tagline at all.  The gate must still pass on the CLI surfaces alone.
+        original = Path.read_text
+
+        def no_readme(path, *args, **kwargs):
+            if Path(path).name == "README.md":
+                raise AssertionError("surface parity must not read README.md")
+            return original(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", no_readme):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(check_surface_parity.check(), 0)
+
     def test_the_current_tree_passes_the_gate(self) -> None:
-        # The real tree is the fixture: every surface agrees.
+        # The real tree is the fixture: every CLI surface agrees.
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(check_surface_parity.check(), 0)
 

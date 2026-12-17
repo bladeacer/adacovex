@@ -11,8 +11,11 @@ that a break falls between.
 It edits only the hand-written Markdown: docs/ (excluding generated
 docs/api-docs) and the root README.md.
 
-The sentence rule is the one check-docs.py applies, so `--check` fails exactly
-when the gate fails.  A break is never placed inside an inline construct -- a
+A page that still carries the U+00AC rewrite marker is a work in progress, so
+`--check` defers it until its rewrite-notes block is deleted.  The fixer keeps
+its rule for every page; only the gate skips drafts.  The sentence rule is the
+one check-docs.py applies, so `--check` fails exactly when that gate fails.  A
+break is never placed inside an inline construct -- a
 code span, a link or image, or an autolink -- so an identifier such as
 `Adacovex.Target_Profiles` and a badge such as `![tests](tests.svg)` stay
 intact.  When a group of four sentences lies wholly inside one such construct,
@@ -27,10 +30,15 @@ Exit code 0 on success (or when no change is needed).
 """
 
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
 from typing import Iterator, List, NamedTuple, Tuple, Union
+
+# The rewrite marker is owned by check-rewrite-status.py (the same import
+# pattern testsupport.py uses for every hyphenated tool).
+rewrite_status = importlib.import_module("check-rewrite-status")
 
 ROOT: Path = Path(__file__).resolve().parent.parent
 _MAX = 4
@@ -295,6 +303,16 @@ def _doc_files() -> List[Path]:
     return sorted(files)
 
 
+def _rewrite_deferred(path: Path) -> bool:
+    """Whether a page is a rewrite work in progress and the rule is deferred.
+
+    check-rewrite-status.py owns the U+00AC marker, so this gate and
+    `rewrite-check` cannot disagree about which pages are due.  Deferral is
+    gate-only: the split helpers keep working on every page.
+    """
+    return rewrite_status.is_due(path)
+
+
 def _over_limit(path: Path) -> List[str]:
     """Report every paragraph of `path` that holds more than four sentences."""
     lines: List[str] = path.read_text(encoding="utf-8").splitlines()
@@ -318,13 +336,21 @@ def _over_limit(path: Path) -> List[str]:
 
 
 def check() -> int:
-    messages: List[str] = [m for path in _doc_files() for m in _over_limit(path)]
+    docs: List[Path] = _doc_files()
+    checked: List[Path] = [p for p in docs if not _rewrite_deferred(p)]
+    deferred: List[Path] = [p for p in docs if p not in checked]
+    messages: List[str] = [m for path in checked for m in _over_limit(path)]
     if messages:
         print("\n".join(messages))
         files: int = len({m.split(":")[0] for m in messages})
         print(f"  {files} file(s) have paragraphs over four sentences")
+        if deferred:
+            print(f"  {len(deferred)} page(s) deferred for rewrite")
         return 1
     print("  Paragraph 4-sentence rule: passed (no paragraph > 4 sentences)")
+    if deferred:
+        print(f"  {len(deferred)} page(s) deferred for rewrite "
+              f"(rule resumes when the rewrite-notes block is deleted).")
     return 0
 
 

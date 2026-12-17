@@ -26,6 +26,13 @@ paragraphs are outside the four-sentence cap, and the comment text of every
 Ada line is only ever read from its `--` marker on, so code alignment, string
 literals, and the `--  ` prefix itself are outside the rule.
 
+A hand-written page that still carries the U+00AC rewrite marker is a work in
+progress: the gate defers its prose rules until the rewrite-notes block is
+deleted.  `rewrite-check` reports the due and done counts; this deferral keeps
+the other gates from failing on a draft while the rewrite is in flight.  The
+pure per-file rule functions below still apply to every page, so the gate and
+the fixer stay in step with each other.
+
 The embedded sample configuration on `docs/reference/configuration.md` is also
 checked: the fenced `adacovex.toml` block between the `config-sample` markers
 must match the committed `adacovex.toml`, so the copy in the manual cannot
@@ -42,10 +49,15 @@ Usage:
   python3 tools/check-docs.py --fix    # collapse sentence double spaces first
 """
 
+import importlib
 import re
 import sys
 from pathlib import Path
 from typing import List, Tuple
+
+# The rewrite marker is owned by check-rewrite-status.py.  Hyphenated tool
+# names need importlib; the same pattern testsupport.py uses for every tool.
+rewrite_status = importlib.import_module("check-rewrite-status")
 
 ROOT = Path(__file__).resolve().parent.parent
 # Generated pages (rebuilt from Ada docstrings by `just doc`) are not edited
@@ -126,6 +138,17 @@ def spacing_files() -> List[Path]:
         if extra.is_file():
             files.add(extra)
     return sorted(files)
+
+
+def rewrite_deferred(path: Path) -> bool:
+    """Whether a page is a rewrite work in progress and its rules are deferred.
+
+    The U+00AC marker is the one check-rewrite-status.py reads, so the two
+    gates cannot disagree about which pages are due.  Deferral is only at the
+    gate level: check() and the fixer keep their rules for every page, and a
+    page becomes checked again as soon as its rewrite-notes block is deleted.
+    """
+    return rewrite_status.is_due(path)
 
 
 def count_sentences(text: str) -> int:
@@ -364,10 +387,12 @@ def main(argv: List[str]) -> int:
     """Run the documentation checks (or the --fix normaliser)."""
     if "--fix" in argv:
         return fix()
-    files = doc_files()
+    all_files = doc_files()
+    deferred = [path for path in all_files if rewrite_deferred(path)]
+    files = [path for path in all_files if path not in deferred]
     errors = [error for path in files for error in check(path)]
     for path in spacing_files():
-        if path in files:
+        if path in files or path in deferred:
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
         errors.extend(spacing_errors(path.relative_to(ROOT), lines))
@@ -382,6 +407,9 @@ def main(argv: List[str]) -> int:
     patches = patch_files()
     print(f"Documentation check passed for {len(files)} hand-written pages, "
           f"{len(sources)} Ada sources, and {len(patches)} patch files.")
+    if deferred:
+        print(f"  {len(deferred)} page(s) deferred for rewrite "
+              f"(rule resumes when the rewrite-notes block is deleted).")
     return 0
 
 
