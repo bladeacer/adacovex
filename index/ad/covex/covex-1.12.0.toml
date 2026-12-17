@@ -7,31 +7,21 @@ Zero-dependency Ada/SPARK CLI tool for coverage analysis, proof verification,
 test-result parsing, multi-standard safety-compliance assessment (DO-178C /
 ISO 26262 / IEC 62304), and interactive dashboards.
 
-- Source scanning: walks .ads files, extracts subprogram declarations, docstring
-  annotations (@param, @return, @field, @formal), and HLR traceability tags
-- Proof analysis: parses GNATprove gnatprove.out summaries; assesses SPARK
-  assurance levels (Stone through Platinum)
-- Test parsing: reads markdown test results for pass/fail counts (native Ada or
-  AUnit format)
-- DAL compliance: assesses DO-178C DAL A-E criteria (HLR coverage, orphan tags,
-  test status, minimum SPARK proof level), re-labelled for ISO 26262
-  (ASIL A-D/QM) and IEC 62304 (safety classes A-C) via --dal / --asil / --class
-- Differential assessment: --compare-base / --coverage-delta snapshot a base
-  revision on git, Mercurial, Subversion, Fossil, or jj without touching the
-  working tree
-- Multiple outputs: ANSI terminal report, SVG badges, Markdown reports,
-  HTML dashboard, JSON API via a built-in HTTP/1.1 server, and a proof-aware
-  SBOM (CycloneDX / SPDX / Markdown)
-- Result caching: a content-addressed on-disk cache serves unchanged scan,
-  proof, test, and manifest results without re-running the work
-- Tooling: `status` reports the toolkit + VCS state, `man` installs a local
-  man page, and the `prove` subcommand resolves gnatprove at run time
-- Scalable: package/subprogram collections use Ada.Containers.Vectors
-  (heap-allocated, no compile-time limits)
-- Zero library dependencies: uses only the GNAT runtime library. gnatprove is
-  NOT a declared dependency -- the prove subcommand resolves it at run time
-  (per-project manifest, PATH, cached toolchain, or download), so the covex
-  crate installs and builds with no toolkit beyond the GNAT compiler
+Assess: adacovex lets you assess your codebase in detail. Test coverage, proof statement coverage, docstring coverage with Shields.io style status badges that fit nicely in a README. Cyclomatic complexity checks to reduce potential technical debt.
+
+Differential: adacovex lets you perform differential assessment using --compare-base / --coverage-delta across git, Mercurial, Subversion, Fossil. It snapshots the base revision without touching your working tree.
+
+Audit: adacovex makes dependency audits easier, by parsing lockfiles to generate CycloneDX and SPDX Software Bill of Materials (SBOMs), with language support on par with the well-established syft (we of course support Ada, unlike syft).
+
+Compliance: adacovex lets you check whether your code is ready for certification. It lets you do code checks for software safety standards like DO-178C, ISO 26262, IEC 62304. These are standards in the aviation, automotive and medical industries respectively. The process of creating HLR, LLR tags will result in a better understanding of the codebase's requirements. 
+
+Out of the box: adacovex prioritises sensible defaults (like caching), while letting you customise it with flag overrides and a configuration file. When in doubt, the documentation is bundled and also available online.
+
+Verification: adacovex invokes gnatprove for proving and uses its output to track SPARK assurance levels (Stone through Gold/Platinum), among other things.
+
+Extension: adacovex provides further useful additional context to gnatprove output, e.g. with compiler-like diagnostic messages. It also lets you write patched proofs on top of vendored Ada dependencies, without having to modify them.
+
+eXperience: adacovex was made with developer experience in mind. It tries to feel familiar to those who have used Linux/UNIX command line interfaces (CLI). There are helpers to populate/update man and tldr page entries. In UNIX tradition text stdout and CLI ergonomics are taken seriously, while still catering to the more modern expectations for developer experience.
 """
 version = "1.12.0"
 project-files = ["adacovex.gpr"]
