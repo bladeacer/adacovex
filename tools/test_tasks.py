@@ -601,9 +601,40 @@ class TaskkitLayoutTests(unittest.TestCase):
                 "justfile").read_text(encoding="utf-8")
         for group in ("core", "docs", "quality", "performance", "release"):
             self.assertIn(f"[group('{group}')]", text)
-        for recipe in ("gates:", "docs: doc book"):
+        for recipe in ("gates:", "check-lite:", "docs: doc book"):
             self.assertIn(recipe, text)
         self.assertIn("[private]\ndocs-check:", text)
+        for visible in ("complexity-check:", "rewrite-check:"):
+            self.assertNotIn("[private]\n" + visible, text)
+            self.assertIn("[group('quality')]\n" + visible, text)
+
+    def test_task_groups_cover_the_visible_tasks(self) -> None:
+        listed = [name for _, names in tasks.TASK_GROUPS for name in names]
+        self.assertEqual(len(listed), len(set(listed)))
+        for name in listed:
+            self.assertIn(name, tasks.TASKS, f"grouped task is unknown: {name}")
+        for group in ("core", "docs", "quality", "performance", "release"):
+            self.assertIn(group, [name for name, _ in tasks.TASK_GROUPS])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(tasks.main(["--list"]), 0)
+        text = out.getvalue()
+        self.assertIn("[core]", text)
+        self.assertIn("check-lite", text)
+        self.assertIn("rewrite-check", text)
+        self.assertNotIn("docs-check", text)
+
+    def test_check_lite_skips_build_and_proof_gates(self) -> None:
+        self.assertIn("check-lite", tasks.TASKS)
+        gates = set(tasks.check_gate_labels())
+        for label in tasks.CHECK_LITE_SKIP_LABELS:
+            self.assertIn(label, gates, f"check-lite skips an unknown gate: {label}")
+        for label in ("build", "SPARK proof + badges"):
+            self.assertIn(label, tasks.CHECK_LITE_SKIP_LABELS)
+        makefile = (Path(__file__).resolve().parent.parent /
+                    "Makefile").read_text(encoding="utf-8")
+        for target in ("check-lite:", "gates:", "docs: doc book",
+                       "rewrite-check:", "unused-check:"):
+            self.assertIn(target, makefile)
 
     def test_each_cli_check_group_has_a_module(self) -> None:
         cli = Path(__file__).resolve().parent.parent / "src" / "tests" / "e2e" / "cli"

@@ -216,6 +216,11 @@ def task_book() -> int:
     common._BOOK_DONE = rc == 0
     return rc
 
+def task_docs() -> int:
+    """Generate the API docs and bundle the offline manual in one pass."""
+    rc = task_doc()
+    return rc if rc != 0 else task_book()
+
 def task_run_self() -> int:
     rc = task_build()
     return rc if rc != 0 else py("tools/run.py", "self")

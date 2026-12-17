@@ -214,6 +214,33 @@ def task_gates() -> int:
     return 0
 
 
+#  Gates that `check-lite` leaves out: every gate that needs a build, a test
+#  binary, gnatprove, or the SPARK proof run.
+CHECK_LITE_SKIP_LABELS: List[str] = [
+    "build",
+    "complexity (no god objects/functions/files)",
+    "CLI end-to-end",
+    "native tests",
+    "SPARK proof + badges",
+    "prove diagnostics end-to-end",
+    "SBOM",
+]
+
+
+def task_check_lite() -> int:
+    """Run `check` without the build, test, gnatprove, and SPARK gates."""
+    #  Without the build there is no earlier bundling step: bundle the
+    #  manual first so the spec check never races a stale bundle.
+    reason = skip_without_sphinx()
+    if reason is None:
+        rc = task_book()
+        if rc != 0:
+            return rc
+    gates = [gate for gate in CHECK_GATES
+             if gate[0] not in CHECK_LITE_SKIP_LABELS]
+    return _run_check(gates)
+
+
 def task_check() -> int:
     """Run every gate and keep going past a failure, then summarise.
 
@@ -224,6 +251,11 @@ def task_check() -> int:
     parallel phase (one worker per core, capped); the serial phases keep
     the writers apart and stay in the declared order.
     """
+    return _run_check(CHECK_GATES)
+
+
+def _run_check(gates: List[Tuple[str, Callable[[], int],
+                                 Optional[Callable[[], Optional[str]]]]]) -> int:
     from concurrent.futures import ThreadPoolExecutor
     from time import perf_counter
 
@@ -232,7 +264,8 @@ def task_check() -> int:
     skipped: List[Tuple[str, str]] = []
     timings: List[Tuple[str, float, int]] = []
     gate_by_label = {label: (action, preflight)
-                    for label, action, preflight in CHECK_GATES}
+                    for label, action, preflight in gates}
+    labels = set(gate_by_label)
 
     def run_one(label: str) -> Tuple[str, Optional[int], str, float,
                                        Optional[str]]:
@@ -244,12 +277,14 @@ def task_check() -> int:
         rc, output = _run_gate_parallel(label, action)
         return label, rc, output, perf_counter() - started, None
 
-    parallel = [label for label, _, _ in CHECK_GATES
+    parallel = [label for label, _, _ in gates
                 if label not in CHECK_SERIAL_HEAD
                 and label not in CHECK_SERIAL_MID
                 and label not in CHECK_SERIAL_TAIL]
 
     for label in CHECK_SERIAL_HEAD:
+        if label not in labels:
+            continue
         action, preflight = gate_by_label[label]
         reason = preflight() if preflight is not None else None
         if reason is not None:
@@ -266,6 +301,8 @@ def task_check() -> int:
             failed.append((label, rc))
 
     for label in CHECK_SERIAL_MID:
+        if label not in labels:
+            continue
         action, preflight = gate_by_label[label]
         reason = preflight() if preflight is not None else None
         if reason is not None:
@@ -307,6 +344,8 @@ def task_check() -> int:
                 failed.append((label, rc))
 
     for label in CHECK_SERIAL_TAIL:
+        if label not in labels:
+            continue
         action, preflight = gate_by_label[label]
         reason = preflight() if preflight is not None else None
         if reason is not None:
@@ -339,7 +378,7 @@ def task_check() -> int:
           "(parallel phases overlap)")
     print("")
     if failed:
-        print(f"{len(failed)} of {len(CHECK_GATES)} gate(s) failed.")
+        print(f"{len(failed)} of {len(gates)} gate(s) failed.")
         return failed[0][1]
     note = f" ({len(skipped)} skipped)" if skipped else ""
     print(f"All {len(passed)} gate(s) passed{note}.")

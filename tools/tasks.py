@@ -19,18 +19,19 @@ Exit code is the last subprocess's, or 0.
 
 import argparse
 import sys
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Tuple
 
 from taskkit.build import (fmt_sources, task_bench, task_book, task_build,
                            task_compliance, task_coverage_gate, task_doc,
-                           task_fmt, task_man, task_perf_bench,
+                           task_docs, task_fmt, task_man, task_perf_bench,
                            task_perf_report, task_prove,
                            task_run_ada_crdt, task_run_self, task_sbom,
                            task_test)
 from taskkit.checks import (CHEAP_GATE_LABELS, CHECK_GATES,
-                            CHECK_PARALLEL_PROCESS, CHECK_SERIAL_HEAD,
-                            CHECK_SERIAL_MID, CHECK_SERIAL_TAIL,
-                            check_gate_labels, task_check, task_gates)
+                            CHECK_LITE_SKIP_LABELS, CHECK_PARALLEL_PROCESS,
+                            CHECK_SERIAL_HEAD, CHECK_SERIAL_MID,
+                            CHECK_SERIAL_TAIL, check_gate_labels, task_check,
+                            task_check_lite, task_gates)
 from taskkit.common import FIXTURE_ROOTS, GENERATED_SPECS, PY, ROOT
 from taskkit.e2e import task_cli_e2e, task_e2e, task_prove_e2e
 from taskkit.gates import (task_action_parity_check, task_agents_tree,
@@ -64,6 +65,7 @@ TASKS: Dict[str, Callable[[], int]] = {
     "prove": task_prove,
     "fmt": task_fmt,
     "doc": task_doc,
+    "docs": task_docs,
     "book": task_book,
     "run-self": task_run_self,
     "run-ada-crdt": task_run_ada_crdt,
@@ -115,8 +117,24 @@ TASKS: Dict[str, Callable[[], int]] = {
     "prove-e2e": task_prove_e2e,
     "e2e": task_e2e,
     "check": task_check,
+    "check-lite": task_check_lite,
     "gates": task_gates,
 }
+
+#  The main tasks, grouped for `just --list` and `tools/tasks.py --list`.
+#  The individual gate and sync recipes are callable by name but stay out of
+#  the list.
+TASK_GROUPS: List[Tuple[str, List[str]]] = [
+    ("core", ["build", "check", "check-lite", "clean", "fmt", "prove",
+              "run-ada-crdt", "run-self", "test"]),
+    ("docs", ["book", "book-serve", "doc", "docs", "docs-serve",
+              "man"]),
+    ("performance", ["bench", "perf-bench", "perf-report"]),
+    ("quality", ["complexity-check", "coverage-gate", "e2e", "gates",
+                 "rewrite-check"]),
+    ("release", ["bump-version", "compliance", "publish", "release",
+                 "sbom", "sync", "test-publish"]),
+]
 
 
 def main(argv: List[str]) -> int:
@@ -125,8 +143,11 @@ def main(argv: List[str]) -> int:
     ap.add_argument("--list", action="store_true", help="list task names")
     args = ap.parse_args(argv)
     if args.list or not args.task:
-        for name in sorted(TASKS):
-            print(name)
+        for group, names in TASK_GROUPS:
+            print(f"[{group}]")
+            for name in names:
+                print(f"  {name}")
+            print("")
         return 0
     task = TASKS.get(args.task)
     if task is None:
