@@ -135,10 +135,10 @@ man:
 docs-watch: docs-venv
     @PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py docs-watch
 
-# Serve the docs source at http://localhost:8000.
+# Build and serve the rendered manual at http://localhost:8000.
 [group('docs')]
-docs-serve:
-    @python3 tools/tasks.py docs-serve
+docs-serve: docs-venv
+    @PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py docs-serve
 
 # Build and serve the manual at http://localhost:8000.
 [group('docs')]
