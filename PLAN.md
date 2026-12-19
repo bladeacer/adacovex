@@ -250,6 +250,30 @@ Check: just docs-watch
 - [x] Document the development-only task on the contributor pages and the
   `AGENTS.md` task table.
 
+### fix: Serve the rendered manual with docs-serve
+
+Files:
+- create `tools/docs-serve.py`
+- edit `tools/taskkit/gates.py`
+- edit `justfile`
+- edit `tools/test_tasks.py`
+- edit `AGENTS.md`
+- edit `docs/reference/developer-guide-layout.md`
+- edit `docs/how-to/developer-guide.md`
+
+Check: just docs-serve, just tools-check
+
+- [x] Build the Furo + MyST site into `docs/_build/html` and serve those
+  rendered pages, never the raw Markdown source.
+- [x] Stop cleanly on Ctrl+C, Ctrl+D, or SIGTERM without a traceback.
+- [x] Leave the embedded Ada manual spec untouched, unlike `book-serve`.
+- [x] Add `docs-venv` to the just recipe so the served site has Sphinx.
+- [x] State the new behaviour in the rewrite-notes blocks of
+  `docs/reference/developer-guide-layout.md` and
+  `docs/how-to/developer-guide.md`, and in the `AGENTS.md` task table.
+- [x] Pin the registration, the rendered directory, and the shutdown handlers
+  in `tools/test_tasks.py`.
+
 ### docs: Make the manual the authoritative introduction and slim the README
 
 Files:

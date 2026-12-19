@@ -634,6 +634,26 @@ class TaskkitLayoutTests(unittest.TestCase):
         makefile = (root / "Makefile").read_text(encoding="utf-8")
         self.assertIn("docs-watch:", makefile)
 
+    def test_docs_serve_renders_the_manual_and_stops_cleanly(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        self.assertIn("docs-serve", tasks.TASKS)
+        self.assertIn("docs-serve", dict(tasks.TASK_GROUPS)["docs"])
+        script = (root / "tools" / "docs-serve.py").read_text(encoding="utf-8")
+        gates = (root / "tools" / "taskkit" / "gates.py").read_text(
+            encoding="utf-8")
+        self.assertIn('py("tools/docs-serve.py")', gates)
+        self.assertNotIn('"--directory", "docs"', gates)
+        self.assertIn('"-m", "sphinx"', script)
+        self.assertIn('"html"', script)
+        self.assertIn("SIGINT", script)
+        self.assertIn("SIGTERM", script)
+        self.assertIn("isatty()", script)
+        self.assertIn("server.shutdown", script)
+        justfile = (root / "justfile").read_text(encoding="utf-8")
+        self.assertIn("[group('docs')]\ndocs-serve: docs-venv", justfile)
+        self.assertIn('PATH="{{venv-bin}}:$PATH" python3 tools/tasks.py '
+                      'docs-serve', justfile)
+
     def test_check_lite_skips_build_and_proof_gates(self) -> None:
         self.assertIn("check-lite", tasks.TASKS)
         gates = set(tasks.check_gate_labels())

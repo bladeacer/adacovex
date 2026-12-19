@@ -104,7 +104,7 @@ def task_book_links_check() -> int:
     return py("tools/check-book-links.py")
 
 def task_docs_serve() -> int:
-    return run([PY, "-m", "http.server", "8000", "--directory", "docs"])
+    return py("tools/docs-serve.py")
 
 def task_book_serve() -> int:
     rc = task_book()
