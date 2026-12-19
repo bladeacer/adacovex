@@ -846,6 +846,7 @@ canonical target for each task.
 | `prove` | SPARK proof at gnatprove `--level=4` (full-proof gate) + regenerates SVG badges in `docs/badges/` |
 | `doc` / `api-docs` | Generate API docs (gnatdoc + rst2md) |
 | `docs-watch` | Build the Sphinx manual, rebuild on change, and serve it locally (development only; no Ada spec regeneration) |
+| `docs-serve` | Build the Sphinx manual and serve the rendered site locally (no Ada spec regeneration); stops cleanly on Ctrl+C or Ctrl+D |
 | `book` | Build the offline manual from the Sphinx docs and regenerate `src/adacovex-docs_template.ads` (tools/gen-docs.py; incremental + verified Sphinx build, `--fresh` forces a clean one; safe to run without sphinx) |
 | `fmt` | Format the root project's Ada sources (gnatformat). Generated specs and the standalone fixture projects are excluded, so gnatformat never warns that a fixture is `not visible to the provided project` |
 | `sbom` | Generate the proof-aware SBOM (`sbom.json`) |
