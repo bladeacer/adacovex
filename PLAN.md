@@ -147,9 +147,9 @@ Check: just check
   its hidden block at the top of the file: what adacovex is, what it checks,
   the install line, the first command, the standards, where the manual starts,
   and how to contribute.
-- [ ] Keep the badges, the link list, the tables, and the CLI reference block;
+- [x] Keep the badges, the link list, the tables, and the CLI reference block;
   the maintainer keeps, reorders, and rewrites them.
-- [ ] Leave the prose to the maintainer, and rewrite it only after the manual is
+- [x] Leave the prose to the maintainer, and rewrite it only after the manual is
   done, so the README points at the final page addresses.
 - [ ] Check every link and every command in the new README before the item is
   ticked.
