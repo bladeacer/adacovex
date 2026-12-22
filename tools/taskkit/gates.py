@@ -103,9 +103,6 @@ def task_tldr_lint() -> int:
 def task_book_links_check() -> int:
     return py("tools/check-book-links.py")
 
-def task_docs_serve() -> int:
-    return py("tools/docs-serve.py")
-
 def task_book_serve() -> int:
     rc = task_book()
     return rc if rc != 0 else run(

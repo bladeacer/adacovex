@@ -3,8 +3,10 @@
 
 This is a development helper only.  It builds the HTML site into
 docs/_build/html and serves that directory on a local port.  A polling loop
-rebuilds the site when a source file under docs/ changes.  It never
-regenerates the embedded Ada manual spec, so it needs no Ada build.
+rebuilds the site when a source file under docs/ changes.  Each served page
+carries a small script that polls the server and reloads the browser after a
+rebuild, so a docs edit needs no manual refresh.  The embedded Ada manual
+spec is never regenerated, so no Ada build is needed.
 
 Run it with `just docs-watch` (or `make docs-watch`).
 """
@@ -17,7 +19,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT: Path = Path(__file__).resolve().parent.parent
 DOCS: Path = ROOT / "docs"
@@ -26,6 +28,30 @@ BUILD: Path = DOCS / "_build" / "html"
 DEFAULT_PORT: int = 8000
 WATCH_SUFFIXES = {".md", ".rst", ".py", ".css", ".js", ".svg", ".png",
                   ".html", ".txt", ".json"}
+RELOAD_ENDPOINT: str = "/__docs-watch-version"
+RELOAD_MARKER: str = "<!-- docs-watch-live-reload -->"
+RELOAD_SCRIPT: str = f"""{RELOAD_MARKER}
+<script>
+(function () {{
+  var seen = null;
+  function poll() {{
+    fetch("{RELOAD_ENDPOINT}", {{cache: "no-store"}})
+      .then(function (response) {{ return response.text(); }})
+      .then(function (version) {{
+        version = version.trim();
+        if (seen === null) {{
+          seen = version;
+        }} else if (version !== seen) {{
+          window.location.reload();
+        }}
+      }})
+      .catch(function () {{}});
+  }}
+  setInterval(poll, 1000);
+  poll();
+}})();
+</script>"""
+BUILD_VERSION: List[int] = [0]
 
 
 def snapshot() -> Dict[str, Tuple[int, int]]:
@@ -62,8 +88,28 @@ def sphinx_python() -> Optional[str]:
     return None
 
 
+def inject_reload(root: Path = BUILD) -> int:
+    """Add the reload script to each built page; return the number changed."""
+    if not root.is_dir():
+        return 0
+    count = 0
+    for path in root.rglob("*.html"):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        if RELOAD_MARKER in text or "</body>" not in text:
+            continue
+        path.write_text(
+            text.replace("</body>", RELOAD_SCRIPT + "\n</body>", 1),
+            encoding="utf-8",
+        )
+        count += 1
+    return count
+
+
 def build(python: str) -> int:
-    """Build the HTML manual with Sphinx and return its exit code."""
+    """Build the manual, inject the reload script, and bump the version."""
     print("docs-watch: building the manual ...", flush=True)
     proc = subprocess.run(
         [python, "-m", "sphinx", "-b", "html", "-d", str(DOCTREES),
@@ -71,6 +117,8 @@ def build(python: str) -> int:
         cwd=str(ROOT),
     )
     if proc.returncode == 0:
+        inject_reload()
+        BUILD_VERSION[0] += 1
         print("docs-watch: build complete", flush=True)
     else:
         print(f"docs-watch: build failed (exit {proc.returncode})",
@@ -88,6 +136,33 @@ def watch(python: str, interval: float) -> None:
             continue
         last = current
         build(python)
+
+
+class WatchHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve the built site and a no-cache endpoint for the build version."""
+
+    def do_GET(self) -> None:
+        if self.path.split("?", 1)[0] == RELOAD_ENDPOINT:
+            body = str(BUILD_VERSION[0]).encode("ascii")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+    def end_headers(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path != RELOAD_ENDPOINT and path.endswith(".html"):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        if self.path.split("?", 1)[0] == RELOAD_ENDPOINT:
+            return
+        super().log_message(fmt, *args)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -112,11 +187,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                               daemon=True)
     thread.start()
 
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler,
-                                directory=str(BUILD))
+    handler = functools.partial(WatchHandler, directory=str(BUILD))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     print(f"docs-watch: serving http://127.0.0.1:{args.port}/ "
-          "(press Ctrl+C to stop)", flush=True)
+          "(pages reload after each rebuild; press Ctrl+C to stop)",
+          flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

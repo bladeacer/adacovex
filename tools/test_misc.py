@@ -1,4 +1,9 @@
-"""ASCII, developer-command, GNATprove-pin, run, and SPARK-off tests."""
+"""ASCII, developer-command, docs-watch, GNATprove-pin, run, and SPARK-off tests."""
+
+import functools
+import http.client
+import http.server
+import threading
 
 from testsupport import *  # noqa: F401,F403
 
@@ -55,6 +60,58 @@ class TestAsciiCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "img.svg").write_bytes(b"caf\xc3\xa9\n")
             self.assertEqual(ascii_check.bad_files(Path(tmp)), [])
+
+
+class DocsWatchTests(unittest.TestCase):
+    """The watch helper reloads the browser after each successful rebuild."""
+
+    def test_reload_script_polls_the_version_endpoint(self) -> None:
+        script = docs_watch.RELOAD_SCRIPT
+        self.assertIn(docs_watch.RELOAD_ENDPOINT, script)
+        self.assertIn("no-store", script)
+        self.assertIn("window.location.reload()", script)
+
+    def test_inject_reload_is_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page = root / "index.html"
+            page.write_text("<html><body>Hi</body></html>\n", encoding="utf-8")
+            self.assertEqual(docs_watch.inject_reload(root), 1)
+            once = page.read_text(encoding="utf-8")
+            self.assertIn(docs_watch.RELOAD_MARKER, once)
+            self.assertIn(docs_watch.RELOAD_ENDPOINT, once)
+            self.assertEqual(docs_watch.inject_reload(root), 0)
+            self.assertEqual(page.read_text(encoding="utf-8"), once)
+
+    def test_inject_reload_skips_non_html_and_body_less_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.css").write_text("body{}", encoding="utf-8")
+            (root / "empty.html").write_text("<html></html>", encoding="utf-8")
+            self.assertEqual(docs_watch.inject_reload(root), 0)
+
+    def test_handler_serves_the_current_build_version(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            handler = functools.partial(docs_watch.WatchHandler, directory=tmp)
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                docs_watch.BUILD_VERSION[0] = 7
+                conn = http.client.HTTPConnection(*server.server_address,
+                                                  timeout=5)
+                conn.request("GET", docs_watch.RELOAD_ENDPOINT)
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.read().decode("ascii"), "7")
+                self.assertEqual(response.getheader("Cache-Control"),
+                                 "no-store")
+                conn.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=5)
+
 
 class DevSiblingsTests(unittest.TestCase):
     """`adacovex-dev.toml`: the empty default, the parser, and the skip."""

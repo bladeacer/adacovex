@@ -39,6 +39,7 @@ sys.path.insert(0, str(TOOLS))
 ascii_check = importlib.import_module("ascii-check")
 coverage_gate = importlib.import_module("coverage-gate")
 dev_cmd = importlib.import_module("dev-cmd")
+docs_watch = importlib.import_module("docs-watch")
 gen_docs = importlib.import_module("gen-docs")
 import release
 import live_files
