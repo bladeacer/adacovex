@@ -4,7 +4,7 @@
 - ¬ Diataxis kind: reference.
 - ¬ Layout half of the contributor guide: repository tour of src/ and every package directory.
 - ¬ Generated artifacts and their generators, including the Ada template specs, API docs, SBOM, and docs bundle.
-- ¬ `just docs-serve` builds the Furo site and serves the rendered manual; it leaves the Ada spec alone and stops cleanly on Ctrl+C or Ctrl+D.
+- ¬ `just docs-watch` builds the Furo site, serves the rendered manual, and reloads the browser after each rebuild; it leaves the Ada spec alone.
 - ¬ Test root layout, fixture projects, and the agents-tree map.
 - ¬ Keeps the architecture tree in AGENTS.md aligned with the source tree via gen-agents-tree.
 - ¬ The U+00AC marker is shared: the prose gates defer a draft page, leave the personal-voice README out for good, and surface parity uses the CLI surfaces, not README prose, as the authoritative description.
@@ -81,9 +81,9 @@ Cross-links between the generated package pages and the reference pages live in 
 
 ### Offline manual and Read the Docs
 
-`docs/` is a Sphinx project (`docs/conf.py` with the Furo theme, using the MyST parser so every page stays Markdown). Read the Docs builds the public site from it (`.readthedocs.yaml`, `sphinx.configuration: docs/conf.py`); the same docs are bundled into the binary as the offline manual. When you add, move, or rename a doc page, update the relevant `{toctree}` in `docs/index.md` in the same change. Then run `just book` (regenerates `src/adacovex-docs_template.ads`), `just link-check`, and `just docs-check`. `just book-serve` builds with Sphinx and serves the built site locally. `just docs-serve` also serves the rendered site, but it leaves the embedded Ada spec alone and stops cleanly when you press Ctrl+C or Ctrl+D.
+`docs/` is a Sphinx project (`docs/conf.py` with the Furo theme, using the MyST parser so every page stays Markdown). Read the Docs builds the public site from it (`.readthedocs.yaml`, `sphinx.configuration: docs/conf.py`); the same docs are bundled into the binary as the offline manual. When you add, move, or rename a doc page, update the relevant `{toctree}` in `docs/index.md` in the same change. Then run `just book` (regenerates `src/adacovex-docs_template.ads`), `just link-check`, and `just docs-check`. `just book-serve` builds with Sphinx and serves the built site locally.
 
-`just docs-watch` builds the Sphinx site, rebuilds it when a page changes, and serves it on a local port, without regenerating the embedded Ada spec. It is a development task only.
+`just docs-watch` builds the Sphinx site, rebuilds it when a page changes, and serves it on a local port. Each page reloads in the browser after a rebuild, so you do not need to refresh it by hand. It never regenerates the embedded Ada spec and is a development task only.
 
 ### Building the manual
 

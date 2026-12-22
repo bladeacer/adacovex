@@ -11,8 +11,7 @@
 - ¬ Prose gates defer a page while it carries the U+00AC marker and check it once the block is deleted; the personal-voice README is outside them permanently, surface parity reads no README prose, and the CLI surfaces are authoritative after the rewrite.
 - ¬ SPARK proof discipline: 0 unproved, 0 justified, no third SPARK_Mode Off package; just prove is the sub-gate.
 - ¬ Common workflows and the release process; line cap opt-out marker convention.
-- ¬ `just help` lists the main tasks in groups (core, docs, quality, performance, release); `rewrite-check` and `complexity-check` stay visible under quality, the other gate and sync recipes stay callable by name but hidden, and `just gates`, `just docs`, `just sync`, and `just check-lite` group their invocations. `just docs-watch` builds and serves the Sphinx manual with live rebuilds for development only. `make help` prints the same grouped list.
-- ¬ `just docs-serve` builds and serves the rendered manual once. It stops cleanly on Ctrl+C or Ctrl+D and regenerates no Ada spec.
+- ¬ `just help` lists the main tasks in groups (core, docs, quality, performance, release); `rewrite-check` and `complexity-check` stay visible under quality, the other gate and sync recipes stay callable by name but hidden, and `just gates`, `just docs`, `just sync`, and `just check-lite` group their invocations. `just docs-watch` builds and serves the Sphinx manual with live rebuilds and an automatic browser reload when a page changes. It is a development task only. `make help` prints the same grouped list.
 -->
 
 This page is a human-readable tour of the adacovex codebase for people who want

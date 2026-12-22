@@ -358,6 +358,34 @@ Check: just docs-check, just para-split-check, just surface-parity-check, python
   and the two contributor pages, updating their `¬` blocks with the new
   points.
 
+### build: Drop docs-serve and give docs-watch a live reload
+
+Files:
+- delete `tools/docs-serve.py`
+- edit `tools/docs-watch.py`
+- edit `tools/taskkit/gates.py`
+- edit `tools/tasks.py`
+- edit `tools/test_tasks.py`
+- edit `tools/testsupport.py`
+- edit `tools/test_misc.py`
+- edit `tools/tests.py`
+- edit `justfile`
+- edit `Makefile`
+- edit `AGENTS.md`
+- edit `docs/how-to/developer-guide.md`
+- edit `docs/reference/developer-guide-layout.md`
+
+Check: just tools-check, just check-lite (manual: just docs-watch)
+
+- [x] Remove `docs-serve` from the task runner, both front ends, and the docs.
+  It built and served the manual once; `docs-watch` already covers that use
+  with live rebuilds.
+- [x] Inject a small polling script into each built page and add a no-cache
+  build-version endpoint to the watch server. The browser reloads when a
+  rebuild finishes, so a docs edit needs no manual refresh.
+- [x] Test that the reload script targets the endpoint, that injection is
+  idempotent, and that the endpoint serves the current build version.
+
 ## v1.83.0
 
 ### perf: Cut the coverage share of a warm prove
