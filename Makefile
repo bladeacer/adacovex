@@ -9,7 +9,7 @@
 # Environment variables pass through unchanged: `make release VERSION=1.59.0`,
 # `make description CHECK=1`, and `make release DRY_RUN=1` behave as before.
 
-.PHONY: help build man test prove fmt doc book docs book-serve docs-serve \
+.PHONY: help build man test prove fmt doc book docs book-serve \
         clean run-self run-ada-crdt ascii-check spark-off-check bump-version \
         docs-watch coverage-gate release publish test-publish agents-tree \
         sbom compliance \
@@ -79,9 +79,6 @@ version-source-check:
 
 book-serve:
 	@python3 tools/tasks.py book-serve
-
-docs-serve:
-	@python3 tools/tasks.py docs-serve
 
 clean:
 	@python3 tools/tasks.py clean
