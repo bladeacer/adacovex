@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names: Ada language constructs
 
 The **Ada Language Constructs** category of the [STE100 Technical Names]

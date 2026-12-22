@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names: hardware and system entities
 
 The **Hardware and System Entities** category of the [STE100 Technical

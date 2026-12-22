@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names glossary
 
 ASD-STE100 Simplified Technical English (Section 1, "Words") defines a
@@ -19,7 +23,7 @@ term that is not in this list, add it to the list first, then use it.
 
 Link the first mention of a distinctive Technical Name on a page to its entry
 heading, for example [SBOM](tooling-terms.md#technical-name-software-bill-of-materials-sbom).
-A distinctive term is a proper name, an acronym, or a defined multiword
+A distinctive term is a proper name, an acronym, or a defined multi-word
 concept. Use a plain Markdown link with the heading anchor, so the Read the
 Docs link preview works offline and online. Link the first mention only, and
 leave a term that is ordinary English as plain text.
@@ -48,9 +52,9 @@ Each category has its own lexicon page:
   toolkit. For example, `System.Storage_Elements`, `gnatprove`, `Alire`.
   Lexicons: [tools and files](identifiers.md) and
   [reports and concepts](concepts.md).
-- **Web Site Terms** -- what the online manual records about a reader, and what
+- **Website Terms** -- what the online manual records about a reader, and what
   the dashboard serves on the local machine. For example, hosting provider,
-  page view, search index. Lexicon: [web site terms](web-terms.md).
+  page view, search index. Lexicon: [website terms](web-terms.md).
 
 ## Required data fields for each entry
 

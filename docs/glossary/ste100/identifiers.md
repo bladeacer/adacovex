@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names: tools and files
 
 The **tools and files** half of the **Code Identifier Names** category of the

@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names: proof and compliance terms
 
 The **proof and compliance** terms of the [STE100 Technical Names]

@@ -18,13 +18,16 @@
 - ¬ The four doors are one click from this page, and every target page is at most two clicks from here.
 -->
 
-This page is the index for all adacovex documentation. Pick a section
-relevant to you, or read the pages in the order below.
+For more on who the project is for and how it came about, refer to
+[the repository README](https://github.com/bladeacer/adacovex).
 
-**Read [Site transparency](site-transparency.md) first.** It is the first entry
-in the sidebar, so you can reach it from every page. It states what the online
-manual records when you read it: search, traffic [analytics](glossary/ste100/web-terms.md#technical-name-analytics), advertising, and
-the [flyout menu](glossary/ste100/web-terms.md#technical-name-flyout-menu).
+<!-- This page is the index for all adacovex documentation. Pick a section -->
+<!-- relevant to you, or read the pages in the order below. -->
+
+<!-- **Read [Site transparency](site-transparency.md) first.** It is the first entry -->
+<!-- in the sidebar, so you can reach it from every page. It states what the online -->
+<!-- manual records when you read it: search, traffic [analytics](glossary/ste100/web-terms.md#technical-name-analytics), advertising, and -->
+<!-- the [flyout menu](glossary/ste100/web-terms.md#technical-name-flyout-menu). -->
 
 ## Documentation map
 

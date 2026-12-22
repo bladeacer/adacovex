@@ -1,3 +1,7 @@
+<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Remove LLM-isms
+-->
+
 # STE100 Technical Names: tooling and workflow terms
 
 <!-- no-covex-docs-loc: technical-name dictionary, the line cap does not apply -->

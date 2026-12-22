@@ -8,7 +8,7 @@ done.  This gate prints each due page and the counts so the rewrite progress
 is visible in the gate summary.
 
 Scanned set: Markdown under `docs/` except the generated trees and pages
-(`api-docs/`, `changelogs/`, `glossary/`, `compliance/`, `tldr/`, `_build/`,
+(`api-docs/`, `changelogs/`, `compliance/`, `tldr/`, `_build/`,
 and `docs/test_result.md`), plus `README.md`.
 
 The gate never fails on a page that is still due.  It fails only when the page
@@ -37,7 +37,7 @@ MARKER: str = "\u00ac"
 MARKER_RE = re.compile(MARKER)
 
 EXCLUDED_DIRS: frozenset = frozenset({
-    "api-docs", "changelogs", "glossary", "compliance", "tldr", "_build",
+    "api-docs", "changelogs", "compliance", "tldr", "_build",
 })
 EXCLUDED_FILES: frozenset = frozenset({"docs/test_result.md"})
 
