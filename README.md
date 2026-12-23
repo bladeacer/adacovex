@@ -140,8 +140,8 @@ Relevant documentation pages:
 
 ### Build from Source
 
-- Just: Task runner
-- Python 3: bundle the offline manual, is used in scripts called by Justfile
+- just/make: Task runner (optional)
+- Python 3: bundle the offline manual, is used in scripts called by task runner
 - Alire
 
 ## Swapping the GNAT compiler (LLVM backend)
