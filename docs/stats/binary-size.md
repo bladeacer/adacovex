@@ -14,9 +14,9 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Shape | Size |
 |-------|------|
-| `bin/adacovex` | 17.3 MiB (18173624 bytes) |
-| after `strip` | 7.2 MiB (7552920 bytes) |
-| stripped saving | 58.4% |
+| `bin/adacovex` | 11.2 MiB (11773200 bytes) |
+| after `strip` | 7.4 MiB (7790488 bytes) |
+| stripped saving | 33.8% |
 <!-- perf-report:end -->
 
 The strip figure is a copy in the temporary directory; `bin/adacovex` itself is never modified. The bundled manual's share of the binary is on [Docs bundle size and cost](bundle.md).

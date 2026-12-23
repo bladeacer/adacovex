@@ -14,12 +14,12 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Syscall | Calls |
 |---------|-------|
-| `newfstatat` | 21035 |
+| `newfstatat` | 21041 |
 | `openat` | 1376 |
 | `read` | 4916 |
 | `write` | 352 |
 | `execve` | 1 |
-| `total` | 32457 |
+| `total` | 32463 |
 <!-- perf-report:end -->
 
 The path-level profile behind the count, with the hot paths and the four

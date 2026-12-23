@@ -62,7 +62,10 @@ states, not steady states, so they are not benchmarked):
 
 The current values live in [Measured figures](../../stats/index.md), with the
 version, host profile, command, and raw result beside each one.
-`just perf-report` writes them at every version bump, so this page explains
+`just perf-report` measures the release profile: it builds through
+`tools/build.py --release` first, so every recorded figure describes the
+shipped binary, then writes the tables at every version bump. This page
+explains
 the shapes and the trend rather than restating a measurement. The values
 shift with the machine and the codebase; what matters is the shape:
 

@@ -14,12 +14,12 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Scenario | Mean | Std. dev. | Runs | Command |
 |----------|------|-----------|------|---------|
-| pipeline cold | 865.8 ms | 18.2 ms | 5 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-79jfj9aw` |
-| pipeline warm | 795.5 ms | 13.6 ms | 10 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-79jfj9aw` |
-| prove warm | 1.49 s | 16.2 ms | 5 | `./bin/adacovex prove --cache-dir=/tmp/adacovex-perf-report-prove-fffsvivb` |
-| build warm | 743.1 ms | 24.4 ms | 3 | `alr build` |
-| docs cold tree | 165.3 ms | 7.9 ms | 2 | `/usr/bin/python3 tools/gen-docs.py` |
-| docs fresh | 26.4 s | 174.0 ms | 2 | `/usr/bin/python3 tools/gen-docs.py --fresh` |
+| pipeline cold | 839.9 ms | 27.1 ms | 5 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-h7h46neu` |
+| pipeline warm | 790.6 ms | 51.3 ms | 10 | `./bin/adacovex --cache-dir=/tmp/adacovex-perf-report-h7h46neu` |
+| prove warm | 1.45 s | 39.8 ms | 5 | `./bin/adacovex prove --cache-dir=/tmp/adacovex-perf-report-prove-_yu5pu90` |
+| build warm | 1.26 s | 57.5 ms | 3 | `/usr/bin/python3 tools/build.py --release` |
+| docs cold tree | 171.8 ms | 43.2 ms | 2 | `/usr/bin/python3 tools/gen-docs.py` |
+| docs fresh | 26.9 s | 393.2 ms | 2 | `/usr/bin/python3 tools/gen-docs.py --fresh` |
 
 Measured with: hyperfine.
 <!-- perf-report:end -->

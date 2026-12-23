@@ -24,12 +24,12 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 795.5 ms | [Timings](timings.md) |
-| Pipeline cold | 865.8 ms | [Timings](timings.md) |
-| Prove warm | 1.49 s | [Timings](timings.md) |
-| Build warm (no-op) | 743.1 ms | [Timings](timings.md) |
-| Binary size | 17.3 MiB (18173624 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.8 MiB (2959262 bytes) | [Docs bundle](bundle.md) |
+| Pipeline warm | 790.6 ms | [Timings](timings.md) |
+| Pipeline cold | 839.9 ms | [Timings](timings.md) |
+| Prove warm | 1.45 s | [Timings](timings.md) |
+| Build warm (no-op) | 1.26 s | [Timings](timings.md) |
+| Binary size | 11.2 MiB (11773200 bytes) | [Binary size](binary-size.md) |
+| Bundled manual spec | 2.8 MiB (2959341 bytes) | [Docs bundle](bundle.md) |
 | Cache hits (warm run) | 54 | [Cache](cache.md) |
 | Native tests | 2711 passed | [Tests](tests.md) |
 
@@ -44,10 +44,10 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 | Filesystem | `ext4` |
 | Compiler | `unknown` |
 | gnatprove | `unknown` |
-| Build profile | `development (-O1 -gnatn -g; alr build)` |
+| Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `2.36` |
+| Load average (1 min) | `2.67` |
 <!-- perf-report:end -->
 
 ## See Also

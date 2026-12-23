@@ -274,7 +274,7 @@ def task_perf_bench() -> int:
 def task_perf_report() -> int:
     """Measure the release shapes and refresh the generated stats tables."""
     rc = task_build()
-    return rc if rc != 0 else py("tools/perf-report.py")
+    return rc if rc != 0 else py("tools/perf-report.py --release")
 
 def task_coverage_gate() -> int:
     rc = task_build()
