@@ -386,7 +386,42 @@ Check: just tools-check, just check-lite (manual: just docs-watch)
 - [x] Test that the reload script targets the endpoint, that injection is
   idempotent, and that the endpoint serves the current build version.
 
+### docs: Remove the perf optimisation history page
+
+Files:
+- delete `docs/explanation/perf/optimisation-history.md` (already deleted)
+- edit `docs/index.md`
+- edit `docs/explanation/index.md`
+- edit `docs/reference/performance.md`
+- edit `docs/explanation/perf/index.md`
+- edit `docs/explanation/perf/prove-timing.md`
+
+Check: just docs-check, just book, just docs-tree
+
+- [x] Delete the page and every living-docs link and toctree entry that names
+  it; past release changelogs keep their historical mentions.
+- [x] Regenerate the AGENTS.md tree (`just docs-tree`) and the bundled manual
+  spec (`just book`) so the generated trees drop the page.
+- [ ] Run `just check` once the version bump and perf-report are done, as part
+  of the v1.82.0 release work.
+- [ ] Write `docs/changelogs/adacovex-1.82.0.md` once the other v1.82.0
+  changes are in; left open on purpose so the changelog lands as one record.
+
 ## v1.83.0
+
+### perf: Address the 1.80-1.82 regression findings
+
+Files:
+- delete `1.80-1.82-regression-findings.md` (project root, when done)
+
+Check: just perf-report
+
+- [ ] Read `1.80-1.82-regression-findings.md` and fix each measured regression
+  it records (or record in `docs/explanation/debt.md` the one that waits).
+- [ ] Re-run `just perf-report` and confirm the affected figures return to
+  their recorded baselines.
+- [ ] Delete `1.80-1.82-regression-findings.md` once every finding has its
+  fix in, so the file never outlives the findings.
 
 ### perf: Cut the coverage share of a warm prove
 

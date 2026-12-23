@@ -8,23 +8,28 @@
 - ¬ Links to the metric families: timings, binary size, syscalls, cache, docs bundle, and native test counts.
 -->
 
-This section is the record of measured adacovex figures. Each page states the version, the host profile, the command, and the raw result. The method lives on [Benchmarking adacovex](../explanation/perf/benchmarks.md), and the reverse-chronological record of the work is on [Performance optimisation history](../explanation/perf/optimisation-history.md).
+This section is the record of measured adacovex figures.
+Measurements are runned on the developer's machine, and are purely for informational purposes.
 
-`just perf-report` writes the tables on these pages. It measures the shapes in `tools/bench.py`, keeps the raw report in `obj/perf-report/latest.json`, and rewrites only the marked region of each page. Do not edit a number by hand; run the task instead.
+For methodology, see [on benchmarking adacovex](../explanation/perf/benchmarks.md).
+
+The initial run of `perf-report` will be slow, without the relevant cache(s).
+
+> Note for contributors: `just perf-report` writes the performance report here. Please do not stage changes to this file when running this on your own machine. However, do let me know if performance is noticeably worse on your end. If such a case arises, do attach the output of running `perf-report` on your end.
 
 ## At a glance
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.80.0` on 2026-12-08.
+Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Metric family | Current value | Detail |
 |---------------|---------------|--------|
-| Pipeline warm | 417.8 ms | [Timings](timings.md) |
-| Pipeline cold | 417.0 ms | [Timings](timings.md) |
-| Prove warm | 718.5 ms | [Timings](timings.md) |
-| Build warm (no-op) | 688.5 ms | [Timings](timings.md) |
-| Binary size | 11.2 MiB (11753328 bytes) | [Binary size](binary-size.md) |
-| Bundled manual spec | 2.8 MiB (2927700 bytes) | [Docs bundle](bundle.md) |
+| Pipeline warm | 795.5 ms | [Timings](timings.md) |
+| Pipeline cold | 865.8 ms | [Timings](timings.md) |
+| Prove warm | 1.49 s | [Timings](timings.md) |
+| Build warm (no-op) | 743.1 ms | [Timings](timings.md) |
+| Binary size | 17.3 MiB (18173624 bytes) | [Binary size](binary-size.md) |
+| Bundled manual spec | 2.8 MiB (2959262 bytes) | [Docs bundle](bundle.md) |
 | Cache hits (warm run) | 54 | [Cache](cache.md) |
 | Native tests | 2711 passed | [Tests](tests.md) |
 
@@ -34,24 +39,18 @@ Measured on adacovex `1.80.0` on 2026-12-08.
 |------|-------|
 | CPU | `12th Gen Intel(R) Core(TM) i7-1255U` |
 | Cores | `12` |
-| Kernel | `7.3.7-arch1-1` |
+| Kernel | `7.3.9-arch1-1` |
 | Platform | `Linux x86_64` |
 | Filesystem | `ext4` |
-| Compiler | `GNATMAKE 16.2.1 20260810` |
+| Compiler | `unknown` |
 | gnatprove | `unknown` |
-| Build profile | `release (-O2 -gnatn; tools/build.py --release)` |
+| Build profile | `development (-O1 -gnatn -g; alr build)` |
 | hyperfine | `hyperfine 2.0.0` |
 | strace | `strace -- version 7.3` |
-| Load average (1 min) | `1.90` |
+| Load average (1 min) | `2.36` |
 <!-- perf-report:end -->
 
-## What the numbers mean
-
-A figure without its host profile is not comparable with another figure, so the profile sits beside every table. The load average is the reading before the first scenario, and the later scenarios inherit the load the earlier ones leave behind.
-
-A slow first run on a fresh clone is expected: there is no result cache, no gnatprove session, and no `gnatprove.out`. A slow run on a warm tree is a defect, and the per-gate table from `just check` names the gate.
-
-## The metric families
+## See Also
 
 - [Pipeline, prove, build, and docs timings](timings.md) -- the mean and deviation of each measured shape.
 - [Binary size](binary-size.md) -- the raw and stripped size of `bin/adacovex`.

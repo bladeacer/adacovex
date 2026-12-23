@@ -32,7 +32,7 @@ Extension: adacovex provides further useful additional context to gnatprove outp
 
 eXperience: adacovex was made with developer experience in mind. It tries to feel familiar to those who have used Linux/UNIX command line interfaces (CLI). There are helpers to populate/update man and tldr page entries. In UNIX tradition text stdout and CLI ergonomics are taken seriously, while still catering to the more modern expectations for developer experience.
 """
-version = "1.81.0"
+version = "1.82.0"
 project-files = ["adacovex.gpr"]
 
 authors = ["bladeacer"]

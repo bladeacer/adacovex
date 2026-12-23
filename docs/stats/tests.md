@@ -10,7 +10,7 @@
 The native suite is the evidence behind the test badge and the `--require-tests` gate. The counts below come from `test_result.md`, which `just test` writes.
 
 <!-- perf-report:begin -->
-Measured on adacovex `1.80.0` on 2026-12-08.
+Measured on adacovex `1.82.0` on 2026-12-23.
 
 | Reading | Count |
 |---------|-------|
