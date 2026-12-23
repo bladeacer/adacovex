@@ -19,7 +19,7 @@ subcommands](cli-reference-flags.md); the emitted reports, the scan-scope
 flags, and the differential modes are on [CLI flag details: emitted reports
 and differential modes](cli-reference-emit.md).
 
-### `--serve`
+## `--serve`
 
 Shorthands: `-s` and the bare word `serve`.
 
@@ -29,18 +29,18 @@ The dashboard is standard-aware (it defaults to all standards) and supports ligh
 
 Full detail, the JSON schema, the theme-resolution order, and embedding tips are in [Web dashboard and JSON API](../how-to/dashboard.md). Related flags: `--port`, `--serve-workers`, `--theme`.
 
-### `--theme=NAME`
+## `--theme=NAME`
 
 Dashboard colour theme for `--serve`: `system` (default, follows `prefers-color-scheme`), `light`, or `dark` (case-insensitive). It sets the initial dropdown selection in the served page. The header dropdown can switch live afterwards, and **Save settings** persists the choice in `localStorage` (no [cookies](../glossary/ste100/web-terms.md#technical-name-cookie)). Only relevant with `--serve`.
 
 See [dashboard themes](dashboard-api.md#themes).
 
-### `--port=N`
+## `--port=N`
 
 Shorthand: `-p N` (or `-pN`). HTTP server port when `--serve` is used. Must be
 a valid `Positive` integer. Only relevant with `--serve`.
 
-### `--serve-workers=N`
+## `--serve-workers=N`
 
 Alias: `--workers=N`.
 
@@ -51,7 +51,7 @@ pool. Raise it to handle more concurrent dashboard requests, or lower it to
 use less memory. It must be a valid `Positive` integer and only works with
 `--serve`.
 
-### `--watch` / `--no-watch`
+## `--watch` / `--no-watch`
 
 Watch mode for `--serve`, **on by default**. The server rescans the target
 every two seconds through the [result cache](../glossary/ste100/tooling-terms.md#technical-name-result-cache) and publishes fresh document and
@@ -68,7 +68,7 @@ never watches.
 
 See [Web dashboard](../how-to/dashboard.md).
 
-### `--tz=ZONE` / `--timezone=ZONE`
+## `--tz=ZONE` / `--timezone=ZONE`
 
 Display [timezone](../glossary/ste100/concepts.md#technical-name-timezone) for the status report. adacovex stores timestamps as
 `UTC+00:00` by default. Without the flag, or with `--tz=UTC` / `--tz=GMT+0`,
@@ -87,7 +87,7 @@ loudly.
 All timezone behaviour (default `UTC+0`, the `--tz=local` opt-in, named
 zones, and fixed offsets) is described in this section.
 
-### Excluding files and directories
+## Excluding files and directories
 
 Three mechanisms exclude source, and each has a different scope. A header
 marker (`no-covex-*`) opts one file out of one gate, or out of all gates with
@@ -112,13 +112,13 @@ their narrower scopes.
 <!-- no-covex-analysis -->
 ```
 
-### `--version`
+## `--version`
 
 Print the bundled version (`adacovex vX.Y.Z`) and exit, without scanning or assessing. The version source depends on the **installation method** (`ADACOVEX_VERSION` for release builds, `alire-dev.toml` for source checkouts, `alire.toml` for dependency-managed installs).
 
 The same constant drives the [man page](../glossary/ste100/tooling-terms.md#technical-name-man-page), the [SBOM](../glossary/ste100/tooling-terms.md#technical-name-software-bill-of-materials-sbom) tool version, and the result-cache namespace. As a result, they cannot drift. Full detail: [Installation -- version source](../how-to/installation.md#version-source-per-installation-method).
 
-### `completion`
+## `completion`
 
 `adacovex completion [SHELL]` (also `adacovex --completion[=SHELL]`) prints
 a static shell-completion script to stdout and exits. `SHELL` is one of
@@ -137,7 +137,7 @@ own flag table, so the completion set cannot drift from the CLI. The flag
 list embeds at generation time. Re-run `adacovex completion` after upgrading
 adacovex (a shell prompt hook that regenerates on version change works well).
 
-### `man`
+## `man`
 
 The `man` subcommand installs the adacovex man page into the **local man
 database** (no root required) and refreshes the index with `mandb` (man-db) or
@@ -152,7 +152,7 @@ detail, the platform matrix, [exit codes](../glossary/ste100/tooling-terms.md#te
 [Installation -- keeping the man page in sync](../how-to/installation.md#keeping-the-man-page-in-sync)
 and [Platforms -- local man page](platforms.md#local-man-page).
 
-### `tldr`
+## `tldr`
 
 `adacovex tldr` installs the bundled [tldr page](../glossary/ste100/tooling-terms.md#technical-name-tldr-page) into the local tldr client, so
 `tldr adacovex` works offline. The page is `docs/tldr/adacovex.md`, embedded
@@ -172,7 +172,7 @@ useless. The page directory follows each platform's conventions; the client
 and platform matrix is in
 [Platforms -- local tldr page](platforms.md#local-tldr-page).
 
-### CI threshold gates (`--require-*`)
+## CI threshold gates (`--require-*`)
 
 The four `--require-*` flags add explicit minimum-bar checks on top of the DAL
 criteria. They are off by default. When set, the assessment fails loudly
@@ -196,7 +196,7 @@ results of the prover you pin. The global pin is documented on
 [Global configuration and state](configuration.md); the other environment
 variables on [Configuration state and environment](configuration-state.md).
 
-### Result caching (`--cache` / `--no-cache` / `--cache-dir` / `--cache-max` / `--cache-expiry` / `--cache-clear`)
+## Result caching (`--cache` / `--no-cache` / `--cache-dir` / `--cache-max` / `--cache-expiry` / `--cache-clear`)
 
 Shorthands: `-c` and the bare word `cache`. adacovex persists parsed
 analysis results on disk, so unchanged inputs are not re-scanned, re-parsed, or re-proved. Every entry is keyed by a namespace prefix plus the SHA-256 of the artifact(s) it was derived from. An unchanged manifest/lockfile/[.gpr](../glossary/ste100/identifiers.md#technical-name-gnat-project-file-gpr) set serves the cached dependency graph, and unchanged `compliance/HLR.md` and `compliance/LLR.md` files serve the cached requirement parses.
@@ -213,11 +213,11 @@ Every run reads the cache through one resolved project identity. A relative `--t
 
 The [ANSI](../glossary/ste100/identifiers.md#technical-name-ansi) report shows a `result cache: X hit(s), Y miss(es), Z evicted` line per run. Full design (schema namespace, [per-unit proof entries](../glossary/ste100/tooling-terms.md#technical-name-per-unit-proof-entry), eviction, overflow safety, `--target` normalization) is in [Architecture -- Result caching](../explanation/architecture.md#result-caching).
 
-### `--verbose`
+## `--verbose`
 
 Print pipeline step diagnostics to stderr, grouped under their phase, and one progress line per phase.
 
-### `--help` and contextual `help`
+## `--help` and contextual `help`
 
 `--help` prints all options, defaults, and examples to stdout, then exits. No
 scanning or assessment is performed.
