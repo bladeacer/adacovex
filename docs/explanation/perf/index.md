@@ -19,9 +19,7 @@ The benchmark how-to is on [Benchmarking](benchmarks.md), with the
 the bundled manual](benchmarks-binary-size.md), and the [server
 throughput and latency](benchmarks-server.md) measured beside it. The
 per-release `just prove` timings, grouped into phases, are on [Prove timing
-and the optimisation review](prove-timing.md); the reverse-chronological
-record of the work behind the numbers is on [Performance optimisation
-history](optimisation-history.md).
+and the optimisation review](prove-timing.md).
 The `just check` orchestration, its timing table, and the parallel-phase
 layout are on [The `just check` pipeline](check-pipeline.md).
 

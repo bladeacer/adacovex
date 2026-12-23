@@ -18,16 +18,21 @@
 - ¬ The four doors are one click from this page, and every target page is at most two clicks from here.
 -->
 
-For more on who the project is for and how it came about, refer to
-[the repository README](https://github.com/bladeacer/adacovex).
+This is the index page 
+
+[The repository README](https://github.com/bladeacer/adacovex) covers who the project is for and how it came about.
+
+You can find the section on [site transparency here](./site-transparency.md) here.
+
+It details the analytics used in the documentation site.
+> See [web terms](glossary/ste100/web-terms.md#technical-name-analytics) for relevant terminology.
+
+Each version of the adacovex binary has an equivalent offline manual bundled, though do note that screenshot images are excluded.
+> Note that the offline manual is tied to that specific version of adacovex. The deployed documentation at readthedocs.io
+is the most up to date for stable releases, there is no self updating mechanism. 
 
 <!-- This page is the index for all adacovex documentation. Pick a section -->
 <!-- relevant to you, or read the pages in the order below. -->
-
-<!-- **Read [Site transparency](site-transparency.md) first.** It is the first entry -->
-<!-- in the sidebar, so you can reach it from every page. It states what the online -->
-<!-- manual records when you read it: search, traffic [analytics](glossary/ste100/web-terms.md#technical-name-analytics), advertising, and -->
-<!-- the [flyout menu](glossary/ste100/web-terms.md#technical-name-flyout-menu). -->
 
 ## Documentation map
 
@@ -138,8 +143,7 @@ a technical word in any doc, docstring, or changelog.
   the method, with [how to run them](explanation/perf/benchmarks.md),
   the [measured figures](stats/index.md),
   the [per-phase prove timings](explanation/perf/prove-timing.md) and its
-  [1.55.0 re-baseline](explanation/perf/prove-rebaseline.md), plus the
-  [optimisation history](explanation/perf/optimisation-history.md).
+  [1.55.0 re-baseline](explanation/perf/prove-rebaseline.md).
 - [gnatprove-friendly IR](explanation/ir.md) -- the design exploration for
   synthesising bounded, contract-carrying code.
 - [LLM usage](explanation/llm-usage.md) -- guidance for AI agents.
@@ -259,7 +263,6 @@ explanation/perf/benchmarks-server
 explanation/perf/prove-timing
 explanation/perf/prove-rebaseline
 explanation/perf/check-pipeline
-explanation/perf/optimisation-history
 ```
 
 ```{toctree}

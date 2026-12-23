@@ -1201,7 +1201,6 @@ docs/
 |   |   |-- benchmarks.md -- Benchmarking adacovex
 |   |   |-- check-pipeline.md -- The `just check` pipeline
 |   |   |-- index.md -- Performance
-|   |   |-- optimisation-history.md -- Performance optimisation history
 |   |   |-- prove-rebaseline.md -- The 1.55.0 timing re-baseline
 |   |   `-- prove-timing.md -- Prove timing and the optimisation review
 |   `-- proof/

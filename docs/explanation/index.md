@@ -38,4 +38,3 @@ numbers.
 - [Prove timing and the optimisation review](perf/prove-timing.md)
 - [The 1.55.0 timing re-baseline](perf/prove-rebaseline.md)
 - [The `just check` pipeline](perf/check-pipeline.md)
-- [Performance optimisation history](perf/optimisation-history.md)

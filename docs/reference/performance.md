@@ -58,6 +58,4 @@ are on [Measured figures](../stats/index.md). The benchmark categories and
 how to reproduce them are on
 [Benchmarking adacovex](../explanation/perf/index.md). The per-phase `just
 prove` timing table and its representative-version rule are on [Prove timing
-and the optimisation review](../explanation/perf/prove-timing.md). The
-reverse-chronological record of the work behind the numbers is on
-[Performance optimisation history](../explanation/perf/optimisation-history.md).
+and the optimisation review](../explanation/perf/prove-timing.md).

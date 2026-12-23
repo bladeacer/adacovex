@@ -10,8 +10,7 @@
 
 The `prove` [subcommand](../../glossary/ste100/tooling-terms.md#technical-name-subcommand) sets the proof performance, so this page measures that
 subcommand at the binary level (`./bin/covex prove`). The method is on
-[Benchmarking adacovex](benchmarks.md), the work behind each figure is on
-[Performance optimisation history](optimisation-history.md), the 1.55.0 detail
+[Benchmarking adacovex](benchmarks.md), the 1.55.0 detail
 is on [The 1.55.0 timing re-baseline](prove-rebaseline.md), and the latest
 figures are on [Measured figures](../../stats/index.md). Every figure is a
 release-profile sample with its load average, and the host profile is on the
