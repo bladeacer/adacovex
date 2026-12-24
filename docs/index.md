@@ -46,8 +46,8 @@ every target page is at most two clicks from here.
   publish in CI, and prove.
 - [Reference](reference/index.md) -- commands, flags, keys, levels, formats,
   and limits to look up.
-- [Explanation](explanation/index.md) -- architecture, design notes, proof
-  records, and the performance method.
+- [Explanation](explanation/index.md) -- architecture, design notes, quality
+  and debt, proof records, and the performance method.
 
 The generated and record directories stay at their paths:
 `glossary/`, `api-docs/`, `changelogs/`, `stats/`, `compliance/`, `badges/`,

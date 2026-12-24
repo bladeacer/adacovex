@@ -23,7 +23,18 @@ index linked reference pages under task headings, and it left the proving
 pages out. The pages now group links in reading order -- install and set up,
 assess a project, prove and diagnose, read the results, publish in CI, and
 contribute -- and the reference index separates the proof, dashboard,
-performance, SBOM, and CI lookup pages. No page or link was removed.
+performance, SBOM, and CI lookup pages. No page or link was removed. The
+[explanation](../explanation/index.md) index now separates quality and debt
+from performance, and every entry has one line that says what the page covers.
+
+### C3: The rewrite-block test accepts a finished page
+
+`just tools-check` failed on every page whose rewrite was done, because the
+test demanded a rewrite-notes block from every hand-written page. The block's
+own first line says to delete it when the rewrite lands, so the test now
+checks the shape only when a block is present. It still fails a page that
+keeps a marker without a block, and the glossary pages gained the missing
+Diataxis line.
 
 ## Test Suite
 
