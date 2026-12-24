@@ -54,7 +54,10 @@ spec file.
 ## Where the method lives
 
 The current figures, with the host profile and the command behind each one,
-are on [Measured figures](../stats/index.md). The benchmark categories and
+are on [Measured figures](../stats/index.md). The host profile names the
+gnatprove version the project proves with, read from the `[[depends-on]]` pin
+in `alire-dev.toml`, because adacovex resolves gnatprove through
+[Alire](../glossary/ste100/identifiers.md#technical-name-alire). The benchmark categories and
 how to reproduce them are on
 [Benchmarking adacovex](../explanation/perf/index.md). The per-phase `just
 prove` timing table and its representative-version rule are on [Prove timing

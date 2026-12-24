@@ -5,7 +5,7 @@
 - ¬ Section entry page for the task guides; each page stands alone and links to the reference for exact subprograms and flags.
 - ¬ States the style rules: British English, ASD-STE100, four-sentence paragraphs, and the Technical Names glossary.
 - ¬ Explains the task-first layout and the For contributors blockquote convention for build and CI detail.
-- ¬ Groups links into Install and run, Assess a project, Read the results, Publish in CI, and Manage the toolkit, then Where to look next.
+- ¬ Groups links into Install and set up, Assess a project, Prove and diagnose, Read the results, Publish in CI, and Contribute, then Where to look next.
 -->
 
 This section holds the how-to guides for adacovex. Each page states one task
@@ -28,14 +28,18 @@ adacovex from source, change it, or work on its CI. Skip those blockquotes when
 you use the released tool. Every command in the main text is an `adacovex`
 [subcommand](../glossary/ste100/tooling-terms.md#technical-name-subcommand) or flag, so you can paste it as written.
 
-## Install and run
+## Install and set up
 
 - [Installing adacovex](installation.md) -- the [Alire](../glossary/ste100/identifiers.md#technical-name-alire) crate, the release
   bundle, and the source build, with the version source for each route.
 - [Target project requirements](../reference/target-projects.md) -- what a target project
   must contain before adacovex can assess it.
-- [Web dashboard and JSON API](dashboard.md) -- `--serve`, the HTML report at
-  `/`, the JSON API at `/api/metrics`, and the served badges.
+- [Global configuration and state](../reference/configuration.md) -- the optional project
+  and global configuration files, every key, and the sample configuration.
+- [Configuration state and environment](../reference/configuration-state.md) -- the state
+  directories, the environment variables, and how to reset state.
+- [Platform support](../reference/platforms.md) -- supported platforms and the [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit)
+  state of each.
 
 ## Assess a project
 
@@ -53,11 +57,24 @@ you use the released tool. Every command in the main text is an `adacovex`
 - [VCS support and differential assessment](vcs.md) -- the differential modes
   across git, hg, svn, fossil, and jj.
 
-## Read the results
+## Prove and diagnose
 
+- [Proving and writing SPARK proofs](proving.md) -- how to run a proof and how
+  to write the contracts it checks.
+- [Reading a prove failure](proving-diagnostics.md) -- how to read the
+  diagnostics block and choose the next change.
+- [Counterexamples](prove-counterexamples.md) -- how to enable or disable the
+  counterexample search, what it costs, and one worked block per contract kind.
+- [Proof patches: SPARK contracts over vendored code](proving-patches.md) -- how
+  to prove a vendored dependency without editing it.
 - [Diagnostics block examples](../reference/prove-diagnostics.md) -- the block that
   `adacovex prove` prints for every check kind it classifies, generated from
   the fixture projects.
+
+## Read the results
+
+- [Web dashboard and JSON API](dashboard.md) -- `--serve`, the HTML report at
+  `/`, the JSON API at `/api/metrics`, and the served badges.
 - [Dashboard document and dependency views](../reference/dashboard-html.md) -- the layout
   of the report and every dependency view it draws.
 - [Dashboard metric charts and robustness tier](../reference/dashboard-charts.md) -- the
@@ -81,14 +98,12 @@ you use the released tool. Every command in the main text is an `adacovex`
   [the composite action](../reference/ci-cd-action.md), and the release path is on
   [release bundling, tags, and consumer manifests](../reference/ci-cd-release.md).
 
-## Manage the toolkit
+## Contribute
 
-- [Global configuration and state](../reference/configuration.md) -- the optional project
-  and global configuration files, every key, and the sample configuration.
-- [Configuration state and environment](../reference/configuration-state.md) -- the state
-  directories, the environment variables, and how to reset state.
-- [Platform support](../reference/platforms.md) -- supported platforms and the [toolkit](../glossary/ste100/tooling-terms.md#technical-name-toolkit)
-  state of each.
+- The [contributor guide](developer-guide.md) covers setup,
+  gates, and the release workflow for people who change adacovex itself.
+  The source layout, the pipeline, and the generated artifacts are on the
+  [repository layout](../reference/developer-guide-layout.md).
 
 ## Where to look next
 
@@ -96,6 +111,4 @@ you use the released tool. Every command in the main text is an `adacovex`
   subprogram with its contracts.
 - The [site transparency page](../site-transparency.md) states what the
   online manual records when you read it.
-- The [contributor guide](developer-guide.md) covers setup,
-  gates, and the release workflow for people who change adacovex itself.
 - The [changelogs](../changelogs/index.md) hold the release history.

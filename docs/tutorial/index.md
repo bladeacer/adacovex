@@ -16,13 +16,23 @@ context in what adacovex itself does, as well as who it is for.
 
 ## Start here
 
-1. [On Installing adacovex](../how-to/installation.md)
-2. [Target project requirements](../reference/target-projects.md) (just Ada/SPARK for now)
-3. Run `adacovex init`, then `adacovex` on an project of choice.
-4. Open the [web dashboard](../how-to/dashboard.md) to read the result.
+1. [Install adacovex](../how-to/installation.md) with Alire, the release
+   bundle, or the source build.
+2. Read the [target project requirements](../reference/target-projects.md).
+   A target needs Ada/SPARK source today.
+3. Run `adacovex init` to write a sample `adacovex.toml`, then
+   `adacovex --target=.` to assess the project.
+4. Start the [web dashboard](../how-to/dashboard.md) with `adacovex --serve`
+   to read the result.
 
-## Next steps
+## Where to go next
 
-- [How-to guides](../how-to/index.md) for a specific task.
-- [Reference](../reference/index.md) for commands, flags, keys, and levels.
-- [Explanation](../explanation/index.md) for design background and proof records.
+- [How-to guides](../how-to/index.md) -- one page per task: install and set
+  up, assess a project, prove and diagnose, read the results, publish in CI,
+  and contribute.
+- [Reference](../reference/index.md) -- commands, flags, keys, levels, and
+  limits to look up.
+- [Explanation](../explanation/index.md) -- design background, architecture,
+  and proof records.
+- [STE100 Technical Names](../glossary/ste100/index.md) -- the controlled
+  glossary the manual uses.

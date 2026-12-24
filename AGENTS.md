@@ -914,7 +914,7 @@ publishes only when every job passed.
 Every trigger and its jobs: [ci-scenario.md](ci-scenario.md).
 
 Installation methods, target-project requirements, and running against another
-project: [README.md](README.md#installing-adacovex).
+project: [README.md](README.md).
 
 ### Configuration parity (feature gate)
 

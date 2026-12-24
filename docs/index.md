@@ -66,8 +66,8 @@ a technical word in any doc, docstring, or changelog.
 ## Using adacovex
 
 - [Usage guide](how-to/index.md) -- the self-contained user guide, grouped by
-  task: install and run, assess a project, read the results, publish in CI,
-  and manage the [toolkit](glossary/ste100/tooling-terms.md#technical-name-toolkit). Start at
+  task: install and set up, assess a project, prove and diagnose, read the
+  results, publish in CI, and contribute. Start at
   [installation](how-to/installation.md).
 - [CLI reference](reference/cli-reference.md) -- every command, flag, and exit
   code. The detailed flag pages are
