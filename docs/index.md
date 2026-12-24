@@ -21,6 +21,8 @@
 This is the index page 
 
 [The repository README](https://github.com/bladeacer/adacovex) covers who the project is for and how it came about.
+> If you have never used GitHub before, you would have to scroll down below the project file tree on desktop
+to view the README text.
 
 You can find the section on [site transparency here](./site-transparency.md) here.
 

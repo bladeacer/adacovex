@@ -698,6 +698,31 @@ def _filesystem() -> str:
     return "unknown"
 
 
+def _gnatprove_version() -> str:
+    """The gnatprove version the project proves with, through Alire.
+
+    adacovex resolves gnatprove through Alire, so the dev manifest's
+    `[[depends-on]]` pin names the version that every `prove` run, and the
+    perf-report prove scenario, use.  The pin is read through
+    tools/check-version-consistency.py, the single owner of that rule, so
+    the report cannot name a gnatprove the version gate rejects.  A tree
+    with no readable dev manifest falls back to an installed binary.
+    """
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "adacovex_version_consistency",
+            ROOT / "tools" / "check-version-consistency.py")
+        if spec is not None and spec.loader is not None:
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            pin = module.gnatprove_pin()
+            if pin:
+                return f"{pin} (via Alire, alire-dev.toml)"
+    except (OSError, SystemExit, ValueError, AttributeError):
+        pass
+    return _first_line(["gnatprove", "--version"])
+
+
 def host_profile() -> dict:
     """The machine a report was measured on.
 
@@ -714,7 +739,7 @@ def host_profile() -> dict:
         "platform": f"{platform.system()} {platform.machine()}",
         "filesystem": _filesystem(),
         "compiler": _first_line(["gnatmake", "--version"]),
-        "gnatprove": _first_line(["gnatprove", "--version"]),
+        "gnatprove": _gnatprove_version(),
         "hyperfine": _first_line(["hyperfine", "--version"]),
         "strace": _first_line(["strace", "--version"]),
         "load_average": load_avg(),

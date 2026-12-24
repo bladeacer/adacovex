@@ -7,14 +7,18 @@
 - ¬ Links to how-to instructions and reference pages after the first run.
 -->
 
-This section is the learning path for a reader who is new to adacovex.
-Follow the steps in order, then move to the how-to guides for a task.
+Hi there :D. This part of the documentation is meant to be a guide/reference
+on how to get adacovex running. We do not assume prior knowledge
+of command line interfaces, though a lot of it would not make sense without
+context in what adacovex itself does, as well as who it is for.
+
+> For that, the [repository README](https://github.com/bladeacer/adacovex) is your best friend.
 
 ## Start here
 
-1. [Install adacovex](../how-to/installation.md) with Alire, a release bundle, or the source build.
-2. Check [target project requirements](../reference/target-projects.md).
-3. Run `adacovex --target=.` on a small Ada project.
+1. [On Installing adacovex](../how-to/installation.md)
+2. [Target project requirements](../reference/target-projects.md) (just Ada/SPARK for now)
+3. Run `adacovex init`, then `adacovex` on an project of choice.
 4. Open the [web dashboard](../how-to/dashboard.md) to read the result.
 
 ## Next steps

@@ -1,13 +1,5 @@
 # Measured figures
 
-<!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
-- ¬ Diataxis kind: reference.
-- ¬ Record of measured adacovex figures; each page states version, host profile, command, and raw result.
-- ¬ just perf-report writes the marked regions; never edit a number by hand, run the task.
-- ¬ At-a-glance table, host profile, and what the numbers mean; a figure without its host profile is not comparable.
-- ¬ Links to the metric families: timings, binary size, syscalls, cache, docs bundle, and native test counts.
--->
-
 This section is the record of measured adacovex figures.
 Measurements are runned on the developer's machine, and are purely for informational purposes.
 
@@ -52,9 +44,9 @@ Measured on adacovex `1.82.0` on 2026-12-23.
 
 ## See Also
 
-- [Pipeline, prove, build, and docs timings](timings.md) -- the mean and deviation of each measured shape.
-- [Binary size](binary-size.md) -- the raw and stripped size of `bin/adacovex`.
-- [Syscall profile](syscalls.md) -- the `strace -c` counts of one warm pipeline run.
-- [Result-cache hit rate](cache.md) -- the hits, misses, and evictions of a warm run.
-- [Docs bundle size and cost](bundle.md) -- the embedded manual's size and its two build shapes.
-- [Native test counts](tests.md) -- the suite the report was measured beside.
+- [On Pipeline, prove, build, and docs timings](timings.md)
+- [On Binary size](binary-size.md)
+- [On Syscall profile](syscalls.md)
+- [On Result-cache hit rate](cache.md)
+- [On Docs bundle size and cost](bundle.md)
+- [On Native test counts](tests.md)
