@@ -1,4 +1,5 @@
 <!-- Rewrite notes: keep the intent, rewrite the words, then delete this block.
+- ¬ Diataxis kind: reference.
 - ¬ Remove LLM-isms
 -->
 

@@ -719,18 +719,22 @@ class RewriteStatusTests(unittest.TestCase):
         self.assertIn("rewrite-check", tasks.TASKS)
         self.assertIn("rewrite status", tasks.check_gate_labels())
 
-    def test_every_hand_written_page_has_a_well_formed_block(self) -> None:
-        """Each page carries the hidden block the maintainer rewrites from.
+    def test_every_due_page_has_a_well_formed_block(self) -> None:
+        """A page under rewrite carries a well-formed hidden block.
 
-        The checker only searches for the marker, so this test pins the shape
-        the maintainer relies on: a block at the top, a Diataxis kind first,
-        at least one key point, and no marker outside the block.
+        The block's own first line says to delete it when the rewrite lands,
+        so a finished page has no block and no marker.  This test pins the
+        shape the maintainer relies on: a block at the top, a Diataxis kind
+        first, at least one key point, and no marker outside the block.
         """
         for path in check_rewrite_status.hand_written_pages():
             rel = path.relative_to(check_rewrite_status.ROOT).as_posix()
             text = path.read_text(encoding="utf-8")
             start = text.find("<!-- Rewrite notes:")
-            self.assertNotEqual(start, -1, f"{rel} has no rewrite-notes block")
+            if start == -1:
+                self.assertNotIn("\u00ac", text,
+                                 f"{rel} has a marker but no block")
+                continue
             end = text.find("-->", start)
             self.assertNotEqual(end, -1, f"{rel} has no block end")
             block = text[start:end]
