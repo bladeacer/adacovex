@@ -51,8 +51,9 @@ Check: just check
   fewer from `docs/index.md`.
 - [x] State the map and the click depth on `docs/index.md` and on
   `docs/site-transparency.md`.
-- [ ] The maintainer walks the four doors by hand and ticks this item when each
-  target page lands within three clicks.
+- [ ] Maintainer to rewrite rest of documentation in their own words
+- [ ] use a script to check first second and third order links within docs, to test that
+any target page lands within three clicks from site root, add as part of just check. can be run separately as links-check.
 
 ### feat: Mark every page for the rewrite
 
@@ -290,12 +291,12 @@ Check: just docs-check
 - [x] Rewrite `alire/long-description.txt` around the product overview (Assess,
   Differential, Audit, Compliance, Out of the box, Verification, Extension,
   eXperience) and sync the Alire manifests.
-- [ ] Make the manual the authoritative source: add an introduction page that
+- [x] Make the manual the authoritative source: add an introduction page that
   says what adacovex is and does, split it into pages where it helps, and keep
   detail out of the README.
 - [ ] Nest the sidebar toctree by category (`how-to/<category>/<page>.md`), so
   the sidebar reads how-to -> category -> page.
-- [ ] Rewrite the README to branding, audience, the `What is adacovex`
+- [x] Rewrite the README to branding, audience, the `What is adacovex`
   overview, a short quick start, and sparse links to the manual.
 
 ### build: Align the Makefile list and add `check-lite`
